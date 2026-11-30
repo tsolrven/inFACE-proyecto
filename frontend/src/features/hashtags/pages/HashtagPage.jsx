@@ -13,6 +13,7 @@ import { useAuthStore } from '@/shared/auth/authStore';
 import { ROLES } from '@/shared/auth/roles';
 import { normalizarHashtag, rutaHashtag } from '@/shared/lib/hashtags';
 import SelectorCarrera from '@/features/hashtags/components/SelectorCarrera';
+import { ANCHO_FEED } from '@/shared/components/layout/anchosFeed';
 
 // mismo orden que en las comunidades
 const PESTANAS = [
@@ -195,29 +196,31 @@ export default function HashtagPage() {
       )}
       {/* zona con scroll de los feeds (barra en el borde derecho) */}
       <div className='min-h-0 flex-1 overflow-y-auto'>
-        {carrera && pestana === 'materiales' && (
-          <MaterialFeed
-            carreraId={carrera.id}
-            hashtag={hashtag}
-            busqueda={busqueda}
-          />
-        )}
-        {carrera && pestana === 'foro' && (
-          <ForumFeed
-            carreraId={carrera.id}
-            hashtag={hashtag}
-            busqueda={busqueda}
-            permitirCrear={false}
-          />
-        )}
-        {carrera && pestana === 'anuncios' && (
-          <AnnouncementsFeed
-            carreraId={carrera.id}
-            hashtag={hashtag}
-            busqueda={busqueda}
-            permitirCrear={false}
-          />
-        )}
+        <div className={`mx-auto w-full ${ANCHO_FEED}`}>
+          {carrera && pestana === 'materiales' && (
+            <MaterialFeed
+              carreraId={carrera.id}
+              hashtag={hashtag}
+              busqueda={busqueda}
+            />
+          )}
+          {carrera && pestana === 'foro' && (
+            <ForumFeed
+              carreraId={carrera.id}
+              hashtag={hashtag}
+              busqueda={busqueda}
+              permitirCrear={false}
+            />
+          )}
+          {carrera && pestana === 'anuncios' && (
+            <AnnouncementsFeed
+              carreraId={carrera.id}
+              hashtag={hashtag}
+              busqueda={busqueda}
+              permitirCrear={false}
+            />
+          )}
+        </div>
       </div>
     </div>
   );

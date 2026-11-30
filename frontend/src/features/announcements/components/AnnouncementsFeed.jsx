@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo } from 'react';
+import { useEffect, useId, useMemo, useRef } from 'react';
 import { useAnunciosFiltrosStore } from '@/features/announcements/store/anunciosFiltrosStore';
 import {
   useAnunciosFijados,
@@ -8,7 +8,7 @@ import DestacadosAnuncios from '@/features/announcements/components/DestacadosAn
 import { useCentinela } from '@/shared/hooks/useCentinela';
 import AnnouncementsTopbar from '@/features/announcements/components/AnnouncementsTopbar';
 import AnuncioCard from '@/features/announcements/components/AnuncioCard';
-import useMediaQuery from '@/shared/hooks/useMediaQuery';
+import { useAnchoElemento } from '@/shared/hooks/useAnchoElemento';
 import ColumnasMasonry from '@/shared/components/ColumnasMasonry';
 import { useDestacadosPlegado } from '@/features/announcements/hooks/useDestacadosPlegado';
 import BotonDestacados from '@/features/announcements/components/BotonDestacados';
@@ -33,9 +33,10 @@ export default function AnnouncementsFeed({
   // el destacado va arriba solo en la vista "limpia": con filtros o búsqueda,
   // el fijado aparece en la lista como uno más (si coincide)
   const vistaLimpia = !flairId && !cargo && !hashtag && !busqueda;
-  const { data: fijados = [] } = useAnunciosFijados(carreraId, {
+  const { data: fijadosCache = [] } = useAnunciosFijados(carreraId, {
     enabled: vistaLimpia,
   });
+  const fijados = vistaLimpia ? fijadosCache : [];
   // "Destacados (n)" va en la barra; la fila, debajo (solo en la vista limpia)
   const idDestacados = useId();
   const destacados = useDestacadosPlegado(carreraId, fijados);
@@ -65,8 +66,10 @@ export default function AnnouncementsFeed({
 
   const anuncios = data?.pages.flatMap((p) => p.items) ?? [];
   const total = data?.pages.at(-1)?.meta?.total;
-  // 2 columnas solo en pantallas muy anchas (2xl de Tailwind = 96rem)
-  const dosColumnas = useMediaQuery('(min-width: 96rem)');
+  // masonry de 2 columnas cuando el feed mide 900 px o más (según su propio
+  // ancho, no el de la pantalla: cambia al abrir o cerrar el panel)
+  const refLista = useRef(null);
+  const dosColumnas = useAnchoElemento(refLista) >= 900;
   const centinelaRef = useCentinela({
     hasNextPage,
     isFetchingNextPage,
@@ -106,7 +109,10 @@ export default function AnnouncementsFeed({
   // Sin scroll propio: lo desplaza la zona con scroll de la página.
   return (
     <div className='flex-1 p-4'>
-      <div className='mx-auto w-full max-w-[720px] 2xl:max-w-[1180px]'>
+      <div
+        ref={refLista}
+        className='w-full'
+      >
         <AnnouncementsTopbar
           carreraId={carreraId}
           permitirCrear={permitirCrear}

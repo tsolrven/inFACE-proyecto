@@ -47,7 +47,9 @@ export default function MaterialFeed({
         }
       : {
           titulo: 'No hay materiales todavía',
-          detalle: 'Sé el primero en compartir algo con la comunidad.',
+          detalle: onAbrirSubida
+            ? 'Sé el primero en compartir algo con la comunidad.'
+            : 'Aún no hay materiales compartidos en esta comunidad.',
         };
 
   const {
@@ -98,7 +100,7 @@ export default function MaterialFeed({
 
       {!isPending && !error && apuntes.length === 0 && (
         <div className='flex flex-col items-center justify-center py-16 text-center select-none'>
-          <i className='ti ti-mood-empty mb-3 block text-5xl text-neutral-700' />
+          <i className='ti ti-books mb-3 block text-5xl text-neutral-700' />
           <p className='text-sm font-semibold text-neutral-300'>
             {textoVacio.titulo}
           </p>
@@ -108,17 +110,20 @@ export default function MaterialFeed({
         </div>
       )}
 
-      {/* catálogo: 2 columnas desde xl (1280 px); las tarjetas de una fila
-          se estiran al mismo alto. La separación vertical es el mb-3 de la
-          tarjeta, que la grilla respeta al estirar. */}
-      <div className='grid grid-cols-1 gap-x-3 xl:grid-cols-2'>
-        {apuntes.map((apunte) => (
-          <MaterialCard
-            key={apunte.id}
-            apunte={apunte}
-            filtrable
-          />
-        ))}
+      {/* Las tarjetas de una fila se estiran al mismo alto. La separación
+          vertical es el mb-3 de la tarjeta, que la grilla respeta al estirar. */}
+      {/* @container: las 2 columnas dependen del ancho del feed, no de la
+          pantalla (desde 820 px de feed) */}
+      <div className='@container'>
+        <div className='grid grid-cols-1 gap-x-3 @[820px]:grid-cols-2'>
+          {apuntes.map((apunte) => (
+            <MaterialCard
+              key={apunte.id}
+              apunte={apunte}
+              filtrable
+            />
+          ))}
+        </div>
       </div>
 
       <div

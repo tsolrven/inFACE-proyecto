@@ -73,13 +73,16 @@ export default function ForumFeed({
         }
       : {
           titulo: 'No hay hilos todavía',
-          detalle: 'Sé el primero en abrir una conversación.',
+          detalle:
+            permitirCrear && carreraId
+              ? 'Sé el primero en abrir una conversación.'
+              : 'Aún no hay conversaciones en esta comunidad.',
         };
 
   // Sin scroll propio: lo desplaza la zona con scroll de la página.
   return (
     <div className='flex-1 p-4'>
-      <div className='mx-auto w-full max-w-[960px]'>
+      <div className='w-full'>
         <ForumTopbar
           carreraId={carreraId}
           permitirCrear={permitirCrear}
@@ -99,7 +102,7 @@ export default function ForumFeed({
 
         {!isPending && !error && hilos.length === 0 && (
           <div className='flex flex-col items-center justify-center py-16 text-center select-none'>
-            <i className='ti ti-message-off mb-3 block text-5xl text-neutral-700' />
+            <i className='ti ti-message-circle-2 mb-3 block text-5xl text-neutral-700' />
             <p className='text-sm font-semibold text-neutral-300'>
               {textoVacio.titulo}
             </p>
