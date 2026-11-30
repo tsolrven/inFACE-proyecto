@@ -78,7 +78,7 @@ export default function ForumFeed({
 
   return (
     <div className='flex-1 overflow-y-auto p-4'>
-      <div className='mx-auto w-full max-w-[720px]'>
+      <div className='mx-auto w-full max-w-[960px]'>
         <ForumTopbar
           carreraId={carreraId}
           permitirCrear={permitirCrear}

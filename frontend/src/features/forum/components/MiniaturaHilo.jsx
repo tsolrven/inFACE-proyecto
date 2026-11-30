@@ -36,7 +36,7 @@ export default function MiniaturaHilo({ archivos }) {
         paddingRight: hojas * DESPLAZAMIENTO,
       }}
     >
-      <div className='relative h-16 w-[84px] sm:h-auto sm:min-h-[96px] sm:w-36'>
+      <div className='relative h-16 w-[84px] sm:h-auto sm:min-h-[96px] sm:w-36 xl:min-h-[112px] xl:w-44'>
         {Array.from({ length: hojas }, (_, i) => {
           const nivel = hojas - i; // la más lejana primero
           return (
