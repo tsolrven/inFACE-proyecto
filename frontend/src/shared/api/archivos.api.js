@@ -106,14 +106,27 @@ export async function descargarArchivo(archivo) {
   a.remove();
   window.URL.revokeObjectURL(url);
 }
+// Tipos de texto (.txt .md .csv .json .xml .yaml…): se abren en la pestaña
+// como texto plano UTF-8, para que el navegador los muestre (y no los
+// descargue) y no rompa tildes ni ñ.
+const MIME_TEXTO = [
+  'application/json',
+  'application/x-ndjson',
+  'application/xml',
+  'application/yaml',
+];
 
-// Abre un archivo (PDF o imagen) en otra pestaña con el visor del navegador.
-// Debe llamarse directo desde el clic: la pestaña se abre ANTES del await,
-// porque si se abriera después, el navegador la bloquearía como emergente.
+export function esMimeTexto(mime = '') {
+  return mime.startsWith('text/') || MIME_TEXTO.includes(mime);
+}
+
 export async function abrirArchivoEnPestana(archivo) {
   const pestana = window.open('', '_blank');
   try {
-    const blob = await obtenerImagen(archivo.id);
+    const original = await obtenerImagen(archivo.id);
+    const blob = esMimeTexto(archivo.tipo_mime)
+      ? new Blob([original], { type: 'text/plain;charset=utf-8' })
+      : original;
     const url = URL.createObjectURL(blob);
     if (pestana) pestana.location.href = url;
     else window.open(url, '_blank');

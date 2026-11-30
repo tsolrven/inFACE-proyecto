@@ -10,9 +10,7 @@ import {
   estiloDeLink,
   badgesDeApunte,
 } from '@/features/materials/utils/fileMeta';
-import { formatearTamanio } from '@/shared/lib/archivos';
 import { formatearTiempoRelativo } from '@/shared/lib/formatRelativeTime';
-import { descargarArchivo } from '@/shared/api/archivos.api';
 import { useApunte } from '@/features/materials/hooks/useApuntes';
 import { useVotar } from '@/shared/post/votes/useVotar';
 import ApunteMenu from '@/features/materials/components/ApunteMenu';
@@ -20,6 +18,7 @@ import BotonEstrella from '@/shared/post/votes/BotonEstrella';
 import BotonCompartir from '@/shared/post/share/BotonCompartir';
 import { compartirApunte } from '@/features/materials/utils/compartir';
 import CodeViewer from '@/features/materials/components/CodeViewer';
+import TarjetaArchivo from '@/shared/archivos/TarjetaArchivo';
 import { useRutaHashtag } from '@/shared/hooks/useRutaHashtag';
 import MarkdownView from '@/shared/markdown/MarkdownView';
 
@@ -255,35 +254,17 @@ function DetalleArchivos({ apunte }) {
         />
       )}
 
+      {/* tarjetas tipo Gmail: miniatura del PDF o de la imagen; los demás
+          tipos, su ícono con el color de su chip */}
       {tieneArchivos && (
-        <div className='flex flex-col gap-2'>
-          {apunte.archivos.map((archivo) => {
-            const meta = metaDeArchivo(archivo);
-            return (
-              <div
-                key={archivo.id}
-                className='flex items-center gap-3 rounded-lg border border-white/[0.07] bg-white/[0.03] px-3 py-2.5'
-              >
-                <i
-                  className={`ti ${meta.icon} flex-shrink-0 text-lg`}
-                  style={{ color: meta.color }}
-                />
-                <span className='flex-1 truncate text-[12.5px] font-medium text-neutral-300'>
-                  {archivo.nombre_archivo}
-                </span>
-                <span className='flex-shrink-0 text-[10.5px] text-neutral-600'>
-                  {formatearTamanio(archivo.tamanio)}
-                </span>
-                <button
-                  type='button'
-                  onClick={() => descargarArchivo(archivo)}
-                  className='flex flex-shrink-0 items-center gap-1 text-[12px] font-semibold text-blue-400 hover:opacity-75'
-                >
-                  <i className='ti ti-download' /> Descargar
-                </button>
-              </div>
-            );
-          })}
+        <div className='grid grid-cols-2 gap-3 sm:grid-cols-3'>
+          {apunte.archivos.map((archivo) => (
+            <TarjetaArchivo
+              key={archivo.id}
+              archivo={archivo}
+              meta={metaDeArchivo(archivo)}
+            />
+          ))}
         </div>
       )}
     </div>

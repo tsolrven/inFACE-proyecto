@@ -1,4 +1,4 @@
-import TarjetaPdf from '@/shared/pdf/TarjetaPdf';
+import TarjetaArchivo from '@/shared/archivos/TarjetaArchivo';
 
 // PDF adjuntos de un anuncio, en tarjetas tipo Gmail (las imágenes van en la
 // galería). Cada tarjeta abre su PDF en una pestaña nueva.
@@ -11,7 +11,7 @@ export default function AdjuntosPdf({ archivos }) {
   return (
     <div className='grid grid-cols-2 gap-3 sm:grid-cols-3'>
       {pdfs.map((archivo) => (
-        <TarjetaPdf
+        <TarjetaArchivo
           key={archivo.id}
           archivo={archivo}
         />
