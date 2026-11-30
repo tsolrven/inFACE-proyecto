@@ -259,7 +259,7 @@ export default function ComunidadCarrera({ codigo }) {
             <RightPanel flotante>
               {/* aviso de permisos (otra carrera o docente); sin título, discreto */}
               {avisoComunidad && (
-                <div className='flex gap-2 rounded-[14px] border border-white/[0.06] bg-[#1E1E24] p-3'>
+                <div className='flex gap-2 px-4 py-3.5'>
                   <i
                     className='ti ti-info-circle mt-[2px] flex-shrink-0 text-[13px] text-neutral-600'
                     aria-hidden='true'

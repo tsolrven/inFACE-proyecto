@@ -5,6 +5,7 @@
 //! Sin `flotante`, el panel clásico pegado al borde (las demás páginas).
 
 import { useUiStore } from '@/shared/stores/uiStore';
+import { PanelIntegradoContext } from '@/shared/components/layout/panelIntegrado';
 
 export default function RightPanel({ children, flotante = false }) {
   const colapsado = useUiStore((s) => s.panelDerechoColapsado);
@@ -15,7 +16,7 @@ export default function RightPanel({ children, flotante = false }) {
     // visible de esa zona (100cqh: la zona es contenedor de tamaño)
     return (
       <aside
-        className={`sticky top-0 hidden h-[100cqh] flex-shrink-0 self-start transition-[width] duration-300 ease-out lg:flex ${colapsado ? 'w-9' : 'w-[260px]'
+        className={`sticky top-0 mt-12 hidden h-[calc(100cqh_-_3rem)] flex-shrink-0 self-start transition-[width] duration-300 ease-out lg:flex ${colapsado ? 'w-9' : 'w-[260px]'
           }`}
       >
         {/* scroll propio del panel (barra oculta para no recortar el ancho) */}
@@ -24,10 +25,16 @@ export default function RightPanel({ children, flotante = false }) {
             // cerrado: sigue montado (la transición es suave) pero inerte:
             // ni Tab ni lectores de pantalla llegan a su contenido
             inert={colapsado}
-            className={`w-[248px] rounded-[16px] border border-white/[0.07] bg-[#17171B] p-3 transition-opacity duration-200 ${colapsado ? 'opacity-0' : 'opacity-100'
+            className={`w-[248px] overflow-hidden rounded-[16px] bg-[#17171B] transition-opacity duration-200 ${colapsado ? 'opacity-0' : 'opacity-100'
               }`}
           >
-            <div className='flex flex-col gap-3'>{children}</div>
+            {/* un solo panel: secciones sin recuadro, separadas por líneas del
+                color del fondo de la página, de borde a borde (estilo Reddit) */}
+            <PanelIntegradoContext value={true}>
+              <div className='flex flex-col divide-y-3 divide-neutral-950'>
+                {children}
+              </div>
+            </PanelIntegradoContext>
           </div>
         </div>
 

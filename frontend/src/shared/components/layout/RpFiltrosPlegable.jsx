@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { usePanelIntegrado } from '@/shared/components/layout/panelIntegrado';
 
 // clases completas para que Tailwind las detecte
 const COLORES = {
@@ -42,9 +43,16 @@ export default function RpFiltrosPlegable({
 }) {
   const [abierto, setAbierto] = useState(true);
   const c = COLORES[color] ?? COLORES.amber;
+  const integrado = usePanelIntegrado();
 
   return (
-    <div className='rounded-[14px] border border-white/[0.06] bg-[#1E1E24] p-3'>
+    <div
+      className={
+        integrado
+          ? 'px-4 py-3.5'
+          : 'rounded-[14px] border border-white/[0.06] bg-[#1E1E24] p-3'
+      }
+    >
       <button
         type='button'
         onClick={() => setAbierto((a) => !a)}
