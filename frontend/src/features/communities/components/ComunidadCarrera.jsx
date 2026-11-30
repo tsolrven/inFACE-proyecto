@@ -38,6 +38,30 @@ const COLOR_MODULO = {
   materiales: 'blue',
   anuncios: 'amber',
 };
+
+// banner con los mismos colores que las páginas de Foro, Repositorio y
+// Anuncios (ícono, fondo del ícono y degradado), según la pestaña activa
+const BANNER_MODULO = {
+  foro: {
+    iconColor: 'text-emerald-400',
+    iconBg: 'bg-emerald-400/10 border-emerald-400/30',
+    gradient:
+      'linear-gradient(135deg, rgba(52,211,153,0.07) 0%, rgba(96,165,250,0.05) 100%)',
+  },
+  materiales: {
+    iconColor: 'text-blue-400',
+    iconBg: 'bg-blue-400/10 border-blue-400/30',
+    gradient:
+      'linear-gradient(135deg, rgba(96,165,250,0.07) 0%, rgba(129,140,248,0.05) 100%)',
+  },
+  anuncios: {
+    iconColor: 'text-amber-400',
+    iconBg: 'bg-amber-400/10 border-amber-400/30',
+    gradient:
+      'linear-gradient(135deg, rgba(251,191,36,0.07) 0%, rgba(251,146,60,0.05) 100%)',
+  },
+};
+
 const ACENTO_MODULO = {
   foro: 'border-emerald-400',
   materiales: 'border-blue-400',
@@ -146,6 +170,7 @@ export default function ComunidadCarrera({ codigo }) {
     <div className='flex h-full flex-1 flex-col overflow-hidden'>
       <PageBanner
         icon='ti-building'
+        {...BANNER_MODULO[pestana]}
         title={`Comunidad de ${carrera.nombre}`}
         subtitle='Conversaciones por ramo, materiales compartidos y comunicados oficiales de la carrera.'
         searchPlaceholder={
