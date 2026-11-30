@@ -43,6 +43,7 @@ export default function MaterialGuardados({ busqueda = '', carreraId = null }) {
       tipos={TIPOS}
       busqueda={busqueda}
       carreraId={carreraId}
+      scrollPropio={false}
     />
   );
 }

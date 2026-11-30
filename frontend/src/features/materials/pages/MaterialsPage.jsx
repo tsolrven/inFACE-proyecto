@@ -84,11 +84,15 @@ export default function RepositorioMateriales() {
         }
       />
 
-      {/* feed + panel flotante, centrados juntos; cada uno con su scroll */}
-      <div className='flex min-h-0 flex-1 justify-center gap-1 px-2'>
-        <div
-          className={`flex min-h-0 min-w-0 flex-1 flex-col ${ANCHO_FEED.materiales}`}
-        >
+      {/* zona con scroll bajo el banner: la barra queda en el borde derecho
+          de la pantalla. Es contenedor de tamaño para que el panel sticky
+          mida su alto visible (100cqh) */}
+      <div className='min-h-0 flex-1 overflow-y-auto [container-type:size]'>
+        {/* feed + panel flotante, centrados juntos */}
+        <div className='flex justify-center gap-1 px-2'>
+          <div
+            className={`flex min-w-0 flex-1 flex-col ${ANCHO_FEED.materiales}`}
+          >
           {vista === 'publicaciones' ? (
             <MaterialFeed
               carreraId={carreraId}
@@ -105,7 +109,7 @@ export default function RepositorioMateriales() {
           )}
         </div>
 
-        <RightPanel flotante>
+          <RightPanel flotante>
           <RpCard
             title='Acerca del repositorio'
             icon='ti-info-circle'
@@ -140,7 +144,8 @@ export default function RepositorioMateriales() {
           >
             <RpRules items={rules} />
           </RpCard>
-        </RightPanel>
+          </RightPanel>
+        </div>
       </div>
 
       <UploadModal

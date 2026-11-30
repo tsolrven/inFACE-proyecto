@@ -76,8 +76,9 @@ export default function ForumFeed({
           detalle: 'Sé el primero en abrir una conversación.',
         };
 
+  // Sin scroll propio: lo desplaza la zona con scroll de la página.
   return (
-    <div className='flex-1 overflow-y-auto p-4'>
+    <div className='flex-1 p-4'>
       <div className='mx-auto w-full max-w-[960px]'>
         <ForumTopbar
           carreraId={carreraId}

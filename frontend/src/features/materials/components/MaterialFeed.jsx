@@ -76,8 +76,9 @@ export default function MaterialFeed({
     return () => observer.disconnect();
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
+  // Sin scroll propio: lo desplaza la zona con scroll de la página.
   return (
-    <div className='flex-1 overflow-y-auto p-4'>
+    <div className='flex-1 p-4'>
       <FeedTopbar
         carreraId={carreraId}
         onAbrirSubida={onAbrirSubida}

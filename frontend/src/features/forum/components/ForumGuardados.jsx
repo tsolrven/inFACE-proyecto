@@ -41,6 +41,7 @@ export default function ForumGuardados({ busqueda = '', carreraId = null }) {
       tipos={TIPOS}
       busqueda={busqueda}
       carreraId={carreraId}
+      scrollPropio={false}
     />
   );
 }

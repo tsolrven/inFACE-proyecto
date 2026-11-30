@@ -44,6 +44,7 @@ export default function AnnouncementsGuardados({
       tipos={TIPOS}
       busqueda={busqueda}
       carreraId={carreraId}
+      scrollPropio={false}
     />
   );
 }

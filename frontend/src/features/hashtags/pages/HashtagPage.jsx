@@ -193,29 +193,32 @@ export default function HashtagPage() {
             : `Elige una carrera para ver las publicaciones con #${hashtag}.`}
         </div>
       )}
-      {carrera && pestana === 'materiales' && (
-        <MaterialFeed
-          carreraId={carrera.id}
-          hashtag={hashtag}
-          busqueda={busqueda}
-        />
-      )}
-      {carrera && pestana === 'foro' && (
-        <ForumFeed
-          carreraId={carrera.id}
-          hashtag={hashtag}
-          busqueda={busqueda}
-          permitirCrear={false}
-        />
-      )}
-      {carrera && pestana === 'anuncios' && (
-        <AnnouncementsFeed
-          carreraId={carrera.id}
-          hashtag={hashtag}
-          busqueda={busqueda}
-          permitirCrear={false}
-        />
-      )}
+      {/* zona con scroll de los feeds (barra en el borde derecho) */}
+      <div className='min-h-0 flex-1 overflow-y-auto'>
+        {carrera && pestana === 'materiales' && (
+          <MaterialFeed
+            carreraId={carrera.id}
+            hashtag={hashtag}
+            busqueda={busqueda}
+          />
+        )}
+        {carrera && pestana === 'foro' && (
+          <ForumFeed
+            carreraId={carrera.id}
+            hashtag={hashtag}
+            busqueda={busqueda}
+            permitirCrear={false}
+          />
+        )}
+        {carrera && pestana === 'anuncios' && (
+          <AnnouncementsFeed
+            carreraId={carrera.id}
+            hashtag={hashtag}
+            busqueda={busqueda}
+            permitirCrear={false}
+          />
+        )}
+      </div>
     </div>
   );
 }

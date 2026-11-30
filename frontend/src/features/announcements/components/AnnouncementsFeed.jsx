@@ -103,8 +103,9 @@ export default function AnnouncementsFeed({
           detalle: 'Aquí aparecerán los comunicados oficiales de la carrera.',
         };
 
+  // Sin scroll propio: lo desplaza la zona con scroll de la página.
   return (
-    <div className='flex-1 overflow-y-auto p-4'>
+    <div className='flex-1 p-4'>
       <div className='mx-auto w-full max-w-[720px] 2xl:max-w-[1180px]'>
         <AnnouncementsTopbar
           carreraId={carreraId}

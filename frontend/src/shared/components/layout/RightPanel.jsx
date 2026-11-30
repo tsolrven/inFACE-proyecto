@@ -11,9 +11,11 @@ export default function RightPanel({ children, flotante = false }) {
   const togglePanel = useUiStore((s) => s.togglePanelDerecho);
 
   if (flotante) {
+    // sticky dentro de la zona con scroll de la página; mide el alto
+    // visible de esa zona (100cqh: la zona es contenedor de tamaño)
     return (
       <aside
-        className={`relative hidden flex-shrink-0 transition-[width] duration-300 ease-out lg:flex ${colapsado ? 'w-9' : 'w-[260px]'
+        className={`sticky top-0 hidden h-[100cqh] flex-shrink-0 self-start transition-[width] duration-300 ease-out lg:flex ${colapsado ? 'w-9' : 'w-[260px]'
           }`}
       >
         {/* scroll propio del panel (barra oculta para no recortar el ancho) */}

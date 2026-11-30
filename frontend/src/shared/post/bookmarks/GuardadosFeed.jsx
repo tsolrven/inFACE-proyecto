@@ -5,10 +5,14 @@ import { useCentinela } from '@/shared/hooks/useCentinela';
 // `busqueda` (opcional): texto ya filtrado por busquedaEfectiva; se aplica a
 // la pestaña activa. `carreraId` (opcional): solo lo guardado de esa carrera.
 // Sin ellos, el feed funciona igual que antes.
+// `scrollPropio` (por defecto true): false cuando la página tiene su propia
+// zona con scroll (foro, materiales, anuncios). Marketplace y Espacio
+// creativo no lo pasan: siguen igual.
 export default function GuardadosFeed({
   tipos,
   busqueda = '',
   carreraId = null,
+  scrollPropio = true,
 }) {
   const [valor, setValor] = useState(tipos[0].valor);
   const actual = tipos.find((t) => t.valor === valor) ?? tipos[0];
@@ -36,7 +40,7 @@ export default function GuardadosFeed({
   });
 
   return (
-    <div className='flex-1 overflow-y-auto p-4'>
+    <div className={`flex-1 p-4 ${scrollPropio ? 'overflow-y-auto' : ''}`}>
       <div className='mb-3 flex gap-1'>
         {tipos.map((t) => (
           <button
