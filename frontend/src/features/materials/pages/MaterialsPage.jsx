@@ -93,44 +93,49 @@ export default function RepositorioMateriales() {
           <div
             className={`flex min-w-0 flex-1 flex-col ${ANCHO_FEED.materiales}`}
           >
-          {vista === 'publicaciones' ? (
-            <MaterialFeed
-              carreraId={carreraId}
-              busqueda={busqueda}
-              onAbrirSubida={
-                puedeEscribir(usuario) ? () => setUploadAbierto(true) : undefined
-              }
-            />
-          ) : (
-            <MaterialGuardados
-              busqueda={busqueda}
-              carreraId={carreraId}
-            />
-          )}
-        </div>
+            {vista === 'publicaciones' ? (
+              <MaterialFeed
+                carreraId={carreraId}
+                busqueda={busqueda}
+                onAbrirSubida={
+                  puedeEscribir(usuario) ? () => setUploadAbierto(true) : undefined
+                }
+              />
+            ) : (
+              <MaterialGuardados
+                busqueda={busqueda}
+                carreraId={carreraId}
+              />
+            )}
+          </div>
 
           {/* en Guardados no hay panel: la columna queda sola y centrada */}
           {vista === 'publicaciones' && (
             <RightPanel flotante>
-            <FiltrosMaterialesCard carreraId={carreraId} />
+              <FiltrosMaterialesCard carreraId={carreraId} />
 
-          <TopColaboradoresCard
-            tipo='apunte'
-            carreraId={carreraId}
-          />
+              <TopColaboradoresCard
+                tipo='apunte'
+                carreraId={carreraId}
+                color='blue'
+              />
 
-          <TagsPopularesCard
-            tipo='apunte'
-            carreraId={carreraId}
-          />
+              <TagsPopularesCard
+                tipo='apunte'
+                carreraId={carreraId}
+                color='blue'
+              />
 
-          <RpCard
-            title='Normas del repositorio'
-            icon='ti-clipboard-list'
-            iconColor='text-blue-400'
-          >
-            <RpRules items={rules} />
-          </RpCard>
+              <RpCard
+                title='Normas del repositorio'
+                icon='ti-clipboard-list'
+                iconColor='text-blue-400'
+              >
+                <RpRules
+                  items={rules}
+                  color='blue'
+                />
+              </RpCard>
             </RightPanel>
           )}
         </div>

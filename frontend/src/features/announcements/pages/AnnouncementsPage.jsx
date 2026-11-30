@@ -72,36 +72,40 @@ export default function AnunciosOficiales() {
           <div
             className={`flex min-w-0 flex-1 flex-col ${ANCHO_FEED.anuncios}`}
           >
-          {vista === 'publicaciones' ? (
-            <AnnouncementsFeed
-              carreraId={carreraId}
-              busqueda={busqueda}
-            />
-          ) : (
-            <AnnouncementsGuardados
-              busqueda={busqueda}
-              carreraId={carreraId}
-            />
-          )}
-        </div>
+            {vista === 'publicaciones' ? (
+              <AnnouncementsFeed
+                carreraId={carreraId}
+                busqueda={busqueda}
+              />
+            ) : (
+              <AnnouncementsGuardados
+                busqueda={busqueda}
+                carreraId={carreraId}
+              />
+            )}
+          </div>
 
           {/* en Guardados no hay panel: la columna queda sola y centrada */}
           {vista === 'publicaciones' && (
             <RightPanel flotante>
-            <FiltrosAnunciosCard carreraId={carreraId} />
+              <FiltrosAnunciosCard carreraId={carreraId} />
 
-          <TagsPopularesCard
-            tipo='anuncio'
-            carreraId={carreraId}
-          />
+              <TagsPopularesCard
+                tipo='anuncio'
+                carreraId={carreraId}
+                color='amber'
+              />
 
-          <RpCard
-            title='Normas de los anuncios'
-            icon='ti-clipboard-list'
-            iconColor='text-amber-400'
-          >
-            <RpRules items={rules} />
-          </RpCard>
+              <RpCard
+                title='Normas de los anuncios'
+                icon='ti-clipboard-list'
+                iconColor='text-amber-400'
+              >
+                <RpRules
+                  items={rules}
+                  color='amber'
+                />
+              </RpCard>
             </RightPanel>
           )}
         </div>

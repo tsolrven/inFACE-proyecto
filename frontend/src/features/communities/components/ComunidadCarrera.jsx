@@ -211,48 +211,48 @@ export default function ComunidadCarrera({ codigo }) {
           <div
             className={`flex min-w-0 flex-1 flex-col ${ANCHO_FEED[pestana]}`}
           >
-          {vista === 'publicaciones' && pestana === 'foro' && (
-            <ForumFeed
-              carreraId={carrera.id}
-              busqueda={busqueda}
-              permitirCrear={puedePublicar}
-            />
-          )}
-          {vista === 'publicaciones' && pestana === 'materiales' && (
-            <MaterialFeed
-              carreraId={carrera.id}
-              busqueda={busqueda}
-              onAbrirSubida={
-                puedePublicar ? () => setUploadAbierto(true) : undefined
-              }
-            />
-          )}
-          {vista === 'publicaciones' && pestana === 'anuncios' && (
-            <AnnouncementsFeed
-              carreraId={carrera.id}
-              busqueda={busqueda}
-            />
-          )}
+            {vista === 'publicaciones' && pestana === 'foro' && (
+              <ForumFeed
+                carreraId={carrera.id}
+                busqueda={busqueda}
+                permitirCrear={puedePublicar}
+              />
+            )}
+            {vista === 'publicaciones' && pestana === 'materiales' && (
+              <MaterialFeed
+                carreraId={carrera.id}
+                busqueda={busqueda}
+                onAbrirSubida={
+                  puedePublicar ? () => setUploadAbierto(true) : undefined
+                }
+              />
+            )}
+            {vista === 'publicaciones' && pestana === 'anuncios' && (
+              <AnnouncementsFeed
+                carreraId={carrera.id}
+                busqueda={busqueda}
+              />
+            )}
 
-          {vista === 'guardados' && pestana === 'foro' && (
-            <ForumGuardados
-              busqueda={busqueda}
-              carreraId={carrera.id}
-            />
-          )}
-          {vista === 'guardados' && pestana === 'materiales' && (
-            <MaterialGuardados
-              busqueda={busqueda}
-              carreraId={carrera.id}
-            />
-          )}
-          {vista === 'guardados' && pestana === 'anuncios' && (
-            <AnnouncementsGuardados
-              busqueda={busqueda}
-              carreraId={carrera.id}
-            />
-          )}
-        </div>
+            {vista === 'guardados' && pestana === 'foro' && (
+              <ForumGuardados
+                busqueda={busqueda}
+                carreraId={carrera.id}
+              />
+            )}
+            {vista === 'guardados' && pestana === 'materiales' && (
+              <MaterialGuardados
+                busqueda={busqueda}
+                carreraId={carrera.id}
+              />
+            )}
+            {vista === 'guardados' && pestana === 'anuncios' && (
+              <AnnouncementsGuardados
+                busqueda={busqueda}
+                carreraId={carrera.id}
+              />
+            )}
+          </div>
 
           {/* en Guardados no hay panel: la columna queda sola y centrada */}
           {vista === 'publicaciones' && (
@@ -278,20 +278,22 @@ export default function ComunidadCarrera({ codigo }) {
                 <FiltrosAnunciosCard carreraId={carrera.id} />
               )}
 
-          {ESTADISTICAS_PESTANA[pestana].conTop && (
-            <TopColaboradoresCard
-              tipo={ESTADISTICAS_PESTANA[pestana].tipo}
-              carreraId={carrera.id}
-              etiquetaModulo={ESTADISTICAS_PESTANA[pestana].etiqueta}
-            />
-          )}
+              {ESTADISTICAS_PESTANA[pestana].conTop && (
+                <TopColaboradoresCard
+                  tipo={ESTADISTICAS_PESTANA[pestana].tipo}
+                  carreraId={carrera.id}
+                  etiquetaModulo={ESTADISTICAS_PESTANA[pestana].etiqueta}
+                  color={COLOR_MODULO[pestana]}
+                />
+              )}
 
-          <TagsPopularesCard
-            tipo={ESTADISTICAS_PESTANA[pestana].tipo}
-            carreraId={carrera.id}
-            carreraCodigo={carrera.codigo.toLowerCase()}
-            etiquetaModulo={ESTADISTICAS_PESTANA[pestana].etiqueta}
-          />
+              <TagsPopularesCard
+                tipo={ESTADISTICAS_PESTANA[pestana].tipo}
+                carreraId={carrera.id}
+                carreraCodigo={carrera.codigo.toLowerCase()}
+                etiquetaModulo={ESTADISTICAS_PESTANA[pestana].etiqueta}
+                color={COLOR_MODULO[pestana]}
+              />
             </RightPanel>
           )}
         </div>

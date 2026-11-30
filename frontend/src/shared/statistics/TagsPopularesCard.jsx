@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import RpCard from '@/shared/components/layout/RpCard';
+import { textoModulo } from '@/shared/lib/coloresModulo';
 import { useHashtagsPopulares } from '@/shared/statistics/useEstadisticas';
 import { rutaHashtag } from '@/shared/lib/hashtags';
 
@@ -19,6 +20,7 @@ export default function TagsPopularesCard({
   carreraId,
   carreraCodigo,
   etiquetaModulo,
+  color,
 }) {
   const { data, isPending, isError } = useHashtagsPopulares(tipo, carreraId);
   const tags = data?.hashtags ?? [];
@@ -29,6 +31,7 @@ export default function TagsPopularesCard({
         etiquetaModulo ? `Tags populares · ${etiquetaModulo}` : 'Tags populares'
       }
       icon='ti-hash'
+      iconColor={textoModulo(color)}
     >
       {isPending && carreraId ? (
         <p className='text-[11.5px] text-neutral-600'>Cargando...</p>

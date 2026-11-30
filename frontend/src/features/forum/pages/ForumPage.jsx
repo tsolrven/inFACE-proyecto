@@ -35,26 +35,26 @@ export default function ForumPage() {
 
   return (
     <div className='flex h-full flex-1 flex-col overflow-hidden'>
-        <PageBanner
-          icon='ti-message-circle-2'
-          iconColor='text-emerald-400'
-          iconBg='bg-emerald-400/10 border-emerald-400/30'
-          gradient='linear-gradient(135deg, rgba(52,211,153,0.07) 0%, rgba(96,165,250,0.05) 100%)'
-          title='Foro por ramos'
+      <PageBanner
+        icon='ti-message-circle-2'
+        iconColor='text-emerald-400'
+        iconBg='bg-emerald-400/10 border-emerald-400/30'
+        gradient='linear-gradient(135deg, rgba(52,211,153,0.07) 0%, rgba(96,165,250,0.05) 100%)'
+        title='Foro por ramos'
         subtitle={`Espacio para resolver dudas y conversar sobre los ramos de ${carreraNombre}`}
-          searchPlaceholder={
-            vista === 'publicaciones'
-              ? 'Buscar en el foro...'
-              : 'Buscar en tus guardados...'
-          }
-          searchValue={textoBusqueda}
-          onSearchChange={setTextoBusqueda}
-          searchMaxLength={BUSQUEDA_MAX}
-          breadcrumb={[
-            { label: 'Inicio', to: '/' },
-            { label: 'Académico' },
-            { label: 'Foro por ramos' },
-          ]}
+        searchPlaceholder={
+          vista === 'publicaciones'
+            ? 'Buscar en el foro...'
+            : 'Buscar en tus guardados...'
+        }
+        searchValue={textoBusqueda}
+        onSearchChange={setTextoBusqueda}
+        searchMaxLength={BUSQUEDA_MAX}
+        breadcrumb={[
+          { label: 'Inicio', to: '/' },
+          { label: 'Académico' },
+          { label: 'Foro por ramos' },
+        ]}
         extra={
           <BotonVerGuardados
             activo={vista === 'guardados'}
@@ -62,7 +62,7 @@ export default function ForumPage() {
             color='emerald'
           />
         }
-        />
+      />
 
       {/* zona con scroll bajo el banner: la barra queda en el borde derecho
           de la pantalla. Es contenedor de tamaño para que el panel sticky
@@ -73,41 +73,46 @@ export default function ForumPage() {
           <div
             className={`flex min-w-0 flex-1 flex-col ${ANCHO_FEED.foro}`}
           >
-          {vista === 'publicaciones' ? (
-          <ForumFeed
-            carreraId={carreraId}
-            busqueda={busqueda}
-          />
-        ) : (
-          <ForumGuardados
-            busqueda={busqueda}
-            carreraId={carreraId}
-          />
-        )}
-      </div>
+            {vista === 'publicaciones' ? (
+              <ForumFeed
+                carreraId={carreraId}
+                busqueda={busqueda}
+              />
+            ) : (
+              <ForumGuardados
+                busqueda={busqueda}
+                carreraId={carreraId}
+              />
+            )}
+          </div>
 
           {/* en Guardados no hay panel: la columna queda sola y centrada */}
           {vista === 'publicaciones' && (
             <RightPanel flotante>
               <FiltrosForoCard carreraId={carreraId} />
 
-        <TopColaboradoresCard
-          tipo='hilo'
-          carreraId={carreraId}
-        />
+              <TopColaboradoresCard
+                tipo='hilo'
+                carreraId={carreraId}
+                color='emerald'
+              />
 
-        <TagsPopularesCard
-          tipo='hilo'
-          carreraId={carreraId}
-        />
+              <TagsPopularesCard
+                tipo='hilo'
+                carreraId={carreraId}
+                color='emerald'
+              />
 
-        <RpCard
-          title='Normas del foro'
-          icon='ti-clipboard-list'
-          iconColor='text-emerald-400'
-        >
-          <RpRules items={rules} />
-        </RpCard>
+              <RpCard
+                title='Normas del foro'
+                icon='ti-clipboard-list'
+                iconColor='text-emerald-400'
+              >
+                <RpRules
+                  items={rules}
+                  color='emerald'
+                />
+              </RpCard>
             </RightPanel>
           )}
         </div>
