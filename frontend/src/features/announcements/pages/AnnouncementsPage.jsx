@@ -7,7 +7,7 @@ import { ANCHO_FEED } from '@/shared/components/layout/anchosFeed';
 import RpCard from '@/shared/components/layout/RpCard';
 import RpRules from '@/shared/components/layout/RpRules';
 import PageBanner from '@/shared/components/layout/PageBanner';
-import Pestanas from '@/shared/components/ui/Pestanas';
+import BotonVerGuardados from '@/shared/post/bookmarks/BotonVerGuardados';
 import AnnouncementsFeed from '@/features/announcements/components/AnnouncementsFeed';
 import AnnouncementsGuardados from '@/features/announcements/components/AnnouncementsGuardados';
 import FiltrosAnunciosCard from '@/features/announcements/components/FiltrosAnunciosCard';
@@ -19,11 +19,6 @@ const rules = [
   'Puedes comentar y votar en los anuncios de cualquier carrera.',
   'Revisa los PDF e imágenes adjuntos: a veces traen la información completa.',
   'Si ves un anuncio que incumple las normas, repórtalo.',
-];
-
-const VISTAS = [
-  { id: 'publicaciones', label: 'Publicaciones', icono: 'ti-layout-grid' },
-  { id: 'guardados', label: 'Guardados', icono: 'ti-bookmark' },
 ];
 
 export default function AnunciosOficiales() {
@@ -59,13 +54,13 @@ export default function AnunciosOficiales() {
           { label: 'Académico' },
           { label: 'Anuncios oficiales' },
         ]}
-      />
-
-      <Pestanas
-        pestanas={VISTAS}
-        activa={vista}
-        onCambiar={setVista}
-        acento='border-amber-400'
+        extra={
+          <BotonVerGuardados
+            activo={vista === 'guardados'}
+            onCambiar={(ver) => setVista(ver ? 'guardados' : 'publicaciones')}
+            color='amber'
+          />
+        }
       />
 
       {/* feed + panel flotante, centrados juntos; cada uno con su scroll */}

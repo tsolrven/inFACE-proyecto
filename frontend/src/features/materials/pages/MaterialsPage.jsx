@@ -5,7 +5,7 @@ import { ANCHO_FEED } from '@/shared/components/layout/anchosFeed';
 import RpCard from '@/shared/components/layout/RpCard';
 import RpRules from '@/shared/components/layout/RpRules';
 import PageBanner from '@/shared/components/layout/PageBanner';
-import Pestanas from '@/shared/components/ui/Pestanas';
+import BotonVerGuardados from '@/shared/post/bookmarks/BotonVerGuardados';
 import MaterialFeed from '@/features/materials/components/MaterialFeed';
 import MaterialGuardados from '@/features/materials/components/MaterialGuardados';
 import FiltrosMaterialesCard from '@/features/materials/components/FiltrosMaterialesCard';
@@ -23,11 +23,6 @@ const rules = [
   'Etiqueta correctamente el ramo y los tags para facilitar la búsqueda.',
   'Reporta materiales con errores graves para que la comunidad pueda corregirlos.',
   'El repositorio es un bien común: cuídalo y contribuye activamente.',
-];
-
-const VISTAS = [
-  { id: 'publicaciones', label: 'Publicaciones', icono: 'ti-layout-grid' },
-  { id: 'guardados', label: 'Guardados', icono: 'ti-bookmark' },
 ];
 
 export default function RepositorioMateriales() {
@@ -80,13 +75,13 @@ export default function RepositorioMateriales() {
         onSearchChange={setTextoBusqueda}
         searchMaxLength={BUSQUEDA_MAX}
         breadcrumb={banner.breadcrumb}
-      />
-
-      <Pestanas
-        pestanas={VISTAS}
-        activa={vista}
-        onCambiar={setVista}
-        acento='border-blue-400'
+        extra={
+          <BotonVerGuardados
+            activo={vista === 'guardados'}
+            onCambiar={(ver) => setVista(ver ? 'guardados' : 'publicaciones')}
+            color='blue'
+          />
+        }
       />
 
       {/* feed + panel flotante, centrados juntos; cada uno con su scroll */}

@@ -8,7 +8,7 @@ import { useAuthStore } from '@/shared/auth/authStore';
 import { useState } from 'react';
 import { useBusqueda } from '@/shared/hooks/useBusqueda';
 import { BUSQUEDA_MAX } from '@/shared/lib/busqueda';
-import Pestanas from '@/shared/components/ui/Pestanas';
+import BotonVerGuardados from '@/shared/post/bookmarks/BotonVerGuardados';
 import ForumGuardados from '@/features/forum/components/ForumGuardados';
 import FiltrosForoCard from '@/features/forum/components/FiltrosForoCard';
 import TopColaboradoresCard from '@/shared/statistics/TopColaboradoresCard';
@@ -20,11 +20,6 @@ const rules = [
   'Marca como resuelta la respuesta que te sirvió.',
   'No compartas respuestas de pruebas o tareas evaluadas.',
   'Respeta a la comunidad: reporta, no respondas con ataques.',
-];
-
-const VISTAS = [
-  { id: 'publicaciones', label: 'Publicaciones', icono: 'ti-layout-grid' },
-  { id: 'guardados', label: 'Guardados', icono: 'ti-bookmark' },
 ];
 
 export default function ForumPage() {
@@ -60,14 +55,14 @@ export default function ForumPage() {
             { label: 'Académico' },
             { label: 'Foro por ramos' },
           ]}
+        extra={
+          <BotonVerGuardados
+            activo={vista === 'guardados'}
+            onCambiar={(ver) => setVista(ver ? 'guardados' : 'publicaciones')}
+            color='emerald'
+          />
+        }
         />
-
-        <Pestanas
-          pestanas={VISTAS}
-          activa={vista}
-          onCambiar={setVista}
-        acento='border-emerald-400'
-      />
 
       {/* feed + panel flotante, centrados juntos; cada uno con su scroll */}
       <div className='flex min-h-0 flex-1 justify-center gap-1 px-2'>
