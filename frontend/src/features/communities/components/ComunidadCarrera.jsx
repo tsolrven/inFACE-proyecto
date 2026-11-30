@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import PageBanner from '@/shared/components/layout/PageBanner';
 import RightPanel from '@/shared/components/layout/RightPanel';
+import { ANCHO_FEED } from '@/shared/components/layout/anchosFeed';
 import RpCard from '@/shared/components/layout/RpCard';
 import Pestanas from '@/shared/components/ui/Pestanas';
 import BotonVerGuardados from '@/shared/post/bookmarks/BotonVerGuardados';
@@ -142,139 +143,144 @@ export default function ComunidadCarrera({ codigo }) {
       : null;
 
   return (
-    <div className='flex h-full flex-1 overflow-hidden'>
-      <div className='flex flex-1 flex-col overflow-hidden'>
-        <PageBanner
-          icon='ti-building'
-          title={carrera.nombre}
-          subtitle='Comunidad · Foro, materiales y anuncios de la carrera'
-          searchPlaceholder={
-            vista === 'publicaciones'
-              ? 'Buscar en la comunidad...'
-              : 'Buscar en tus guardados...'
-          }
-          searchValue={textoBusqueda}
-          onSearchChange={setTextoBusqueda}
-          searchMaxLength={BUSQUEDA_MAX}
-          breadcrumb={[
-            { label: 'Inicio', to: '/' },
-            { label: 'Comunidades' },
-            { label: carrera.nombre },
-          ]}
-          extra={
-            <BotonVerGuardados
-              activo={vista === 'guardados'}
-              onCambiar={(ver) => setVista(ver ? 'guardados' : 'publicaciones')}
-              color={COLOR_MODULO[pestana]}
-            />
-          }
-        />
+    <div className='flex h-full flex-1 flex-col overflow-hidden'>
+      <PageBanner
+        icon='ti-building'
+        title={carrera.nombre}
+        subtitle='Comunidad · Foro, materiales y anuncios de la carrera'
+        searchPlaceholder={
+          vista === 'publicaciones'
+            ? 'Buscar en la comunidad...'
+            : 'Buscar en tus guardados...'
+        }
+        searchValue={textoBusqueda}
+        onSearchChange={setTextoBusqueda}
+        searchMaxLength={BUSQUEDA_MAX}
+        breadcrumb={[
+          { label: 'Inicio', to: '/' },
+          { label: 'Comunidades' },
+          { label: carrera.nombre },
+        ]}
+        extra={
+          <BotonVerGuardados
+            activo={vista === 'guardados'}
+            onCambiar={(ver) => setVista(ver ? 'guardados' : 'publicaciones')}
+            color={COLOR_MODULO[pestana]}
+          />
+        }
+      />
 
-        <Pestanas
-          pestanas={PESTANAS}
-          activa={pestana}
-          onCambiar={cambiarPestana}
-          acento={ACENTO_MODULO[pestana]}
-        />
+      <Pestanas
+        pestanas={PESTANAS}
+        activa={pestana}
+        onCambiar={cambiarPestana}
+        acento={ACENTO_MODULO[pestana]}
+      />
 
-        {vista === 'publicaciones' && pestana === 'foro' && (
-          <ForumFeed
-            carreraId={carrera.id}
-            busqueda={busqueda}
-            permitirCrear={puedePublicar}
-          />
-        )}
-        {vista === 'publicaciones' && pestana === 'materiales' && (
-          <MaterialFeed
-            carreraId={carrera.id}
-            busqueda={busqueda}
-            onAbrirSubida={
-              puedePublicar ? () => setUploadAbierto(true) : undefined
-            }
-          />
-        )}
-        {vista === 'publicaciones' && pestana === 'anuncios' && (
-          <AnnouncementsFeed
-            carreraId={carrera.id}
-            busqueda={busqueda}
-          />
-        )}
-
-        {vista === 'guardados' && pestana === 'foro' && (
-          <ForumGuardados
-            busqueda={busqueda}
-            carreraId={carrera.id}
-          />
-        )}
-        {vista === 'guardados' && pestana === 'materiales' && (
-          <MaterialGuardados
-            busqueda={busqueda}
-            carreraId={carrera.id}
-          />
-        )}
-        {vista === 'guardados' && pestana === 'anuncios' && (
-          <AnnouncementsGuardados
-            busqueda={busqueda}
-            carreraId={carrera.id}
-          />
-        )}
-      </div>
-
-      <RightPanel>
-        <RpCard
-          title='Acerca de la comunidad'
-          icon='ti-building'
+      {/* feed + panel flotante, centrados juntos; cada uno con su scroll */}
+      <div className='flex min-h-0 flex-1 justify-center gap-1 px-2'>
+        <div
+          className={`flex min-h-0 min-w-0 flex-1 flex-col ${ANCHO_FEED[pestana]}`}
         >
-          <p className='text-[12px] leading-relaxed text-neutral-400'>
-            Espacio de{' '}
-            <span className='font-semibold text-neutral-200'>
-              {carrera.nombre}
-            </span>
-            : conversaciones por ramo, materiales compartidos y comunicados
-            oficiales de la carrera.
-          </p>
-
-          {/* aviso complementario: separado por una línea y más apagado */}
-          {avisoComunidad && (
-            <div className='mt-3 flex gap-2 border-t border-white/[0.06] pt-3'>
-              <i
-                className='ti ti-info-circle mt-[3px] flex-shrink-0 text-[17px] text-neutral-600'
-                aria-hidden='true'
-              />
-              <p className='text-[11px] leading-relaxed text-neutral-500'>
-                {avisoComunidad}
-              </p>
-            </div>
+          {vista === 'publicaciones' && pestana === 'foro' && (
+            <ForumFeed
+              carreraId={carrera.id}
+              busqueda={busqueda}
+              permitirCrear={puedePublicar}
+            />
           )}
-        </RpCard>
+          {vista === 'publicaciones' && pestana === 'materiales' && (
+            <MaterialFeed
+              carreraId={carrera.id}
+              busqueda={busqueda}
+              onAbrirSubida={
+                puedePublicar ? () => setUploadAbierto(true) : undefined
+              }
+            />
+          )}
+          {vista === 'publicaciones' && pestana === 'anuncios' && (
+            <AnnouncementsFeed
+              carreraId={carrera.id}
+              busqueda={busqueda}
+            />
+          )}
 
-        {vista === 'publicaciones' && pestana === 'foro' && (
-          <FiltrosForoCard carreraId={carrera.id} />
-        )}
+          {vista === 'guardados' && pestana === 'foro' && (
+            <ForumGuardados
+              busqueda={busqueda}
+              carreraId={carrera.id}
+            />
+          )}
+          {vista === 'guardados' && pestana === 'materiales' && (
+            <MaterialGuardados
+              busqueda={busqueda}
+              carreraId={carrera.id}
+            />
+          )}
+          {vista === 'guardados' && pestana === 'anuncios' && (
+            <AnnouncementsGuardados
+              busqueda={busqueda}
+              carreraId={carrera.id}
+            />
+          )}
+        </div>
 
-        {vista === 'publicaciones' && pestana === 'materiales' && (
-          <FiltrosMaterialesCard carreraId={carrera.id} />
-        )}
+        <RightPanel flotante>
+          <RpCard
+            title='Acerca de la comunidad'
+            icon='ti-building'
+          >
+            <p className='text-[12px] leading-relaxed text-neutral-400'>
+              Espacio de{' '}
+              <span className='font-semibold text-neutral-200'>
+                {carrera.nombre}
+              </span>
+              : conversaciones por ramo, materiales compartidos y comunicados
+              oficiales de la carrera.
+            </p>
 
-        {vista === 'publicaciones' && pestana === 'anuncios' && (
-          <FiltrosAnunciosCard carreraId={carrera.id} />
-        )}
+            {/* aviso complementario: separado por una línea y más apagado */}
+            {avisoComunidad && (
+              <div className='mt-3 flex gap-2 border-t border-white/[0.06] pt-3'>
+                <i
+                  className='ti ti-info-circle mt-[3px] flex-shrink-0 text-[17px] text-neutral-600'
+                  aria-hidden='true'
+                />
+                <p className='text-[11px] leading-relaxed text-neutral-500'>
+                  {avisoComunidad}
+                </p>
+              </div>
+            )}
+          </RpCard>
 
-        {ESTADISTICAS_PESTANA[pestana].conTop && (
-          <TopColaboradoresCard
+          {vista === 'publicaciones' && pestana === 'foro' && (
+            <FiltrosForoCard carreraId={carrera.id} />
+          )}
+
+          {vista === 'publicaciones' && pestana === 'materiales' && (
+            <FiltrosMaterialesCard carreraId={carrera.id} />
+          )}
+
+          {vista === 'publicaciones' && pestana === 'anuncios' && (
+            <FiltrosAnunciosCard carreraId={carrera.id} />
+          )}
+
+          {ESTADISTICAS_PESTANA[pestana].conTop && (
+            <TopColaboradoresCard
+              tipo={ESTADISTICAS_PESTANA[pestana].tipo}
+              carreraId={carrera.id}
+              etiquetaModulo={ESTADISTICAS_PESTANA[pestana].etiqueta}
+            />
+          )}
+
+          <TagsPopularesCard
             tipo={ESTADISTICAS_PESTANA[pestana].tipo}
             carreraId={carrera.id}
+            carreraCodigo={carrera.codigo.toLowerCase()}
             etiquetaModulo={ESTADISTICAS_PESTANA[pestana].etiqueta}
           />
-        )}
-
-        <TagsPopularesCard
-          tipo={ESTADISTICAS_PESTANA[pestana].tipo}
-          carreraId={carrera.id}
-          carreraCodigo={carrera.codigo.toLowerCase()}
-          etiquetaModulo={ESTADISTICAS_PESTANA[pestana].etiqueta}
-        />
-      </RightPanel>
+        </RightPanel>
+      </div>
 
       {puedePublicar && (
         <UploadModal

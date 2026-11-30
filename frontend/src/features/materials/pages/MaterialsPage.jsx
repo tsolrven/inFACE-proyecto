@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import RightPanel from '@/shared/components/layout/RightPanel';
+import { ANCHO_FEED } from '@/shared/components/layout/anchosFeed';
 import RpCard from '@/shared/components/layout/RpCard';
 import RpRules from '@/shared/components/layout/RpRules';
 import PageBanner from '@/shared/components/layout/PageBanner';
@@ -62,85 +63,90 @@ export default function RepositorioMateriales() {
   };
 
   return (
-    <div className='flex flex-1 overflow-hidden h-full'>
-      <div className='flex flex-col flex-1 overflow-hidden'>
-        <PageBanner
-          icon='ti-books'
-          iconColor='text-blue-400'
-          iconBg='bg-blue-400/10 border-blue-400/30'
-          gradient='linear-gradient(135deg, rgba(96,165,250,0.07) 0%, rgba(129,140,248,0.05) 100%)'
-          title={banner.title}
-          subtitle={banner.subtitle}
-          searchPlaceholder={
-            vista === 'publicaciones'
-              ? 'Buscar en el repositorio...'
-              : 'Buscar en tus guardados...'
-          }
-          searchValue={textoBusqueda}
-          onSearchChange={setTextoBusqueda}
-          searchMaxLength={BUSQUEDA_MAX}
-          breadcrumb={banner.breadcrumb}
-        />
+    <div className='flex h-full flex-1 flex-col overflow-hidden'>
+      <PageBanner
+        icon='ti-books'
+        iconColor='text-blue-400'
+        iconBg='bg-blue-400/10 border-blue-400/30'
+        gradient='linear-gradient(135deg, rgba(96,165,250,0.07) 0%, rgba(129,140,248,0.05) 100%)'
+        title={banner.title}
+        subtitle={banner.subtitle}
+        searchPlaceholder={
+          vista === 'publicaciones'
+            ? 'Buscar en el repositorio...'
+            : 'Buscar en tus guardados...'
+        }
+        searchValue={textoBusqueda}
+        onSearchChange={setTextoBusqueda}
+        searchMaxLength={BUSQUEDA_MAX}
+        breadcrumb={banner.breadcrumb}
+      />
 
-        <Pestanas
-          pestanas={VISTAS}
-          activa={vista}
-          onCambiar={setVista}
-          acento='border-blue-400'
-        />
+      <Pestanas
+        pestanas={VISTAS}
+        activa={vista}
+        onCambiar={setVista}
+        acento='border-blue-400'
+      />
 
-        {vista === 'publicaciones' ? (
-          <MaterialFeed
+      {/* feed + panel flotante, centrados juntos; cada uno con su scroll */}
+      <div className='flex min-h-0 flex-1 justify-center gap-1 px-2'>
+        <div
+          className={`flex min-h-0 min-w-0 flex-1 flex-col ${ANCHO_FEED.materiales}`}
+        >
+          {vista === 'publicaciones' ? (
+            <MaterialFeed
+              carreraId={carreraId}
+              busqueda={busqueda}
+              onAbrirSubida={
+                puedeEscribir(usuario) ? () => setUploadAbierto(true) : undefined
+              }
+            />
+          ) : (
+            <MaterialGuardados
+              busqueda={busqueda}
+              carreraId={carreraId}
+            />
+          )}
+        </div>
+
+        <RightPanel flotante>
+          <RpCard
+            title='Acerca del repositorio'
+            icon='ti-info-circle'
+          >
+            <p className='text-[12px] text-neutral-400 leading-relaxed mb-2.5'>
+              Espacio colaborativo para compartir y descubrir materiales de
+              estudio de los ramos de{' '}
+              <span className='font-semibold text-neutral-200'>
+                {carreraNombre}
+              </span>
+            </p>
+          </RpCard>
+
+          {vista === 'publicaciones' && (
+            <FiltrosMaterialesCard carreraId={carreraId} />
+          )}
+
+          <TopColaboradoresCard
+            tipo='apunte'
             carreraId={carreraId}
-            busqueda={busqueda}
-            onAbrirSubida={
-              puedeEscribir(usuario) ? () => setUploadAbierto(true) : undefined
-            }
           />
-        ) : (
-          <MaterialGuardados
-            busqueda={busqueda}
+
+          <TagsPopularesCard
+            tipo='apunte'
             carreraId={carreraId}
           />
-        )}
+
+          <RpCard
+            title='Normas del repositorio'
+            icon='ti-clipboard-list'
+            iconColor='text-blue-400'
+          >
+            <RpRules items={rules} />
+          </RpCard>
+        </RightPanel>
       </div>
-
-      <RightPanel>
-        <RpCard
-          title='Acerca del repositorio'
-          icon='ti-info-circle'
-        >
-          <p className='text-[12px] text-neutral-400 leading-relaxed mb-2.5'>
-            Espacio colaborativo para compartir y descubrir materiales de
-            estudio de los ramos de{' '}
-            <span className='font-semibold text-neutral-200'>
-              {carreraNombre}
-            </span>
-          </p>
-        </RpCard>
-
-        {vista === 'publicaciones' && (
-          <FiltrosMaterialesCard carreraId={carreraId} />
-        )}
-
-        <TopColaboradoresCard
-          tipo='apunte'
-          carreraId={carreraId}
-        />
-
-        <TagsPopularesCard
-          tipo='apunte'
-          carreraId={carreraId}
-        />
-
-        <RpCard
-          title='Normas del repositorio'
-          icon='ti-clipboard-list'
-          iconColor='text-blue-400'
-        >
-          <RpRules items={rules} />
-        </RpCard>
-      </RightPanel>
 
       <UploadModal
         open={uploadAbierto}

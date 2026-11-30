@@ -3,6 +3,7 @@ import { useBusqueda } from '@/shared/hooks/useBusqueda';
 import { BUSQUEDA_MAX } from '@/shared/lib/busqueda';
 import { useAuthStore } from '@/shared/auth/authStore';
 import RightPanel from '@/shared/components/layout/RightPanel';
+import { ANCHO_FEED } from '@/shared/components/layout/anchosFeed';
 import RpCard from '@/shared/components/layout/RpCard';
 import RpRules from '@/shared/components/layout/RpRules';
 import PageBanner from '@/shared/components/layout/PageBanner';
@@ -37,79 +38,83 @@ export default function AnunciosOficiales() {
   const busqueda = useBusqueda(textoBusqueda);
 
   return (
-    <div className='flex h-full flex-1 overflow-hidden'>
-      <div className='flex flex-1 flex-col overflow-hidden'>
-        <PageBanner
-          icon='ti-speakerphone'
-          iconColor='text-amber-400'
-          iconBg='bg-amber-400/10 border-amber-400/30'
-          gradient='linear-gradient(135deg, rgba(251,191,36,0.07) 0%, rgba(251,146,60,0.05) 100%)'
-          title='Anuncios oficiales'
-          subtitle={`${carreraNombre} · Comunicados del CEE y los tutores`}
-          searchPlaceholder={
-            vista === 'publicaciones'
-              ? 'Buscar en los anuncios...'
-              : 'Buscar en tus guardados...'
-          }
-          searchValue={textoBusqueda}
-          onSearchChange={setTextoBusqueda}
-          searchMaxLength={BUSQUEDA_MAX}
-          breadcrumb={[
-            { label: 'Inicio', to: '/' },
-            { label: 'Académico' },
-            { label: 'Anuncios oficiales' },
-          ]}
-        />
+    <div className='flex h-full flex-1 flex-col overflow-hidden'>
+      <PageBanner
+        icon='ti-speakerphone'
+        iconColor='text-amber-400'
+        iconBg='bg-amber-400/10 border-amber-400/30'
+        gradient='linear-gradient(135deg, rgba(251,191,36,0.07) 0%, rgba(251,146,60,0.05) 100%)'
+        title='Anuncios oficiales'
+        subtitle={`${carreraNombre} · Comunicados del CEE y los tutores`}
+        searchPlaceholder={
+          vista === 'publicaciones'
+            ? 'Buscar en los anuncios...'
+            : 'Buscar en tus guardados...'
+        }
+        searchValue={textoBusqueda}
+        onSearchChange={setTextoBusqueda}
+        searchMaxLength={BUSQUEDA_MAX}
+        breadcrumb={[
+          { label: 'Inicio', to: '/' },
+          { label: 'Académico' },
+          { label: 'Anuncios oficiales' },
+        ]}
+      />
 
-        <Pestanas
-          pestanas={VISTAS}
-          activa={vista}
-          onCambiar={setVista}
-          acento='border-amber-400'
-        />
+      <Pestanas
+        pestanas={VISTAS}
+        activa={vista}
+        onCambiar={setVista}
+        acento='border-amber-400'
+      />
 
-        {vista === 'publicaciones' ? (
-          <AnnouncementsFeed
-            carreraId={carreraId}
-            busqueda={busqueda}
-          />
-        ) : (
+      {/* feed + panel flotante, centrados juntos; cada uno con su scroll */}
+      <div className='flex min-h-0 flex-1 justify-center gap-1 px-2'>
+        <div
+          className={`flex min-h-0 min-w-0 flex-1 flex-col ${ANCHO_FEED.anuncios}`}
+        >
+          {vista === 'publicaciones' ? (
+            <AnnouncementsFeed
+              carreraId={carreraId}
+              busqueda={busqueda}
+            />
+          ) : (
             <AnnouncementsGuardados
               busqueda={busqueda}
               carreraId={carreraId}
             />
-        )}
+          )}
+        </div>
+
+        <RightPanel flotante>
+          <RpCard
+            title='Acerca de los anuncios'
+            icon='ti-info-circle'
+          >
+            <p className='mb-2.5 text-[12px] leading-relaxed text-neutral-400'>
+              Comunicados oficiales de cada carrera: fechas, avisos y documentos
+              publicados por el CEE y los tutores.
+            </p>
+          </RpCard>
+
+          {vista === 'publicaciones' && (
+            <FiltrosAnunciosCard carreraId={carreraId} />
+          )}
+
+          <TagsPopularesCard
+            tipo='anuncio'
+            carreraId={carreraId}
+          />
+
+          <RpCard
+            title='Normas de los anuncios'
+            icon='ti-clipboard-list'
+            iconColor='text-amber-400'
+          >
+            <RpRules items={rules} />
+          </RpCard>
+        </RightPanel>
       </div>
-
-      <RightPanel>
-        <RpCard
-          title='Acerca de los anuncios'
-          icon='ti-info-circle'
-        >
-          <p className='mb-2.5 text-[12px] leading-relaxed text-neutral-400'>
-            Comunicados oficiales de cada carrera: fechas, avisos y documentos
-            publicados por el CEE y los tutores.
-          </p>
-
-        </RpCard>
-
-        {vista === 'publicaciones' && (
-          <FiltrosAnunciosCard carreraId={carreraId} />
-        )}
-
-        <TagsPopularesCard
-          tipo='anuncio'
-          carreraId={carreraId}
-        />
-
-        <RpCard
-          title='Normas de los anuncios'
-          icon='ti-clipboard-list'
-          iconColor='text-amber-400'
-        >
-          <RpRules items={rules} />
-        </RpCard>
-      </RightPanel>
     </div>
   );
 }

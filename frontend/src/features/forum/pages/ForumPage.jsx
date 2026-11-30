@@ -1,4 +1,5 @@
 import RightPanel from '@/shared/components/layout/RightPanel';
+import { ANCHO_FEED } from '@/shared/components/layout/anchosFeed';
 import RpCard from '@/shared/components/layout/RpCard';
 import RpRules from '@/shared/components/layout/RpRules';
 import PageBanner from '@/shared/components/layout/PageBanner';
@@ -38,8 +39,7 @@ export default function ForumPage() {
   const busqueda = useBusqueda(textoBusqueda);
 
   return (
-    <div className='flex h-full flex-1 overflow-hidden'>
-      <div className='flex flex-1 flex-col overflow-hidden'>
+    <div className='flex h-full flex-1 flex-col overflow-hidden'>
         <PageBanner
           icon='ti-message-circle-2'
           iconColor='text-emerald-400'
@@ -66,10 +66,15 @@ export default function ForumPage() {
           pestanas={VISTAS}
           activa={vista}
           onCambiar={setVista}
-          acento='border-emerald-400'
-        />
+        acento='border-emerald-400'
+      />
 
-        {vista === 'publicaciones' ? (
+      {/* feed + panel flotante, centrados juntos; cada uno con su scroll */}
+      <div className='flex min-h-0 flex-1 justify-center gap-1 px-2'>
+        <div
+          className={`flex min-h-0 min-w-0 flex-1 flex-col ${ANCHO_FEED.foro}`}
+        >
+          {vista === 'publicaciones' ? (
           <ForumFeed
             carreraId={carreraId}
             busqueda={busqueda}
@@ -82,7 +87,7 @@ export default function ForumPage() {
         )}
       </div>
 
-      <RightPanel>
+        <RightPanel flotante>
         <RpCard
           title='Acerca del foro'
           icon='ti-info-circle'
@@ -116,7 +121,8 @@ export default function ForumPage() {
         >
           <RpRules items={rules} />
         </RpCard>
-      </RightPanel>
+        </RightPanel>
+      </div>
     </div>
   );
 }
