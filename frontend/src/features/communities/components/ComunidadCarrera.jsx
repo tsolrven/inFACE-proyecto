@@ -146,8 +146,8 @@ export default function ComunidadCarrera({ codigo }) {
     <div className='flex h-full flex-1 flex-col overflow-hidden'>
       <PageBanner
         icon='ti-building'
-        title={carrera.nombre}
-        subtitle='Comunidad · Foro, materiales y anuncios de la carrera'
+        title={`Comunidad de ${carrera.nombre}`}
+        subtitle='Conversaciones por ramo, materiales compartidos y comunicados oficiales de la carrera.'
         searchPlaceholder={
           vista === 'publicaciones'
             ? 'Buscar en la comunidad...'
@@ -229,45 +229,29 @@ export default function ComunidadCarrera({ codigo }) {
           )}
         </div>
 
-          <RightPanel flotante>
-          <RpCard
-            title='Acerca de la comunidad'
-            icon='ti-building'
-          >
-            <p className='text-[12px] leading-relaxed text-neutral-400'>
-              Espacio de{' '}
-              <span className='font-semibold text-neutral-200'>
-                {carrera.nombre}
-              </span>
-              : conversaciones por ramo, materiales compartidos y comunicados
-              oficiales de la carrera.
-            </p>
+          {/* en Guardados no hay panel: la columna queda sola y centrada */}
+          {vista === 'publicaciones' && (
+            <RightPanel flotante>
+              {/* aviso de permisos (otra carrera o docente); sin título, discreto */}
+              {avisoComunidad && (
+                <div className='flex gap-2 rounded-[14px] border border-white/[0.06] bg-[#1E1E24] p-3'>
+                  <i
+                    className='ti ti-info-circle mt-[2px] flex-shrink-0 text-[13px] text-neutral-600'
+                    aria-hidden='true'
+                  />
+                  <p className='text-[11px] leading-relaxed text-neutral-500'>
+                    {avisoComunidad}
+                  </p>
+                </div>
+              )}
 
-            {/* aviso complementario: separado por una línea y más apagado */}
-            {avisoComunidad && (
-              <div className='mt-3 flex gap-2 border-t border-white/[0.06] pt-3'>
-                <i
-                  className='ti ti-info-circle mt-[3px] flex-shrink-0 text-[17px] text-neutral-600'
-                  aria-hidden='true'
-                />
-                <p className='text-[11px] leading-relaxed text-neutral-500'>
-                  {avisoComunidad}
-                </p>
-              </div>
-            )}
-          </RpCard>
-
-          {vista === 'publicaciones' && pestana === 'foro' && (
-            <FiltrosForoCard carreraId={carrera.id} />
-          )}
-
-          {vista === 'publicaciones' && pestana === 'materiales' && (
-            <FiltrosMaterialesCard carreraId={carrera.id} />
-          )}
-
-          {vista === 'publicaciones' && pestana === 'anuncios' && (
-            <FiltrosAnunciosCard carreraId={carrera.id} />
-          )}
+              {pestana === 'foro' && <FiltrosForoCard carreraId={carrera.id} />}
+              {pestana === 'materiales' && (
+                <FiltrosMaterialesCard carreraId={carrera.id} />
+              )}
+              {pestana === 'anuncios' && (
+                <FiltrosAnunciosCard carreraId={carrera.id} />
+              )}
 
           {ESTADISTICAS_PESTANA[pestana].conTop && (
             <TopColaboradoresCard
@@ -283,7 +267,8 @@ export default function ComunidadCarrera({ codigo }) {
             carreraCodigo={carrera.codigo.toLowerCase()}
             etiquetaModulo={ESTADISTICAS_PESTANA[pestana].etiqueta}
           />
-          </RightPanel>
+            </RightPanel>
+          )}
         </div>
       </div>
 

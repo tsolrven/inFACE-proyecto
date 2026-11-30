@@ -40,7 +40,7 @@ export default function AnunciosOficiales() {
         iconBg='bg-amber-400/10 border-amber-400/30'
         gradient='linear-gradient(135deg, rgba(251,191,36,0.07) 0%, rgba(251,146,60,0.05) 100%)'
         title='Anuncios oficiales'
-        subtitle={`${carreraNombre} · Comunicados del CEE y los tutores`}
+        subtitle={`Comunicados oficiales de ${carreraNombre}: avisos del CEE y los tutores`}
         searchPlaceholder={
           vista === 'publicaciones'
             ? 'Buscar en los anuncios...'
@@ -85,20 +85,10 @@ export default function AnunciosOficiales() {
           )}
         </div>
 
-          <RightPanel flotante>
-          <RpCard
-            title='Acerca de los anuncios'
-            icon='ti-info-circle'
-          >
-            <p className='mb-2.5 text-[12px] leading-relaxed text-neutral-400'>
-              Comunicados oficiales de cada carrera: fechas, avisos y documentos
-              publicados por el CEE y los tutores.
-            </p>
-          </RpCard>
-
+          {/* en Guardados no hay panel: la columna queda sola y centrada */}
           {vista === 'publicaciones' && (
+            <RightPanel flotante>
             <FiltrosAnunciosCard carreraId={carreraId} />
-          )}
 
           <TagsPopularesCard
             tipo='anuncio'
@@ -112,7 +102,8 @@ export default function AnunciosOficiales() {
           >
             <RpRules items={rules} />
           </RpCard>
-          </RightPanel>
+            </RightPanel>
+          )}
         </div>
       </div>
     </div>

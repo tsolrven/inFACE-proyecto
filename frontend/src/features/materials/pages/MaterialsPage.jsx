@@ -49,7 +49,7 @@ export default function RepositorioMateriales() {
 
   const banner = {
     title: 'Repositorio de materiales',
-    subtitle: `${carreraNombre} · Materiales compartidos por la comunidad`,
+    subtitle: `Materiales de estudio de los ramos de ${carreraNombre}, compartidos por la comunidad`,
     breadcrumb: [
       { label: 'Inicio', to: '/' },
       { label: 'Académico' },
@@ -109,23 +109,10 @@ export default function RepositorioMateriales() {
           )}
         </div>
 
-          <RightPanel flotante>
-          <RpCard
-            title='Acerca del repositorio'
-            icon='ti-info-circle'
-          >
-            <p className='text-[12px] text-neutral-400 leading-relaxed mb-2.5'>
-              Espacio colaborativo para compartir y descubrir materiales de
-              estudio de los ramos de{' '}
-              <span className='font-semibold text-neutral-200'>
-                {carreraNombre}
-              </span>
-            </p>
-          </RpCard>
-
+          {/* en Guardados no hay panel: la columna queda sola y centrada */}
           {vista === 'publicaciones' && (
+            <RightPanel flotante>
             <FiltrosMaterialesCard carreraId={carreraId} />
-          )}
 
           <TopColaboradoresCard
             tipo='apunte'
@@ -144,7 +131,8 @@ export default function RepositorioMateriales() {
           >
             <RpRules items={rules} />
           </RpCard>
-          </RightPanel>
+            </RightPanel>
+          )}
         </div>
       </div>
 

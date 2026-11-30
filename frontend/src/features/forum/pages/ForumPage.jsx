@@ -41,7 +41,7 @@ export default function ForumPage() {
           iconBg='bg-emerald-400/10 border-emerald-400/30'
           gradient='linear-gradient(135deg, rgba(52,211,153,0.07) 0%, rgba(96,165,250,0.05) 100%)'
           title='Foro por ramos'
-          subtitle={`${carreraNombre} · Preguntas y conversaciones por ramo`}
+        subtitle={`Espacio para resolver dudas y conversar sobre los ramos de ${carreraNombre}`}
           searchPlaceholder={
             vista === 'publicaciones'
               ? 'Buscar en el foro...'
@@ -86,22 +86,10 @@ export default function ForumPage() {
         )}
       </div>
 
-          <RightPanel flotante>
-        <RpCard
-          title='Acerca del foro'
-          icon='ti-info-circle'
-        >
-          <p className='mb-2.5 text-[12px] leading-relaxed text-neutral-400'>
-            Espacio para resolver dudas y conversar sobre los ramos de{' '}
-            <span className='font-semibold text-neutral-200'>
-              {carreraNombre}
-            </span>
-          </p>
-        </RpCard>
-
-        {vista === 'publicaciones' && (
-          <FiltrosForoCard carreraId={carreraId} />
-        )}
+          {/* en Guardados no hay panel: la columna queda sola y centrada */}
+          {vista === 'publicaciones' && (
+            <RightPanel flotante>
+              <FiltrosForoCard carreraId={carreraId} />
 
         <TopColaboradoresCard
           tipo='hilo'
@@ -120,7 +108,8 @@ export default function ForumPage() {
         >
           <RpRules items={rules} />
         </RpCard>
-          </RightPanel>
+            </RightPanel>
+          )}
         </div>
       </div>
     </div>
