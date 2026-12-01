@@ -4,47 +4,50 @@ import {
   useOcultarReporte,
 } from '@/features/reports/hooks/useReportes';
 import Pestanas from '@/shared/components/ui/Pestanas';
+import ConfirmDialog from '@/shared/components/ui/ConfirmDialog';
 import { obtenerMotivo } from '@/shared/moderation/reportReasons';
 import { formatearTiempoRelativo } from '@/shared/lib/formatRelativeTime';
-import {
-  ICONO_POR_TIPO,
-  ESTADO_BADGE,
-} from '@/shared/moderation/reportUi';
-
-const ESTADO_LABEL = {
-  pendiente: 'En revisión',
-  resuelto: 'Resuelto',
-  descartado: 'Descartado',
-  contenido_eliminado: 'Contenido eliminado',
-};
+import { moduloDeReporte } from '@/features/reports/utils/moduloReporte';
+import EstadoReporte from '@/features/reports/components/EstadoReporte';
 
 const PESTANAS = [
   { id: 'revision', label: 'En revisión', icono: 'ti-clock' },
-  { id: 'resueltos', label: 'Resueltos', icono: 'ti-circle-check' },
-  { id: 'descartados', label: 'Descartados', icono: 'ti-circle-x' },
+  { id: 'historial', label: 'Historial', icono: 'ti-history' },
 ];
-
-const PESTANA_POR_ESTADO = {
-  pendiente: 'revision',
-  resuelto: 'resueltos',
-  contenido_eliminado: 'resueltos',
-  descartado: 'descartados',
-};
 
 const VACIO = {
   revision: {
+    icono: 'ti-clock',
     titulo: 'No tienes reportes en revisión',
     detalle: 'Cuando reportes un post o comentario, va a aparecer acá.',
   },
-  resueltos: {
-    titulo: 'No tienes reportes resueltos',
-    detalle: 'Los reportes que se resuelvan o terminen con el contenido eliminado van a aparecer acá.',
-  },
-  descartados: {
-    titulo: 'No tienes reportes descartados',
-    detalle: 'Los reportes en los que no se encontraron incumplimientos van a aparecer acá.',
+  historial: {
+    icono: 'ti-history',
+    titulo: 'Tu historial está vacío',
+    detalle:
+      'Los reportes que ya fueron revisados, o cuyo contenido se eliminó, van a aparecer acá.',
   },
 };
+
+// A quién iba dirigido el acoso (objetivo_acoso, desde el backend)
+const OBJETIVO_ACOSO = {
+  propio: 'hacia ti',
+  tercero: 'hacia otra persona',
+};
+
+// Respuesta cuando nadie de moderación intervino (nota_resolucion vacía)
+const RESPUESTA_SIN_REVISION = {
+  autor: 'La persona autora eliminó la publicación antes de la revisión.',
+  arrastre: 'El comentario se eliminó junto con la publicación donde estaba.',
+};
+
+// Fecha que importa en cada pestaña: en revisión, cuándo se reportó; en el
+// historial, cuándo se cerró (si falta, la del reporte)
+function fechaDe(reporte) {
+  return reporte.estado === 'pendiente'
+    ? reporte.creado_en
+    : (reporte.revisado_en ?? reporte.creado_en);
+}
 
 export default function MisReportesPage() {
   const {
@@ -56,16 +59,27 @@ export default function MisReportesPage() {
   } = useMisReportes();
   const ocultar = useOcultarReporte();
   const [vista, setVista] = useState('revision');
+  // reporte que se está por quitar del historial (abre la confirmación)
+  const [aQuitar, setAQuitar] = useState(null);
 
-  const porPestana = { revision: [], resueltos: [], descartados: [] };
+  const porPestana = { revision: [], historial: [] };
   for (const r of reportes) {
-    porPestana[PESTANA_POR_ESTADO[r.estado] ?? 'revision'].push(r);
+    porPestana[r.estado === 'pendiente' ? 'revision' : 'historial'].push(r);
   }
+  // historial: lo último que se cerró, arriba (en revisión ya viene por
+  // fecha de reporte desde el backend)
+  porPestana.historial.sort(
+    (a, b) => new Date(fechaDe(b)) - new Date(fechaDe(a)),
+  );
   const pestanas = PESTANAS.map((p) => ({
     ...p,
-    label: `${p.label} (${porPestana[p.id].length})`,
+    contador: porPestana[p.id].length,
   }));
   const visibles = porPestana[vista];
+
+  function confirmarQuitar() {
+    ocultar.mutate(aQuitar.id, { onSettled: () => setAQuitar(null) });
+  }
 
   return (
     <div className='mx-auto w-full max-w-[720px] px-6 py-10'>
@@ -91,9 +105,9 @@ export default function MisReportesPage() {
       )}
 
       {ocultar.isError && (
-        <p className='mb-4 text-[12.5px] text-red-400'>
+        <div className='mb-4 rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2 text-[12.5px] text-red-400'>
           {ocultar.error?.message || 'No se pudo quitar el reporte.'}
-        </p>
+        </div>
       )}
 
       {isPending && (
@@ -113,90 +127,186 @@ export default function MisReportesPage() {
           </div>
 
           {visibles.length === 0 && (
-            <div className='flex flex-col items-center justify-center py-16 text-center select-none'>
-              <i className='ti ti-mood-empty mb-3 block text-5xl text-neutral-700' />
-              <p className='text-sm font-semibold text-neutral-300'>
+            <div className='flex select-none flex-col items-center justify-center py-16 text-center'>
+              <div className='mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-white/[0.04] ring-1 ring-white/[0.06]'>
+                <i
+                  className={`ti ${VACIO[vista].icono} text-[26px] text-neutral-500`}
+                />
+              </div>
+              <p className='text-sm font-semibold text-neutral-200'>
                 {VACIO[vista].titulo}
               </p>
-              <p className='mt-1.5 text-xs text-neutral-600'>
+              <p className='mt-1.5 max-w-[320px] text-xs leading-relaxed text-neutral-500'>
                 {VACIO[vista].detalle}
               </p>
             </div>
           )}
 
           {visibles.length > 0 && (
-            <div className='flex flex-col gap-2.5'>
-              {visibles.map((reporte) => {
-                const motivo = obtenerMotivo(reporte.motivo);
-                return (
-                  <div
-                    key={reporte.id}
-                    className='rounded-[12px] border border-white/[0.06] bg-[#1E1E24] p-4'
-                  >
-                    <div className='mb-1.5 flex items-center justify-between gap-2'>
-                      <div className='flex items-center gap-2'>
-                        <i
-                          className={`ti ${ICONO_POR_TIPO[reporte.tipo_contenido] ?? 'ti-flag'} text-[13px] text-neutral-500`}
-                        />
-                        <span className='text-[13px] font-semibold text-neutral-100'>
-                          {motivo?.label ?? reporte.motivo}
-                        </span>
-                      </div>
-                      <span
-                        className={`flex-shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${ESTADO_BADGE[reporte.estado] ?? ESTADO_BADGE.pendiente
-                          }`}
-                      >
-                        {ESTADO_LABEL[reporte.estado] ?? reporte.estado}
-                      </span>
-                    </div>
-
-                    <p className='mb-2 line-clamp-2 text-[12.5px] leading-relaxed text-neutral-400'>
-                      {reporte.contenido_existe ? (
-                        reporte.contenido_preview || 'Sin vista previa disponible.'
-                      ) : (
-                        <span className='italic text-neutral-600'>
-                          El contenido ya no está disponible
-                        </span>
-                      )}
-                    </p>
-
-                    {reporte.estado !== 'pendiente' && reporte.nota_resolucion && (
-                      <div className='mb-2 rounded-lg border border-white/[0.06] bg-white/[0.03] px-3 py-2'>
-                        <p className='mb-0.5 text-[10.5px] font-semibold uppercase tracking-wide text-neutral-500'>
-                          Respuesta de moderación
-                        </p>
-                        <p className='whitespace-pre-line text-[12.5px] leading-relaxed text-neutral-300'>
-                          {reporte.nota_resolucion}
-                        </p>
-                      </div>
-                    )}
-
-                    <div className='flex items-center justify-between text-[11px] text-neutral-600'>
-                      <span className='capitalize'>{reporte.tipo_contenido}</span>
-                      <div className='flex items-center gap-3'>
-                        {reporte.estado !== 'pendiente' && (
-                          <button
-                            type='button'
-                            onClick={() => ocultar.mutate(reporte.id)}
-                            disabled={
-                              ocultar.isPending &&
-                              ocultar.variables === reporte.id
-                            }
-                            className='font-semibold text-neutral-500 transition-colors hover:text-neutral-200 disabled:opacity-50'
-                          >
-                            Quitar de mi lista
-                          </button>
-                        )}
-                        <span>{formatearTiempoRelativo(reporte.creado_en)}</span>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
+            <div className='flex flex-col gap-2'>
+              {visibles.map((reporte) => (
+                <TarjetaReporte
+                  key={reporte.id}
+                  reporte={reporte}
+                  onQuitar={
+                    reporte.estado === 'pendiente'
+                      ? null
+                      : () => setAQuitar(reporte)
+                  }
+                />
+              ))}
             </div>
           )}
         </>
       )}
+
+      <ConfirmDialog
+        open={!!aQuitar}
+        title='Quitar del historial'
+        message={
+          'El reporte dejará de aparecer en tu historial.\nNo se elimina: el equipo de moderación lo conserva igual.'
+        }
+        confirmLabel='Quitar'
+        loading={ocultar.isPending}
+        onConfirm={confirmarQuitar}
+        onCancel={() => setAQuitar(null)}
+      />
+    </div>
+  );
+}
+
+// Tarjeta de un reporte: módulo y estado arriba, el contenido reportado
+// completo, y el motivo con la fecha abajo. La flecha despliega el detalle
+// que escribió quien reportó y, si está cerrado, la respuesta.
+// onQuitar: solo en el historial (la X de la esquina).
+function TarjetaReporte({ reporte, onQuitar }) {
+  const [abierta, setAbierta] = useState(false);
+
+  const modulo = moduloDeReporte(reporte);
+  const motivo = obtenerMotivo(reporte.motivo);
+  const objetivo = OBJETIVO_ACOSO[reporte.objetivo_acoso];
+  const cerrado = reporte.estado !== 'pendiente';
+  // con nota: la respuesta de moderación. Sin nota (lo eliminó el autor o cayó
+  // con su publicación): una explicación de qué pasó.
+  const deModeracion = cerrado && !!reporte.nota_resolucion;
+  const respuesta = !cerrado
+    ? null
+    : deModeracion
+      ? reporte.nota_resolucion
+      : (RESPUESTA_SIN_REVISION[reporte.eliminado_por] ?? null);
+  const expandible = !!reporte.detalle || !!respuesta;
+
+  return (
+    <article className='rounded-[12px] border border-white/[0.06] bg-[#1E1E24] p-4'>
+      <div className='mb-2.5 flex items-center justify-between gap-2'>
+        <div className='flex min-w-0 items-center gap-2.5'>
+          <span
+            className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg ${modulo.clases}`}
+          >
+            <i className={`ti ${modulo.icono} text-[17px]`} />
+          </span>
+          <span className='truncate text-[13px] font-semibold text-neutral-200'>
+            {modulo.esComentario && modulo.tipo
+              ? `Comentario · ${modulo.label}`
+              : modulo.label}
+          </span>
+        </div>
+        <div className='flex flex-shrink-0 items-center gap-1.5'>
+          <EstadoReporte estado={reporte.estado} />
+          {onQuitar && (
+            <button
+              type='button'
+              onClick={onQuitar}
+              aria-label='Quitar del historial'
+              title='Quitar del historial'
+              className='flex h-7 w-7 items-center justify-center rounded-full text-neutral-500 transition-colors hover:bg-white/[0.08] hover:text-neutral-200'
+            >
+              <i className='ti ti-x text-[15px]' />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {reporte.contenido_existe ? (
+        <p
+          className={`whitespace-pre-line break-words text-[14.5px] leading-snug text-neutral-100 ${modulo.esComentario ? 'font-medium' : 'font-bold'
+            }`}
+        >
+          {reporte.contenido_preview || 'Sin vista previa disponible.'}
+        </p>
+      ) : reporte.contenido_preview ? (
+        // publicación eliminada: el título que quedó guardado, atenuado
+        <p className='break-words text-[14.5px] font-bold leading-snug text-neutral-500'>
+          {reporte.contenido_preview}
+        </p>
+      ) : (
+        <p className='text-[13px] italic text-neutral-600'>
+          El contenido ya no está disponible
+        </p>
+      )}
+
+      <div className='mt-2.5 flex items-center justify-between gap-3'>
+        <p className='min-w-0 text-[12px] text-neutral-500'>
+          Motivo del reporte:{' '}
+          <span className='font-medium text-neutral-300'>
+            {motivo?.label ?? reporte.motivo}
+            {objetivo && ` · ${objetivo}`}
+          </span>
+        </p>
+        <div className='flex flex-shrink-0 items-center gap-1.5 text-[11px] text-neutral-600'>
+          {cerrado ? 'Cerrado' : 'Reportado'}{' '}
+          {formatearTiempoRelativo(fechaDe(reporte))}
+          {expandible && (
+            <button
+              type='button'
+              onClick={() => setAbierta((v) => !v)}
+              aria-expanded={abierta}
+              aria-label={abierta ? 'Ocultar detalle' : 'Ver detalle'}
+              className='flex h-7 w-7 items-center justify-center rounded-full text-neutral-400 transition-colors hover:bg-white/[0.08] hover:text-neutral-100'
+            >
+              <i
+                className={`ti ti-chevron-down text-[16px] transition-transform duration-200 ${abierta ? 'rotate-180' : ''
+                  }`}
+              />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {expandible && (
+        <div
+          className={`grid transition-[grid-template-rows] duration-200 ease-out ${abierta ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+            }`}
+        >
+          <div className='overflow-hidden'>
+            <div className='mt-3 flex flex-col gap-3 border-t border-white/[0.06] pt-3'>
+              {reporte.detalle && (
+                <Bloque titulo='Tu detalle'>{reporte.detalle}</Bloque>
+              )}
+              {respuesta && (
+                <Bloque
+                  titulo={deModeracion ? 'Respuesta de moderación' : 'Qué pasó'}
+                >
+                  {respuesta}
+                </Bloque>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </article>
+  );
+}
+
+function Bloque({ titulo, children }) {
+  return (
+    <div>
+      <p className='mb-1 text-[10.5px] font-semibold uppercase tracking-wide text-neutral-500'>
+        {titulo}
+      </p>
+      <p className='whitespace-pre-line break-words text-[13px] leading-relaxed text-neutral-300'>
+        {children}
+      </p>
     </div>
   );
 }

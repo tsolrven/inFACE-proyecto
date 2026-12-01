@@ -13,13 +13,45 @@ import {
   obtenerVistasContenido,
 } from '../content/contentRegistry.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
+// El objetivo del acoso no tiene columna propia: va como prefijo dentro de
+// Reporte.detalle (así lo lee el panel de moderación). construirDetalle lo
+// escribe y separarObjetivo lo lee para «Mis reportes».
+const PREFIJO_OBJETIVO = {
+  propio: '[Acoso dirigido a: quien reporta]',
+  tercero: '[Acoso dirigido a: un tercero]',
+};
+
 function construirDetalle({ objetivo, detalle }) {
   const partes = [];
-  if (objetivo === 'propio') partes.push('[Acoso dirigido a: quien reporta]');
-  if (objetivo === 'tercero') partes.push('[Acoso dirigido a: un tercero]');
+  if (PREFIJO_OBJETIVO[objetivo]) partes.push(PREFIJO_OBJETIVO[objetivo]);
   if (detalle) partes.push(detalle);
   return partes.length ? partes.join(' ') : null;
 }
+
+// Solo en reportes de acoso: así, un detalle escrito por la persona que
+// empiece con el mismo texto no se confunde con el objetivo.
+function separarObjetivo(motivo, detalle) {
+  if (motivo === 'acoso' && detalle) {
+    for (const [objetivo, prefijo] of Object.entries(PREFIJO_OBJETIVO)) {
+      if (detalle.startsWith(prefijo)) {
+        const resto = detalle.slice(prefijo.length).trim();
+        return { objetivo_acoso: objetivo, detalle: resto || null };
+      }
+    }
+  }
+  return { objetivo_acoso: null, detalle: detalle ?? null };
+}
+
+// Tipos cuyo snapshot guarda un título. En comentario, párrafo y postulación
+// el snapshot guarda el texto mismo: no se vuelve a mostrar a quien lo reportó.
+const TIPOS_CON_TITULO = new Set([
+  'apunte',
+  'hilo',
+  'anuncio',
+  'obra',
+  'producto',
+  'proyecto',
+]);
 // ────────────────────────────────────────────────────────────────────────────────────────
 async function crearReporte({
   usuario_id,
@@ -104,14 +136,14 @@ async function listarReportesPropios(usuario_id) {
     }),
   );
 
-  // comentarios reportados: tipo e id de la publicación donde están (para
-  // mostrar su módulo y enlazarla). Una sola consulta para todos.
+  // comentarios reportados: tipo de la publicación donde están (para mostrar
+  // su módulo). Una sola consulta para todos.
   const idsComentarios = idsPorTipo.comentario ?? [];
   const padres = new Map();
   if (idsComentarios.length > 0) {
     const comentarios = await prisma.comentario.findMany({
       where: { id: { in: idsComentarios } },
-      select: { id: true, tipo_contenido: true, contenido_id: true },
+      select: { id: true, tipo_contenido: true },
     });
     for (const c of comentarios) padres.set(c.id, c);
   }
@@ -122,20 +154,31 @@ async function listarReportesPropios(usuario_id) {
     // eliminado conserva su fila, pero su texto no debe mostrarse.
     const contenido_existe = !!vista && !vista.eliminado;
 
+    // acoso: el objetivo va aparte y el detalle sin el prefijo
+    const { objetivo_acoso, detalle } = separarObjetivo(r.motivo, r.detalle);
+
     return {
       id: r.id,
       tipo_contenido: r.tipo_contenido,
-      contenido_id: r.contenido_id,
       motivo: r.motivo,
-      detalle: r.detalle,
+      detalle,
+      objetivo_acoso,
       estado: r.estado,
       nota_resolucion: r.nota_resolucion,
+      // quién eliminó el contenido: 'autor', 'moderacion', 'arrastre' o null
+      eliminado_por: r.eliminado_por,
+      // fecha de cierre (también cuando lo cerró el borrado del autor)
+      revisado_en: r.revisado_en,
       creado_en: r.creado_en,
       contenido_existe,
-      contenido_preview: contenido_existe ? vista.texto || null : null,
-      // solo comentarios: la publicación donde está (null en los demás)
+      // eliminado: el título que quedó en el snapshot (solo publicaciones)
+      contenido_preview: contenido_existe
+        ? vista.texto || null
+        : TIPOS_CON_TITULO.has(r.tipo_contenido)
+          ? (r.contenido_snapshot?.titulo ?? null)
+          : null,
+      // solo comentarios: el tipo de la publicación donde están (null en los demás)
       padre_tipo: padres.get(r.contenido_id)?.tipo_contenido ?? null,
-      padre_id: padres.get(r.contenido_id)?.contenido_id ?? null,
     };
   });
 }

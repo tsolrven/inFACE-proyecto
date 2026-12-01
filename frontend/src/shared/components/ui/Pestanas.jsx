@@ -1,5 +1,6 @@
 // Pestañas de página (Publicaciones / Guardados, Materiales / Foro…).
-//   pestanas: [{ id, label, icono }]
+//   pestanas: [{ id, label, icono, contador? }]
+//             contador (opcional): número en un badge junto al nombre
 //   acento:   clase completa de borde del color del módulo (ej: 'border-emerald-400'),
 //             escrita completa para que Tailwind la detecte.
 export default function Pestanas({
@@ -30,6 +31,16 @@ export default function Pestanas({
             }`}
           >
             <i className={`ti ${p.icono} text-[15px]`} /> {p.label}
+            {p.contador != null && (
+              <span
+                className={`min-w-[20px] rounded-full px-1.5 text-center text-[10.5px] font-bold leading-[18px] transition-colors ${activa === p.id
+                    ? 'bg-white/[0.12] text-neutral-100'
+                    : 'bg-white/[0.05] text-neutral-500'
+                  }`}
+              >
+                {p.contador}
+              </span>
+            )}
           </button>
         ))}
       </div>

@@ -9,8 +9,8 @@ const MATCH = {
   icon: 'ti-puzzle',
   titulo: 'Match de proyectos',
   texto: 'Encuentra equipo',
-  color: 'text-pink-400',
-  fondo: 'bg-pink-500/10 border-pink-500/25',
+  color: 'text-orange-400',
+  fondo: 'bg-orange-500/10 border-orange-500/25',
 };
 const CREATIVO = {
   to: '/espacio-creativo',
@@ -25,8 +25,8 @@ const MARKETPLACE = {
   icon: 'ti-shopping-bag',
   titulo: 'Marketplace',
   texto: 'Compra y vende',
-  color: 'text-amber-400',
-  fondo: 'bg-amber-400/10 border-amber-400/25',
+  color: 'text-red-400',
+  fondo: 'bg-red-400/10 border-red-400/25',
 };
 
 export const ACCESOS_ESTUDIANTE = [
