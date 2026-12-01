@@ -39,7 +39,10 @@ export default function CommentItem({
   const alLimite = profundidad + 1 >= maxIndent;
   const hijosVisibles = mostrarRespuestas && !alLimite && respuestas.length > 0;
 
-  const eliminado = comentario.eliminado;
+  // reportado por quien mira: se trata igual que uno eliminado (sin autor,
+  // contenido ni acciones), solo cambia el aviso
+  const oculto = !!comentario.oculto_por_reporte;
+  const eliminado = comentario.eliminado || oculto;
   const nombre = comentario.autor?.nombre_usuario;
   const tieneToggle = !eliminado || totalRespuestas > 0;
 
@@ -170,9 +173,11 @@ export default function CommentItem({
           <>
             {eliminado && (
               <p className='mb-1.5 text-[13px] italic leading-relaxed text-neutral-600'>
-                {comentario.eliminado_por === 'moderacion'
-                  ? 'Comentario eliminado por moderación'
-                  : 'Comentario eliminado por el usuario'}
+                  {oculto
+                    ? 'Reportaste este comentario, así que lo ocultamos para ti.'
+                    : comentario.eliminado_por === 'moderacion'
+                      ? 'Comentario eliminado por moderación'
+                      : 'Comentario eliminado por el usuario'}
               </p>
             )}
 

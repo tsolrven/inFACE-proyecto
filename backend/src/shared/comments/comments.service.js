@@ -41,6 +41,7 @@ import {
   datosArchivo,
   formatearArchivo,
 } from '../files/files.service.js';
+import { idsReportadosPor } from '../moderation/reportesOcultos.js';
 
 const INCLUDE_COMENTARIO = {
   autor: { select: AUTOR_PUBLICO_SELECT },
@@ -170,10 +171,12 @@ async function paginarComentarios({
 
   const todas = await agregarRespuestasPrecargadas(pagina, orden);
   const ids = todas.map((c) => c.id);
-  const [{ mapVotos, setGuardados }, mapImagenesIds] = await Promise.all([
-    obtenerMisInteracciones('comentario', ids, usuario_id),
-    mapaImagenes(ids),
-  ]);
+  const [{ mapVotos, setGuardados }, mapImagenesIds, reportados] =
+    await Promise.all([
+      obtenerMisInteracciones('comentario', ids, usuario_id),
+      mapaImagenes(ids),
+      idsReportadosPor(usuario_id, 'comentario'),
+    ]);
 
   const ultimo = pagina.at(-1);
   return {
@@ -182,6 +185,7 @@ async function paginarComentarios({
       mapVotos,
       setGuardados,
       mapImagenesIds,
+      new Set(reportados),
     ),
     meta: {
       limite,
@@ -263,11 +267,13 @@ async function cargarMejoresRespuestas(padreIds, orden) {
   return hijos.sort((a, b) => posicion.get(a.id) - posicion.get(b.id));
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
+// setOcultos: comentarios que reportó quien consulta (se arman como aviso)
 function construirArbolComentarios(
   comentarios,
   mapVotos = new Map(),
   setGuardados = new Set(),
   mapImagenesIds = new Map(),
+  setOcultos = new Set(),
 ) {
   const nodosPorId = new Map();
   const raices = [];
@@ -278,6 +284,7 @@ function construirArbolComentarios(
         mi_voto: mapVotos.get(c.id) ?? null,
         esta_guardado: setGuardados.has(c.id),
         imagen: mapImagenesIds.get(c.id) ?? null,
+        oculto: setOcultos.has(c.id),
       }),
       respuestas: [],
     });
@@ -647,15 +654,18 @@ async function obtenerContextoComentario({
   const todas = [...ancestros, ...desdeObjetivo];
 
   const idsTodas = todas.map((c) => c.id);
-  const [{ mapVotos, setGuardados }, mapImagenesIds] = await Promise.all([
-    obtenerMisInteracciones('comentario', idsTodas, usuario_id),
-    mapaImagenes(idsTodas),
-  ]);
+  const [{ mapVotos, setGuardados }, mapImagenesIds, reportados] =
+    await Promise.all([
+      obtenerMisInteracciones('comentario', idsTodas, usuario_id),
+      mapaImagenes(idsTodas),
+      idsReportadosPor(usuario_id, 'comentario'),
+    ]);
   const [raiz] = construirArbolComentarios(
     todas,
     mapVotos,
     setGuardados,
     mapImagenesIds,
+    new Set(reportados),
   );
 
   return {
@@ -721,7 +731,12 @@ async function hidratarComentariosGuardados(ids, usuario_id) {
 // ────────────────────────────────────────────────────────────────────────────────────────
 function formatearComentario(
   comentario,
-  { mi_voto = null, esta_guardado = false, imagen = null } = {},
+  {
+    mi_voto = null,
+    esta_guardado = false,
+    imagen = null,
+    oculto = false,
+  } = {},
 ) {
   if (comentario.eliminado) {
     return {
@@ -742,6 +757,28 @@ function formatearComentario(
           comentario.eliminado_por_id !== comentario.autor_id
           ? 'moderacion'
           : 'autor',
+      autor: null,
+    };
+  }
+
+  // lo reportó quien consulta: se ve como aviso, sin texto, imagen ni autor.
+  // Sus respuestas siguen visibles. Solo para esa persona.
+  if (oculto) {
+    return {
+      id: comentario.id,
+      tipo_contenido: 'comentario',
+      contenido: null,
+      imagen: null,
+      votos_neto: comentario.votos_neto,
+      mi_voto: null,
+      esta_guardado,
+      nivel: comentario.nivel,
+      respuestas_count: comentario._count?.respuestas ?? 0,
+      creado_en: comentario.creado_en,
+      editado_en: null,
+      eliminado: false,
+      eliminado_por: null,
+      oculto_por_reporte: true,
       autor: null,
     };
   }

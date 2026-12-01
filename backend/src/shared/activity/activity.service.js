@@ -5,6 +5,7 @@ import {
   filtrarGuardados,
   hidratarGuardados,
 } from '../content/contentRegistry.js';
+import { idsReportadosPor } from '../moderation/reportesOcultos.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
 // Actividad del perfil (RF-T-12): lo que una persona publicó o comentó en un
 // módulo. Reutiliza lo de Guardados: el módulo dueño filtra por carrera
@@ -51,7 +52,12 @@ async function listarActividad({
   });
   if (!existe) throw new NotFoundError('Usuario');
 
+  const tipoItems = lista === 'publicaciones' ? tipo : 'comentario';
   let filas = await idsDelAutor({ usuario_id, tipo, lista });
+
+  // lo que quien mira reportó no le aparece en el perfil de otra persona
+  const ocultos = new Set(await idsReportadosPor(viewer_id, tipoItems));
+  if (ocultos.size > 0) filas = filas.filter((f) => !ocultos.has(f.id));
 
   if (carrera_id && filas.length > 0) {
     const publicaciones = [...new Set(filas.map((f) => f.publicacion_id))];
@@ -67,11 +73,7 @@ async function listarActividad({
   if (ids.length === 0) return { items: [], total };
 
   // `viewer_id`: quien mira el perfil (su voto y su guardado en cada tarjeta)
-  const items = await hidratarGuardados(
-    lista === 'publicaciones' ? tipo : 'comentario',
-    ids,
-    viewer_id,
-  );
+  const items = await hidratarGuardados(tipoItems, ids, viewer_id);
 
   return { items, total };
 }

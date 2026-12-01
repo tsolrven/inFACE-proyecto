@@ -12,6 +12,7 @@ import {
   condicionTexto,
 } from '../search/busqueda.helper.js';
 import { BUSQUEDA_MIN } from '../search/busqueda.validation.js';
+import { idsReportadosPor } from '../moderation/reportesOcultos.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
 async function guardarContenido({ usuario_id, tipo_contenido, contenido_id }) {
   await verificarContenidoExiste(tipo_contenido, contenido_id);
@@ -35,20 +36,25 @@ function paginar(lista, pagina, limite) {
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
 // Ids guardados de un tipo, del más reciente al más antiguo (sin filtros).
+// `ocultos`: lo que el usuario reportó (no se lista).
 async function listarIdsGuardados({
   usuario_id,
   tipo_contenido,
+  ocultos,
   pagina,
   limite,
 }) {
+  const where = { usuario_id, tipo_contenido };
+  if (ocultos.length > 0) where.contenido_id = { notIn: ocultos };
+
   const [registros, total] = await Promise.all([
     prisma.guardado.findMany({
-      where: { usuario_id, tipo_contenido },
+      where,
       orderBy: { creado_en: 'desc' },
       skip: (pagina - 1) * limite,
       take: limite,
     }),
-    prisma.guardado.count({ where: { usuario_id, tipo_contenido } }),
+    prisma.guardado.count({ where }),
   ]);
   return { ids: registros.map((r) => r.contenido_id), total };
 }
@@ -59,6 +65,7 @@ async function listarIdsGuardados({
 async function listarIdsGuardadosFiltrados({
   usuario_id,
   tipo_contenido,
+  ocultos,
   consulta,
   carrera_id,
   pagina,
@@ -69,7 +76,10 @@ async function listarIdsGuardadosFiltrados({
     orderBy: { creado_en: 'desc' },
     select: { contenido_id: true },
   });
-  const todos = registros.map((r) => r.contenido_id);
+  const excluidos = new Set(ocultos);
+  const todos = registros
+    .map((r) => r.contenido_id)
+    .filter((id) => !excluidos.has(id));
   if (todos.length === 0) return { ids: [], total: 0 };
 
   const cumplen = new Set(
@@ -89,6 +99,7 @@ async function listarIdsGuardadosFiltrados({
 async function listarIdsGuardadosDeComentarios({
   usuario_id,
   padre,
+  ocultos,
   texto,
   carrera_id,
   pagina,
@@ -99,6 +110,12 @@ async function listarIdsGuardadosDeComentarios({
         AND ${condicionTexto(['c.contenido'], texto)}`
     : Prisma.empty;
 
+  // comentarios que este usuario reportó: no se listan
+  const filtroOcultos =
+    ocultos.length > 0
+      ? Prisma.sql`AND g.contenido_id NOT IN (${Prisma.join(ocultos)})`
+      : Prisma.empty;
+
   if (carrera_id) {
     const filas = await prisma.$queryRaw`
       SELECT g.contenido_id, c.contenido_id AS publicacion_id
@@ -108,6 +125,7 @@ async function listarIdsGuardadosDeComentarios({
         AND g.tipo_contenido = 'comentario'
         AND c.tipo_contenido = ${padre}
         ${filtroBusqueda}
+        ${filtroOcultos}
       ORDER BY g.creado_en DESC`;
     if (filas.length === 0) return { ids: [], total: 0 };
 
@@ -137,6 +155,7 @@ async function listarIdsGuardadosDeComentarios({
         AND g.tipo_contenido = 'comentario'
         AND c.tipo_contenido = ${padre}
         ${filtroBusqueda}
+        ${filtroOcultos}
       ORDER BY g.creado_en DESC
       LIMIT ${limite} OFFSET ${offset}`,
     prisma.$queryRaw`
@@ -146,7 +165,8 @@ async function listarIdsGuardadosDeComentarios({
       WHERE g.usuario_id = ${usuario_id}
         AND g.tipo_contenido = 'comentario'
         AND c.tipo_contenido = ${padre}
-        ${filtroBusqueda}`,
+        ${filtroBusqueda}
+        ${filtroOcultos}`,
   ]);
 
   return {
@@ -175,10 +195,14 @@ async function listarGuardados({
     throw new BadRequestError(`Tipo de contenido "${tipo_contenido}" inválido`);
   }
 
+  // lo que este usuario reportó no le aparece en sus guardados
+  const ocultos = await idsReportadosPor(usuario_id, tipo_contenido);
+
   let resultado;
   if (tipo_contenido === 'comentario' && padre) {
     resultado = await listarIdsGuardadosDeComentarios({
       usuario_id,
+      ocultos,
       padre,
       texto: textoBusquedaComentario(busqueda),
       carrera_id,
@@ -191,6 +215,7 @@ async function listarGuardados({
       consulta || carrera_id
         ? await listarIdsGuardadosFiltrados({
           usuario_id,
+          ocultos,
           tipo_contenido,
           consulta,
           carrera_id,
@@ -199,6 +224,7 @@ async function listarGuardados({
         })
         : await listarIdsGuardados({
           usuario_id,
+          ocultos,
           tipo_contenido,
           pagina,
           limite,

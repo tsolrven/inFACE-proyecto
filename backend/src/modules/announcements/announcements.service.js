@@ -41,6 +41,7 @@ import {
 } from '../../shared/search/busqueda.helper.js';
 import { notificarReportesCerrados } from '../../shared/moderation/reports.notifications.js';
 import { avisarComentario } from '../../shared/notifications/notificarComentario.js';
+import { excluirReportados } from '../../shared/moderation/reportesOcultos.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
 // destacados por carrera (fila tipo "Community highlights")
 const MAX_DESTACADOS = 5;
@@ -117,6 +118,10 @@ async function listarAnuncios({
   if (cargo) where.cargo_autor = cargo;
   if (hashtag) where.hashtags = filtroPorHashtag(hashtag);
   if (sin_fijado) where.fijado_en = null;
+
+  // lo que este usuario reportó no le aparece (los demás lo siguen viendo)
+  await excluirReportados(where, usuario_id, 'anuncio');
+
   // barra de búsqueda: "#prefijo" busca por hashtag; si no, por texto.
   // En AND: no pisa el filtro ?hashtag= si viene también.
   const hayResultados = await aplicarBusqueda(
@@ -201,8 +206,10 @@ function puedeFijarAnuncio(usuario, anuncio) {
 // Los destacados de una carrera: el último fijado primero
 async function obtenerAnunciosFijados(carrera_id, usuario_id) {
   if (!carrera_id) return [];
+  const where = { carrera_id, fijado_en: { not: null } };
+  await excluirReportados(where, usuario_id, 'anuncio');
   const anuncios = await prisma.anuncio.findMany({
-    where: { carrera_id, fijado_en: { not: null } },
+    where,
     orderBy: [{ fijado_en: 'desc' }, { id: 'desc' }],
     take: MAX_DESTACADOS,
     include: INCLUDE_ANUNCIO,

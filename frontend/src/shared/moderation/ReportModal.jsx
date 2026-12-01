@@ -4,6 +4,7 @@ import Modal, { ModalHeader } from '@/shared/components/ui/Modal';
 import Button from '@/shared/components/ui/Button';
 import { MOTIVOS_REPORTE, obtenerMotivo } from './reportReasons';
 import { reportar } from './reports.api';
+import { useQueryClient } from '@tanstack/react-query';
 
 export default function ReportModal({
   open,
@@ -18,6 +19,7 @@ export default function ReportModal({
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState(null);
   const [enviado, setEnviado] = useState(false);
+  const qc = useQueryClient();
 
   function resetYCerrar() {
     onClose();
@@ -61,6 +63,12 @@ export default function ReportModal({
         objetivo: objetivoElegido || undefined,
       });
       setEnviado(true);
+      // lo reportado deja de aparecerle: se recargan los listados de ese tipo
+      // (sus claves empiezan por el tipo), el Inicio y «Mis reportes»
+      qc.invalidateQueries({ queryKey: [tipoContenido] });
+      qc.invalidateQueries({ queryKey: ['inicio'] });
+      qc.invalidateQueries({ queryKey: ['guardados'] });
+      qc.invalidateQueries({ queryKey: ['reporte'] });
     } catch (err) {
       setError(
         err.message || 'No se pudo enviar el reporte. Intenta de nuevo.',

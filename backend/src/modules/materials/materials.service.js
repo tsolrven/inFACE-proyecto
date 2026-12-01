@@ -38,6 +38,7 @@ import {
 } from '../../shared/search/busqueda.helper.js';
 import { notificarReportesCerrados } from '../../shared/moderation/reports.notifications.js';
 import { avisarComentario } from '../../shared/notifications/notificarComentario.js';
+import { excluirReportados } from '../../shared/moderation/reportesOcultos.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
 // host github.com o un subdominio (gist.github.com), sin distinguir mayúsculas;
 // anclado para que "github.com.evil.com" o "notgithub.com" no coincidan.
@@ -177,6 +178,9 @@ async function listarApuntes({
     where.hashtags = filtroPorHashtag(hashtag);
   }
 
+  // lo que este usuario reportó no le aparece (los demás lo siguen viendo)
+  await excluirReportados(where, usuario_id, 'apunte');
+  
   if (tipo_archivo) {
     const idsConEseTipo = await idsPorTipoArchivo(tipo_archivo);
     if (idsConEseTipo !== null) {

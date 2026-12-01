@@ -37,6 +37,7 @@ import {
 } from '../../shared/search/busqueda.helper.js';
 import { notificarReportesCerrados } from '../../shared/moderation/reports.notifications.js';
 import { avisarComentario } from '../../shared/notifications/notificarComentario.js';
+import { excluirReportados } from '../../shared/moderation/reportesOcultos.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
 // En las listas el contenido viaja recortado (hasta 20 hilos x 10000 caracteres
 // pesarían demasiado); el detalle lo trae completo.
@@ -109,6 +110,9 @@ async function listarHilos({
   // resuelto = tiene respuesta aceptada (formatearHilo usa el mismo criterio)
   if (estado === 'resueltos') where.respuesta_aceptada_id = { not: null };
   if (estado === 'sin_resolver') where.respuesta_aceptada_id = null;
+
+  // lo que este usuario reportó no le aparece (los demás lo siguen viendo)
+  await excluirReportados(where, usuario_id, 'hilo');
 
   // barra de búsqueda: "#prefijo" busca por hashtag; si no, por texto.
   // En AND: no pisa el filtro ?hashtag= si viene también.
