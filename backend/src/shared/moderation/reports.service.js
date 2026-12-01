@@ -104,6 +104,18 @@ async function listarReportesPropios(usuario_id) {
     }),
   );
 
+  // comentarios reportados: tipo e id de la publicación donde están (para
+  // mostrar su módulo y enlazarla). Una sola consulta para todos.
+  const idsComentarios = idsPorTipo.comentario ?? [];
+  const padres = new Map();
+  if (idsComentarios.length > 0) {
+    const comentarios = await prisma.comentario.findMany({
+      where: { id: { in: idsComentarios } },
+      select: { id: true, tipo_contenido: true, contenido_id: true },
+    });
+    for (const c of comentarios) padres.set(c.id, c);
+  }
+
   return reportes.map((r) => {
     const vista = previewsPorTipo[r.tipo_contenido]?.get(r.contenido_id);
     // "disponible" para quien reportó: existe y no fue eliminado. Un comentario
@@ -120,6 +132,9 @@ async function listarReportesPropios(usuario_id) {
       creado_en: r.creado_en,
       contenido_existe,
       contenido_preview: contenido_existe ? vista.texto || null : null,
+      // solo comentarios: la publicación donde está (null en los demás)
+      padre_tipo: padres.get(r.contenido_id)?.tipo_contenido ?? null,
+      padre_id: padres.get(r.contenido_id)?.contenido_id ?? null,
     };
   });
 }
