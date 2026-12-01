@@ -22,6 +22,7 @@ import {
 import { obtenerEnriquecimiento } from '../../shared/content/contentEnrichment.js';
 import { esStaff } from '../../shared/auth/permissions.js';
 import { AUTOR_PUBLICO_SELECT } from '../../shared/content/selects.js';
+import { excluirReportados } from '../../shared/moderation/reportesOcultos.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
 const EXTRACTO_MAX = 160;
 const INCLUDE = { vendedor: { select: AUTOR_PUBLICO_SELECT } };
@@ -112,6 +113,9 @@ async function listarProductos({
     });
   }
 
+  // lo que este usuario reportó no le aparece (los demás lo siguen viendo)
+  await excluirReportados(where, usuario_id, 'producto');
+  
   const orderBy =
     orden === 'precio_asc'
       ? [{ precio: 'asc' }, { id: 'desc' }]

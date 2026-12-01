@@ -50,7 +50,10 @@ import {
   intercalarTeamDraft,
   crearRng,
 } from './recomendador.service.js';
-
+import {
+  excluirReportados,
+  idsReportadosPor,
+} from '../../shared/moderation/reportesOcultos.js';
 //──────────────────────────────────────────────────────────────────────────────
 // VOTOS Y COMENTARIOS (módulo compartido: shared/votes y shared/comments)
 //──────────────────────────────────────────────────────────────────────────────
@@ -198,6 +201,9 @@ async function obtenerProyectos({
       },
     }),
   };
+
+  // lo que este usuario reportó no le aparece (los demás lo siguen viendo)
+  await excluirReportados(where, usuario_id, 'proyecto');
 
   const [proyectos, total] = await Promise.all([
     prisma.proyecto.findMany({
@@ -904,8 +910,12 @@ async function obtenerFavoritos(usuario_id) {
     orderBy: { fecha_creacion: 'desc' },
   });
 
+  // un favorito que después reportó no se le muestra (el favorito no se borra)
+  const ocultos = new Set(await idsReportadosPor(usuario_id, 'proyecto'));
   return agregarInteracciones(
-    favoritos.map((f) => formatearProyecto(f.proyecto)),
+    favoritos
+      .filter((f) => !ocultos.has(f.proyecto_id))
+      .map((f) => formatearProyecto(f.proyecto)),
     usuario_id,
   );
 }
@@ -951,8 +961,14 @@ async function obtenerProyectosRecomendados(
   });
   const etiquetasUsuarioIds = intereses.map((i) => i.etiqueta_id);
 
-  const [postulacionesActivas, integraciones, descartes, favoritos, votados] =
-    await Promise.all([
+  const [
+    postulacionesActivas,
+    integraciones,
+    descartes,
+    favoritos,
+    votados,
+    reportados,
+  ] = await Promise.all([
       prisma.postulacionProyecto.findMany({
         where: {
           postulante_id: usuario_id,
@@ -979,6 +995,8 @@ async function obtenerProyectosRecomendados(
         where: { usuario_id, tipo_contenido: 'proyecto' },
         select: { contenido_id: true },
       }),
+      //* lo que reportó tampoco vuelve a aparecer en el mazo
+      idsReportadosPor(usuario_id, 'proyecto'),
     ]);
 
   const idsExcluidos = [
@@ -987,6 +1005,8 @@ async function obtenerProyectosRecomendados(
     ...descartes.map((d) => d.proyecto_id),
     ...favoritos.map((f) => f.proyecto_id),
     ...votados.map((v) => v.contenido_id),
+    ...reportados,
+    ...reportados,
   ];
 
   const proyectos = await prisma.proyecto.findMany({
@@ -1162,7 +1182,7 @@ async function obtenerUsuariosSimilares(usuario_id, { limite = 6 } = {}) {
   const setMisEtiquetas = new Set(misEtiquetasIds);
 
   const resultados = usuarios
-    .filter((u) => u.perfil) 
+    .filter((u) => u.perfil)
     .map((u) => {
       const etiquetasDeCandidato = etiquetasPorUsuario.get(u.id) || [];
       const compartidas = etiquetasDeCandidato.filter((e) =>

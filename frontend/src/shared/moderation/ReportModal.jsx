@@ -5,6 +5,19 @@ import Button from '@/shared/components/ui/Button';
 import { MOTIVOS_REPORTE, obtenerMotivo } from './reportReasons';
 import { reportar } from './reports.api';
 import { useQueryClient } from '@tanstack/react-query';
+import { mostrarToast } from '@/shared/stores/toastStore';
+
+// Mensaje al enviar. Las publicaciones y los comentarios se ocultan para quien
+// reporta (reportesOcultos.js en el backend); párrafos y postulaciones no.
+const MENSAJE_ENVIADO = {
+  comentario:
+    'Gracias por avisarnos. Ocultamos este comentario para ti y nuestro equipo lo va a revisar.',
+  parrafo: 'Gracias por avisarnos. Nuestro equipo va a revisar este contenido.',
+  solicitud:
+    'Gracias por avisarnos. Nuestro equipo va a revisar este contenido.',
+};
+const MENSAJE_PUBLICACION =
+  'Gracias por avisarnos. Ocultamos esta publicación para ti y nuestro equipo la va a revisar.';
 
 export default function ReportModal({
   open,
@@ -18,7 +31,6 @@ export default function ReportModal({
   const [detalle, setDetalle] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState(null);
-  const [enviado, setEnviado] = useState(false);
   const qc = useQueryClient();
 
   function resetYCerrar() {
@@ -29,7 +41,6 @@ export default function ReportModal({
       setObjetivo(null);
       setDetalle('');
       setError(null);
-      setEnviado(false);
     }, 200);
   }
 
@@ -62,13 +73,14 @@ export default function ReportModal({
         detalle: detalle.trim() || undefined,
         objetivo: objetivoElegido || undefined,
       });
-      setEnviado(true);
+      mostrarToast(MENSAJE_ENVIADO[tipoContenido] ?? MENSAJE_PUBLICACION);
       // lo reportado deja de aparecerle: se recargan los listados de ese tipo
       // (sus claves empiezan por el tipo), el Inicio y «Mis reportes»
       qc.invalidateQueries({ queryKey: [tipoContenido] });
       qc.invalidateQueries({ queryKey: ['inicio'] });
       qc.invalidateQueries({ queryKey: ['guardados'] });
       qc.invalidateQueries({ queryKey: ['reporte'] });
+      resetYCerrar();
     } catch (err) {
       setError(
         err.message || 'No se pudo enviar el reporte. Intenta de nuevo.',
@@ -89,28 +101,12 @@ export default function ReportModal({
     >
       <ModalHeader onClose={resetYCerrar}>
         <span className='text-[15px] font-semibold text-neutral-100'>
-          {enviado ? 'Reporte enviado' : 'Reportar contenido'}
+          Reportar contenido
         </span>
       </ModalHeader>
 
       <div className='flex flex-col gap-4 p-5'>
-        {enviado && (
-          <div className='flex flex-col items-center gap-2 py-4 text-center'>
-            <i className='ti ti-circle-check text-3xl text-emerald-400' />
-            <p className='text-[13px] text-neutral-300'>
-              Gracias por avisarnos. Nuestro equipo va a revisar este contenido.
-            </p>
-            <Button
-              variant='secondary'
-              onClick={resetYCerrar}
-              className='mt-2'
-            >
-              Cerrar
-            </Button>
-          </div>
-        )}
-
-        {!enviado && paso === 'categorias' && (
+        {paso === 'categorias' && (
           <>
             <div className='flex flex-col gap-1.5'>
               {MOTIVOS_REPORTE.map((motivo) => (
@@ -187,7 +183,7 @@ export default function ReportModal({
           </>
         )}
 
-        {!enviado && paso === 'objetivo' && (
+        {paso === 'objetivo' && (
           <>
             <p className='text-[13px] text-neutral-300'>
               ¿Hacia quién es el acoso?
