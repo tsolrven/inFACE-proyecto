@@ -125,6 +125,7 @@ async function listarReportesPropios(usuario_id) {
     return {
       id: r.id,
       tipo_contenido: r.tipo_contenido,
+      contenido_id: r.contenido_id,
       motivo: r.motivo,
       detalle: r.detalle,
       estado: r.estado,
