@@ -215,7 +215,7 @@ export default function CommentItem({
                 {comentario.oculto_para_otros && (
                   <p className='mb-1.5 flex items-center gap-1 text-[11.5px] text-orange-400'>
                     <i className='ti ti-eye-off' />
-                    Oculto para los demás mientras moderación lo revisa.
+                    Oculto para la comunidad mientras moderación lo revisa.
                   </p>
                 )}
                 <CommentActions

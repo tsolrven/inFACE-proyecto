@@ -3,6 +3,10 @@ import {
   ETIQUETA_SANCION,
   formatearFechaSancion,
 } from '@/shared/moderation/sancionUi';
+import {
+  ETIQUETA_TIPO as ETIQUETA_CARGO,
+  formatearFechaCargo,
+} from '@/features/cargos';
 
 // `quien` es la frase que antecede al nombre del administrador.
 export const TIPOS_HISTORIAL = {
@@ -42,6 +46,24 @@ export const TIPOS_HISTORIAL = {
     quien: 'Eliminado por',
     icono: 'ti-tag',
   },
+  solicitud_aprobada: {
+    chip: 'Cargos aprobados',
+    titulo: 'Solicitud de cargo aprobada',
+    quien: 'Aprobada por',
+    icono: 'ti-user-check',
+  },
+  solicitud_rechazada: {
+    chip: 'Cargos rechazados',
+    titulo: 'Solicitud de cargo rechazada',
+    quien: 'Rechazada por',
+    icono: 'ti-user-x',
+  },
+  cargo_revocado: {
+    chip: 'Cargos revocados',
+    titulo: 'Cargo revocado',
+    quien: 'Revocado por',
+    icono: 'ti-user-minus',
+  },
 };
 
 const RESULTADO = {
@@ -52,6 +74,19 @@ const RESULTADO = {
 
 function entreComillas(texto) {
   return texto ? ` «${texto}»` : '';
+}
+
+// «CEE en Ingeniería Comercial» (sin carrera si ya no existe)
+function describirCargo(accion) {
+  const d = accion.detalle ?? {};
+  const cargo = ETIQUETA_CARGO[d.tipo] ?? d.tipo ?? 'Cargo';
+  return accion.carrera_nombre ? `${cargo} en ${accion.carrera_nombre}` : cargo;
+}
+
+function vigenciaCargo(d) {
+  return d.desde && d.hasta
+    ? ` · del ${formatearFechaCargo(d.desde)} al ${formatearFechaCargo(d.hasta)}`
+    : '';
 }
 
 // Texto principal de una acción (a quién o a qué afectó).
@@ -82,6 +117,12 @@ export function describirAccion(accion) {
       return `Comentario de ${afectado}:${entreComillas(d.extracto)}`;
     case 'flair_eliminado':
       return `Flair${entreComillas(d.nombre)}`;
+    case 'solicitud_aprobada':
+      return `${describirCargo(accion)} para ${afectado}${vigenciaCargo(d)}`;
+    case 'solicitud_rechazada':
+      return `${describirCargo(accion)} solicitado por ${afectado}`;
+    case 'cargo_revocado':
+      return `${describirCargo(accion)} de ${afectado}${vigenciaCargo(d)}`;
     default:
       return accion.tipo;
   }

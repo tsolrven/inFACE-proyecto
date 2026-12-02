@@ -7,14 +7,11 @@ import { reportar } from './reports.api';
 import { useQueryClient } from '@tanstack/react-query';
 import { mostrarToast } from '@/shared/stores/toastStore';
 
-// Mensaje al enviar. Las publicaciones y los comentarios se ocultan para quien
-// reporta (reportesOcultos.js en el backend); párrafos y postulaciones no.
+// Mensaje al enviar. Lo reportado se oculta para quien reporta
+// (reportesOcultos.js en el backend).
 const MENSAJE_ENVIADO = {
   comentario:
     'Gracias por avisarnos. Ocultamos este comentario para ti y nuestro equipo lo va a revisar.',
-  parrafo: 'Gracias por avisarnos. Nuestro equipo va a revisar este contenido.',
-  solicitud:
-    'Gracias por avisarnos. Nuestro equipo va a revisar este contenido.',
 };
 const MENSAJE_PUBLICACION =
   'Gracias por avisarnos. Ocultamos esta publicación para ti y nuestro equipo la va a revisar.';

@@ -13,6 +13,7 @@ import {
 } from './contentRegistry.js';
 import { recortar } from './extracto.js';
 import { avisarEliminacionAlAutor } from '../moderation/moderation.notices.js';
+import { borrarAvisosDeComentarios } from '../notifications/notificarComentario.js';
 
 // Borra los votos y guardados que "cuelgan" de un contenido en tablas
 // polimórficas (sin FK). Los reportes NO se borran: se cierran con
@@ -130,6 +131,7 @@ async function eliminarContenido(
   await tx.comentario.deleteMany({
     where: { tipo_contenido, contenido_id: id },
   });
+  await borrarAvisosDeComentarios(tx, idsComentarios);
   await tx.archivo.deleteMany({ where: { tipo_contenido, contenido_id: id } });
   if (imagenesComentarios.length > 0) {
     await tx.archivo.deleteMany({

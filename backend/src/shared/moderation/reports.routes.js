@@ -14,6 +14,7 @@ import {
 import { autenticar, autorizar } from '../../middlewares/auth.middleware.js';
 import validate from '../../middlewares/validate.js';
 import {
+  reportarParamSchema,
   crearReporteSchema,
   listarReportesQuerySchema,
   cerrarReporteSchema,
@@ -68,12 +69,12 @@ router.post(
   reintentarCorreo,
 );
 
-// ── crear un reporte (todos menos el superadmin)
+// ── crear un reporte (todos menos el superadmin; tipos reportables)
 router.post(
   '/:tipo/:id',
   autenticar,
   reporteLimiter,
-  validate(contenidoParamSchema, 'params'),
+  validate(reportarParamSchema, 'params'),
   validate(crearReporteSchema),
   reportarContenido,
 );

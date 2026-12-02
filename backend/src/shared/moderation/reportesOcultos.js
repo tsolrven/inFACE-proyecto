@@ -1,7 +1,8 @@
 //! Contenido oculto por reportes:
 //! - lo que una persona reportó: oculto solo para ella, para siempre.
 //! - cuarentena: lo que acumula reportes pendientes de varias personas, oculto
-//!   para todos (menos su autor) hasta que moderación cierre esos reportes.
+//!   para todos (menos su autor y sus participantes, p. ej. integrantes de un
+//!   proyecto) hasta que moderación cierre esos reportes.
 //!   No se guarda: se calcula, así que se levanta sola al cerrarlos.
 import { prisma } from '../../config/configDb.js';
 import { restringirWhere } from '../search/busqueda.helper.js';
@@ -14,7 +15,7 @@ import { ForbiddenError } from '../../errors/appError.js';
 
 // Personas distintas con un reporte pendiente que ponen un contenido en
 // cuarentena. Los perfiles nunca entran: una cuenta solo se sanciona a mano.
-const UMBRAL_CUARENTENA = 3;
+const UMBRAL_CUARENTENA = 1;
 
 // Ids de los contenidos de un tipo que el usuario reportó, en cualquier
 // estado: lo reportado no vuelve a mostrarse aunque el reporte se descarte o
@@ -41,6 +42,18 @@ async function idsEnCuarentena(tipo_contenido) {
   return filas.map((f) => f.contenido_id);
 }
 
+// Participa del contenido sin ser su autor (tipos con participantesWhere en
+// el registry, hoy solo los integrantes de un proyecto).
+async function esParticipante(tipo_contenido, contenido_id, usuario_id) {
+  const { modelName, participantesWhere } =
+    obtenerEntradaRegistro(tipo_contenido);
+  if (!participantesWhere || !usuario_id) return false;
+  const n = await prisma[modelName].count({
+    where: { id: contenido_id, ...participantesWhere(usuario_id) },
+  });
+  return n > 0;
+}
+
 // Para listas planas (guardados, actividad, favoritos…): lo que el usuario
 // reportó más lo que está en cuarentena.
 async function idsOcultosPara(usuario_id, tipo_contenido) {
@@ -64,7 +77,8 @@ async function excluirReportados(where, usuario_id, tipo_contenido) {
     restringirWhere(where, { id: { notIn: reportados } });
   }
   if (cuarentena.length > 0) {
-    const { ownerField } = obtenerEntradaRegistro(tipo_contenido);
+    const { ownerField, participantesWhere } =
+      obtenerEntradaRegistro(tipo_contenido);
     restringirWhere(
       where,
       usuario_id
@@ -72,6 +86,7 @@ async function excluirReportados(where, usuario_id, tipo_contenido) {
           OR: [
             { id: { notIn: cuarentena } },
             { [ownerField]: usuario_id },
+            ...(participantesWhere ? [participantesWhere(usuario_id)] : []),
           ],
         }
         : { id: { notIn: cuarentena } },
@@ -80,8 +95,9 @@ async function excluirReportados(where, usuario_id, tipo_contenido) {
 }
 
 // Detalle (enlace directo) de algo en cuarentena. Va en el controlador, antes
-// de cargar el detalle. Devuelve true si quien mira es su autor (lo ve, con un
-// aviso); el staff lo ve sin aviso (lo revisa en el panel); al resto, 403.
+// de cargar el detalle. Devuelve true si quien mira es su autor o participa
+// (lo ve, con un aviso); el staff lo ve sin aviso (lo revisa en el panel); al
+// resto, 403.
 // Si el contenido no existe no tiene reportes pendientes (se cierran al
 // eliminarlo): devuelve false y el servicio responde su 404 de siempre.
 async function revisarCuarentena(tipo_contenido, contenido_id, usuario) {
@@ -97,6 +113,9 @@ async function revisarCuarentena(tipo_contenido, contenido_id, usuario) {
     contenido_id,
   );
   if (autor_id === usuario?.id) return true;
+  if (await esParticipante(tipo_contenido, contenido_id, usuario?.id)) {
+    return true;
+  }
   if (esStaff(usuario?.rol)) return false;
 
   throw new ForbiddenError(

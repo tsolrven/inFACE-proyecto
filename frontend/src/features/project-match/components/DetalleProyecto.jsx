@@ -19,6 +19,7 @@ import {
 import ConDescripcion from '@/shared/components/ConDescripcion';
 import ShareButton from '@/shared/post/share/ShareButton';
 import ReportModal from '@/shared/moderation/ReportModal';
+import AvisoCuarentena from '@/shared/moderation/AvisoCuarentena';
 import { useAuthStore } from '@/shared/auth/authStore';
 import { esStaff } from '@/shared/auth/roles';
 
@@ -165,6 +166,7 @@ export default function DetalleProyecto({
               contenidoId={proyecto.id}
             />
           )}
+          {proyecto.en_cuarentena && <AvisoCuarentena />}
 
           <div className='mb-4 flex flex-wrap items-center gap-2'>
             <EstadoChip estado={proyecto.estado} />

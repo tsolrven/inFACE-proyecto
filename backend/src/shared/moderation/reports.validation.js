@@ -1,6 +1,9 @@
 import { z } from 'zod';
 import { paginacionQuerySchema } from '../validation/common.schemas.js';
-import { tiposContenidoValidos } from '../content/contentRegistry.js';
+import {
+  tiposContenidoValidos,
+  tiposReportables,
+} from '../content/contentRegistry.js';
 // ─────────────────────────────────────────────────────────────────────────────
 const MOTIVOS_REPORTE = [
   'spam',
@@ -32,6 +35,17 @@ const ERROR_MESSAGES = {
   },
 };
 // ─────────────────────────────────────────────────────────────────────────────
+// Parámetros de POST /reportes/:tipo/:id: solo los tipos reportables
+const reportarParamSchema = z.object({
+  tipo: z
+    .string()
+    .refine(
+      (tipo) => tiposReportables().includes(tipo),
+      'Este contenido no se puede reportar',
+    ),
+  id: z.string().uuid('El id no es válido'),
+});
+
 const crearReporteSchema = z
   .object({
     motivo: z.enum(MOTIVOS_REPORTE, {
@@ -116,6 +130,7 @@ const cerrarReporteSchema = z.object({
 });
 // ─────────────────────────────────────────────────────────────────────────────
 export {
+  reportarParamSchema,
   crearReporteSchema,
   listarReportesQuerySchema,
   cerrarReporteSchema,

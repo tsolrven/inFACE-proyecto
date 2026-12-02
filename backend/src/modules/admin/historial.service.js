@@ -18,7 +18,28 @@ async function listarHistorialAdmin({ tipo, pagina, limite }) {
     }),
     prisma.accionAdmin.count({ where }),
   ]);
-  return { items, total };
+
+  // solicitudes, cargos y flairs guardan solo carrera_id en el detalle: se
+  // agrega su nombre (una consulta para toda la página; sirve también para
+  // los registros antiguos)
+  const idsCarrera = [
+    ...new Set(items.map((a) => a.detalle?.carrera_id).filter(Boolean)),
+  ];
+  const carreras = idsCarrera.length
+    ? await prisma.carrera.findMany({
+      where: { id: { in: idsCarrera } },
+      select: { id: true, nombre: true },
+    })
+    : [];
+  const nombres = new Map(carreras.map((c) => [c.id, c.nombre]));
+
+  return {
+    items: items.map((a) => ({
+      ...a,
+      carrera_nombre: nombres.get(a.detalle?.carrera_id) ?? null,
+    })),
+    total,
+  };
 }
 
 export { listarHistorialAdmin };

@@ -39,6 +39,7 @@ import {
 } from './comments.constants.js';
 import { codificarCursor, decodificarCursor } from './comments.cursor.js';
 import { avisarEliminacionAlAutor } from '../moderation/moderation.notices.js';
+import { borrarAvisosDeComentarios } from '../notifications/notificarComentario.js';
 import {
   borrarArchivosFisicos,
   datosArchivo,
@@ -149,10 +150,11 @@ async function obtenerComentarioConArbol(
   return items[0] ?? null;
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
-// Comentarios en cuarentena, separados por autor: los ajenos se arman como
-// aviso; los propios se ven normal, con la marca oculto_para_otros. Las filas
-// traen autor_id porque findMany incluye los escalares.
-function separarCuarentena(comentarios, cuarentena, usuario_id) {
+// Comentarios en cuarentena, separados según quién mira: `ajena` se arma como
+// aviso; `propia` se ve normal, con la marca oculto_para_otros. La ven así su
+// autor y el staff (que también modera desde el hilo). Las filas traen
+// autor_id porque findMany incluye los escalares.
+async function separarCuarentena(comentarios, cuarentena, usuario_id) {
   const enCuarentena = new Set(cuarentena);
   const ajena = new Set();
   const propia = new Set();
@@ -160,7 +162,21 @@ function separarCuarentena(comentarios, cuarentena, usuario_id) {
     if (!enCuarentena.has(c.id)) continue;
     (c.autor_id === usuario_id ? propia : ajena).add(c.id);
   }
+  // el rol solo se consulta si hay algo que el staff vería distinto
+  if (ajena.size > 0 && (await esStaffUsuario(usuario_id))) {
+    for (const id of ajena) propia.add(id);
+    ajena.clear();
+  }
   return { ajena, propia };
+}
+
+async function esStaffUsuario(usuario_id) {
+  if (!usuario_id) return false;
+  const usuario = await prisma.usuario.findUnique({
+    where: { id: usuario_id },
+    select: { rol: true },
+  });
+  return esStaff(usuario?.rol);
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
 async function paginarComentarios({
@@ -199,7 +215,11 @@ async function paginarComentarios({
       idsEnCuarentena('comentario'),
     ]);
 
-  const { ajena, propia } = separarCuarentena(todas, cuarentena, usuario_id);
+  const { ajena, propia } = await separarCuarentena(
+    todas,
+    cuarentena,
+    usuario_id,
+  );
   const ultimo = pagina.at(-1);
   return {
     items: construirArbolComentarios(
@@ -533,6 +553,7 @@ async function eliminarComentario(
       await tx.comentario.delete({ where: { id: comentario_id } });
       await ejecutarAlEliminarComentario(tx, comentario);
       const podados = await podarAncestrosEliminados(tx, comentario.padre_id);
+      await borrarAvisosDeComentarios(tx, [comentario_id, ...podados]);
       return {
         eliminado_permanente: true,
         comentario: null,
@@ -594,6 +615,7 @@ async function eliminarComentario(
       include: INCLUDE_COMENTARIO,
     });
     await ejecutarAlEliminarComentario(tx, comentario);
+    await borrarAvisosDeComentarios(tx, [comentario_id]);
     return {
       eliminado_permanente: false,
       comentario: formatearComentario(actualizado),
@@ -696,7 +718,11 @@ async function obtenerContextoComentario({
       idsReportadosPor(usuario_id, 'comentario'),
       idsEnCuarentena('comentario'),
     ]);
-  const { ajena, propia } = separarCuarentena(todas, cuarentena, usuario_id);
+  const { ajena, propia } = await separarCuarentena(
+    todas,
+    cuarentena,
+    usuario_id,
+  );
   const [raiz] = construirArbolComentarios(
     todas,
     mapVotos,

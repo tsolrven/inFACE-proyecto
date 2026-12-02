@@ -16,6 +16,7 @@ import {
   consentimientoSchema,
 } from './cuenta.validation.js';
 import { autenticar } from '../../middlewares/auth.middleware.js';
+import { exigirSinRestriccion } from '../../middlewares/restriction.middleware.js';
 import validate from '../../middlewares/validate.js';
 import {
   actualizarPerfilSchema,
@@ -25,9 +26,12 @@ import {
 const router = express.Router();
 
 router.get('/me', autenticar, obtenerMiPerfil); // GET /api/perfil/me
+// con restricción vigente no se edita el perfil (biografía, nombres, avatar):
+// son textos públicos, igual que el contenido
 router.put(
   '/me',
   autenticar,
+  exigirSinRestriccion,
   validate(actualizarPerfilSchema),
   actualizarMiPerfil,
 ); // PUT /api/perfil/me

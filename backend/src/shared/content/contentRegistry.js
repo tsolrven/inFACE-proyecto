@@ -120,6 +120,9 @@ const CONTENT_REGISTRY = {
     votesField: 'votos_neto',
     previewField: 'extracto',
     allowsComments: true,
+    // no se reporta: eliminarlo sería reescribir el capítulo de la autora.
+    // Sus comentarios sí (son tipo 'comentario'). Votar y guardar, igual
+    reportable: false,
   },
   comentario: {
     modelName: 'comentario',
@@ -161,6 +164,11 @@ const CONTENT_REGISTRY = {
     votesField: 'votos_neto',
     previewField: 'titulo_proyecto',
     createdField: 'fecha_creacion',
+    // quienes participan sin ser su dueño: lo ven aunque esté en cuarentena,
+    // igual que su creador (reportesOcultos.js)
+    participantesWhere: (usuario_id) => ({
+      integrantes: { some: { usuario_id, fue_expulsado: false } },
+    }),
     allowsComments: true,
     adjuntos: { max: 1, extensiones: ['.pdf'] },
   },
@@ -437,6 +445,14 @@ function tiposContenidoValidos() {
     (tipo) => !CONTENT_REGISTRY[tipo].interno,
   );
 }
+// Tipos que se pueden reportar: los válidos menos los marcados reportable: false.
+// Solo para CREAR reportes: el panel sigue aceptando los tipos válidos, por si
+// quedan reportes antiguos que cerrar.
+function tiposReportables() {
+  return tiposContenidoValidos().filter(
+    (tipo) => CONTENT_REGISTRY[tipo].reportable !== false,
+  );
+}
 // Tipos que admiten archivos, incluidos los internos: solo la ruta de archivos
 // los usa (votos, guardados y reportes siguen con tiposContenidoValidos).
 function tiposContenidoConArchivos() {
@@ -485,6 +501,7 @@ export {
   registrarOyenteInteraccion,
   notificarInteraccion,
   tiposContenidoValidos,
+  tiposReportables,
   tiposContenidoConArchivos,
   admiteComentarios,
   obtenerConfigAdjuntos,

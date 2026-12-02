@@ -77,4 +77,17 @@ async function avisarComentario({
   }
 }
 
-export { avisarComentario };
+// Borra los avisos de campana de esos comentarios: su enlace lleva
+// `comentario=<id>` (ver avisarComentario) y su mensaje copia el texto, que
+// no debe sobrevivir al comentario. Recibe `tx`: corre en la misma
+// transacción que el borrado.
+async function borrarAvisosDeComentarios(tx, ids) {
+  if (ids.length === 0) return;
+  await tx.notificacion.deleteMany({
+    where: {
+      OR: ids.map((id) => ({ enlace: { contains: `comentario=${id}` } })),
+    },
+  });
+}
+
+export { avisarComentario, borrarAvisosDeComentarios };
