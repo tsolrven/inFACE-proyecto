@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import BotonVolver from '@/features/creative-space/components/BotonVolver';
+import AvisoCuarentena from '@/shared/moderation/AvisoCuarentena';
 import CommentsSection from '@/shared/post/comments/CommentsSection';
 import ShareButton from '@/shared/post/share/ShareButton';
 import { formatearTiempoRelativo } from '@/shared/lib/formatRelativeTime';
@@ -109,6 +110,11 @@ export default function ProductoPage() {
               </div>
             </div>
 
+            {producto.en_cuarentena && (
+              <div className='px-3 pt-3 sm:px-6 sm:pt-5'>
+                <AvisoCuarentena className='' />
+              </div>
+            )}
             <div className='grid gap-5 p-3 sm:p-6 md:grid-cols-[1.15fr_1fr]'>
               <FotosProducto
                 archivos={producto.archivos}

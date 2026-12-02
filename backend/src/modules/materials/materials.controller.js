@@ -6,6 +6,7 @@ import {
   eliminarApunte,
 } from './materials.service.js';
 import ApiResponse from '../../utils/apiResponse.js';
+import { revisarCuarentena } from '../../shared/moderation/reportesOcultos.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
 async function listar(req, res, next) {
   try {
@@ -44,8 +45,13 @@ async function listar(req, res, next) {
 // ────────────────────────────────────────────────────────────────────────────────────────
 async function detalle(req, res, next) {
   try {
+    const en_cuarentena = await revisarCuarentena(
+      'apunte',
+      req.params.id,
+      req.usuario,
+    );
     const apunte = await obtenerApunte(req.params.id, req.usuario.id);
-    return ApiResponse.success(res, apunte);
+    return ApiResponse.success(res, { ...apunte, en_cuarentena });
   } catch (err) {
     next(err);
   }

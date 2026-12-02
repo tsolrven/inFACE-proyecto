@@ -78,6 +78,8 @@ const listarReportesQuerySchema = paginacionQuerySchema.extend({
       'Tipo de contenido inválido',
     )
     .optional(),
+  // solo los contenidos en cuarentena (vista Pendientes)
+  solo_cuarentena: z.literal('1').optional(),
 });
 
 const cerrarReporteSchema = z.object({

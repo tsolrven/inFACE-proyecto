@@ -52,7 +52,7 @@ import {
 } from './recomendador.service.js';
 import {
   excluirReportados,
-  idsReportadosPor,
+  idsOcultosPara,
 } from '../../shared/moderation/reportesOcultos.js';
 //──────────────────────────────────────────────────────────────────────────────
 // VOTOS Y COMENTARIOS (módulo compartido: shared/votes y shared/comments)
@@ -911,7 +911,7 @@ async function obtenerFavoritos(usuario_id) {
   });
 
   // un favorito que después reportó no se le muestra (el favorito no se borra)
-  const ocultos = new Set(await idsReportadosPor(usuario_id, 'proyecto'));
+  const ocultos = new Set(await idsOcultosPara(usuario_id, 'proyecto'));
   return agregarInteracciones(
     favoritos
       .filter((f) => !ocultos.has(f.proyecto_id))
@@ -995,8 +995,8 @@ async function obtenerProyectosRecomendados(
         where: { usuario_id, tipo_contenido: 'proyecto' },
         select: { contenido_id: true },
       }),
-      //* lo que reportó tampoco vuelve a aparecer en el mazo
-      idsReportadosPor(usuario_id, 'proyecto'),
+      //* lo que reportó, o lo que está en cuarentena, no aparece en el mazo
+      idsOcultosPara(usuario_id, 'proyecto'),
     ]);
 
   const idsExcluidos = [

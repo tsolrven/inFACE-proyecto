@@ -1,6 +1,7 @@
 import BotonVolver from '@/features/creative-space/components/BotonVolver';
 import { useRef } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import AvisoCuarentena from '@/shared/moderation/AvisoCuarentena';
 import CommentsSection from '@/shared/post/comments/CommentsSection';
 import { formatearTiempoRelativo } from '@/shared/lib/formatRelativeTime';
 import { useVotar } from '@/shared/post/votes/useVotar';
@@ -124,6 +125,7 @@ export default function ObraDetail() {
           </div>
 
           <div className='px-3 pb-4 pt-4 sm:px-6 sm:pt-5'>
+            {obra.en_cuarentena && <AvisoCuarentena />}
             {obra.borrador && (
               <div className='mb-4 flex flex-wrap items-center gap-2 rounded-[10px] border border-amber-400/25 bg-amber-400/5 px-3 py-2 text-[12.5px] text-amber-200'>
                 <i className='ti ti-lock' />

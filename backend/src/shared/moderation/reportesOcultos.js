@@ -1,7 +1,20 @@
-//! Contenido reportado oculto para quien lo reportó. Solo afecta a esa
-//! persona: para los demás todo sigue visible hasta que moderación decida.
+//! Contenido oculto por reportes:
+//! - lo que una persona reportó: oculto solo para ella, para siempre.
+//! - cuarentena: lo que acumula reportes pendientes de varias personas, oculto
+//!   para todos (menos su autor) hasta que moderación cierre esos reportes.
+//!   No se guarda: se calcula, así que se levanta sola al cerrarlos.
 import { prisma } from '../../config/configDb.js';
 import { restringirWhere } from '../search/busqueda.helper.js';
+import {
+  obtenerEntradaRegistro,
+  obtenerPropietarioContenido,
+} from '../content/contentRegistry.js';
+import { esStaff } from '../auth/permissions.js';
+import { ForbiddenError } from '../../errors/appError.js';
+
+// Personas distintas con un reporte pendiente que ponen un contenido en
+// cuarentena. Los perfiles nunca entran: una cuenta solo se sanciona a mano.
+const UMBRAL_CUARENTENA = 3;
 
 // Ids de los contenidos de un tipo que el usuario reportó, en cualquier
 // estado: lo reportado no vuelve a mostrarse aunque el reporte se descarte o
@@ -16,11 +29,86 @@ async function idsReportadosPor(usuario_id, tipo_contenido) {
   return filas.map((f) => f.contenido_id);
 }
 
-// Suma al where de un listado la exclusión de lo reportado. Va en el where (no
-// se filtra después) para que la paginación y el total sigan correctos.
-async function excluirReportados(where, usuario_id, tipo_contenido) {
-  const ids = await idsReportadosPor(usuario_id, tipo_contenido);
-  if (ids.length > 0) restringirWhere(where, { id: { notIn: ids } });
+// Ids de un tipo en cuarentena: reportes pendientes de UMBRAL_CUARENTENA o más
+// personas distintas.
+async function idsEnCuarentena(tipo_contenido) {
+  const filas = await prisma.$queryRaw`
+    SELECT contenido_id
+    FROM reportes
+    WHERE tipo_contenido = ${tipo_contenido} AND estado = 'pendiente'
+    GROUP BY contenido_id
+    HAVING COUNT(DISTINCT reportado_por) >= ${UMBRAL_CUARENTENA}::int`;
+  return filas.map((f) => f.contenido_id);
 }
 
-export { idsReportadosPor, excluirReportados };
+// Para listas planas (guardados, actividad, favoritos…): lo que el usuario
+// reportó más lo que está en cuarentena.
+async function idsOcultosPara(usuario_id, tipo_contenido) {
+  const [reportados, cuarentena] = await Promise.all([
+    idsReportadosPor(usuario_id, tipo_contenido),
+    idsEnCuarentena(tipo_contenido),
+  ]);
+  return [...new Set([...reportados, ...cuarentena])];
+}
+
+// Suma al where de un listado la exclusión de lo reportado por el usuario y de
+// lo que está en cuarentena (su autor sí ve lo suyo). Va en el where (no se
+// filtra después) para que la paginación y el total sigan correctos.
+async function excluirReportados(where, usuario_id, tipo_contenido) {
+  const [reportados, cuarentena] = await Promise.all([
+    idsReportadosPor(usuario_id, tipo_contenido),
+    idsEnCuarentena(tipo_contenido),
+  ]);
+
+  if (reportados.length > 0) {
+    restringirWhere(where, { id: { notIn: reportados } });
+  }
+  if (cuarentena.length > 0) {
+    const { ownerField } = obtenerEntradaRegistro(tipo_contenido);
+    restringirWhere(
+      where,
+      usuario_id
+        ? {
+          OR: [
+            { id: { notIn: cuarentena } },
+            { [ownerField]: usuario_id },
+          ],
+        }
+        : { id: { notIn: cuarentena } },
+    );
+  }
+}
+
+// Detalle (enlace directo) de algo en cuarentena. Va en el controlador, antes
+// de cargar el detalle. Devuelve true si quien mira es su autor (lo ve, con un
+// aviso); el staff lo ve sin aviso (lo revisa en el panel); al resto, 403.
+// Si el contenido no existe no tiene reportes pendientes (se cierran al
+// eliminarlo): devuelve false y el servicio responde su 404 de siempre.
+async function revisarCuarentena(tipo_contenido, contenido_id, usuario) {
+  const pendientes = await prisma.reporte.findMany({
+    where: { tipo_contenido, contenido_id, estado: 'pendiente' },
+    select: { reportado_por: true },
+    distinct: ['reportado_por'],
+  });
+  if (pendientes.length < UMBRAL_CUARENTENA) return false;
+
+  const autor_id = await obtenerPropietarioContenido(
+    tipo_contenido,
+    contenido_id,
+  );
+  if (autor_id === usuario?.id) return true;
+  if (esStaff(usuario?.rol)) return false;
+
+  throw new ForbiddenError(
+    'Este contenido está en revisión por moderación y no está disponible por ahora.',
+  );
+}
+
+export {
+  UMBRAL_CUARENTENA,
+  idsReportadosPor,
+  idsEnCuarentena,
+  idsOcultosPara,
+  revisarCuarentena,
+  excluirReportados,
+};

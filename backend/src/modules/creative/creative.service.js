@@ -27,7 +27,7 @@ import {
 } from '../../shared/hashtags/hashtags.service.js';
 import {
   excluirReportados,
-  idsReportadosPor,
+  idsOcultosPara,
 } from '../../shared/moderation/reportesOcultos.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
 const EXTRACTO_MAX = 300;
@@ -889,8 +889,8 @@ async function listarComentariosDeParrafos(obra_id, usuario_id) {
   }
   if (porParrafo.size === 0) return [];
 
-  // comentarios que este usuario reportó: no se listan
-  const reportados = await idsReportadosPor(usuario_id, 'comentario');
+  // comentarios que este usuario reportó o en cuarentena: no se listan
+  const reportados = await idsOcultosPara(usuario_id, 'comentario');
   const comentarios = await prisma.comentario.findMany({
     where: {
       tipo_contenido: 'parrafo',

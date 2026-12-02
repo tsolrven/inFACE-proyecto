@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
+import AvisoCuarentena from '@/shared/moderation/AvisoCuarentena';
 import Modal, { ModalHeader } from '@/shared/components/ui/Modal';
 import CommentsSection from '@/shared/post/comments/CommentsSection';
 import { colorPorRamo } from '@/shared/lib/courseColors';
@@ -171,6 +172,7 @@ export default function HiloDetailModal() {
           </ModalHeader>
 
           <div className='px-6 pb-4 pt-5'>
+            {hilo.en_cuarentena && <AvisoCuarentena />}
             <h2 className='mb-3 break-words text-[18px] font-bold leading-snug text-neutral-100'>
               {hilo.titulo}
             </h2>

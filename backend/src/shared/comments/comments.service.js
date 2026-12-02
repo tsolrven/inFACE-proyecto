@@ -41,7 +41,10 @@ import {
   datosArchivo,
   formatearArchivo,
 } from '../files/files.service.js';
-import { idsReportadosPor } from '../moderation/reportesOcultos.js';
+import {
+  idsReportadosPor,
+  idsEnCuarentena,
+} from '../moderation/reportesOcultos.js';
 
 const INCLUDE_COMENTARIO = {
   autor: { select: AUTOR_PUBLICO_SELECT },
@@ -143,6 +146,20 @@ async function obtenerComentarioConArbol(
   return items[0] ?? null;
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
+// Comentarios en cuarentena, separados por autor: los ajenos se arman como
+// aviso; los propios se ven normal, con la marca oculto_para_otros. Las filas
+// traen autor_id porque findMany incluye los escalares.
+function separarCuarentena(comentarios, cuarentena, usuario_id) {
+  const enCuarentena = new Set(cuarentena);
+  const ajena = new Set();
+  const propia = new Set();
+  for (const c of comentarios) {
+    if (!enCuarentena.has(c.id)) continue;
+    (c.autor_id === usuario_id ? propia : ajena).add(c.id);
+  }
+  return { ajena, propia };
+}
+// ────────────────────────────────────────────────────────────────────────────────────────
 async function paginarComentarios({
   filtro,
   orden,
@@ -171,13 +188,15 @@ async function paginarComentarios({
 
   const todas = await agregarRespuestasPrecargadas(pagina, orden);
   const ids = todas.map((c) => c.id);
-  const [{ mapVotos, setGuardados }, mapImagenesIds, reportados] =
+  const [{ mapVotos, setGuardados }, mapImagenesIds, reportados, cuarentena] =
     await Promise.all([
       obtenerMisInteracciones('comentario', ids, usuario_id),
       mapaImagenes(ids),
       idsReportadosPor(usuario_id, 'comentario'),
+      idsEnCuarentena('comentario'),
     ]);
 
+  const { ajena, propia } = separarCuarentena(todas, cuarentena, usuario_id);
   const ultimo = pagina.at(-1);
   return {
     items: construirArbolComentarios(
@@ -186,6 +205,8 @@ async function paginarComentarios({
       setGuardados,
       mapImagenesIds,
       new Set(reportados),
+      ajena,
+      propia,
     ),
     meta: {
       limite,
@@ -267,13 +288,16 @@ async function cargarMejoresRespuestas(padreIds, orden) {
   return hijos.sort((a, b) => posicion.get(a.id) - posicion.get(b.id));
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
-// setOcultos: comentarios que reportó quien consulta (se arman como aviso)
+// setOcultos: comentarios que reportó quien consulta; setCuarentena: en
+// cuarentena y de otra persona. Ambos se arman como aviso.
 function construirArbolComentarios(
   comentarios,
   mapVotos = new Map(),
   setGuardados = new Set(),
   mapImagenesIds = new Map(),
   setOcultos = new Set(),
+  setCuarentena = new Set(),
+  setCuarentenaPropia = new Set(),
 ) {
   const nodosPorId = new Map();
   const raices = [];
@@ -285,6 +309,8 @@ function construirArbolComentarios(
         esta_guardado: setGuardados.has(c.id),
         imagen: mapImagenesIds.get(c.id) ?? null,
         oculto: setOcultos.has(c.id),
+        cuarentena: setCuarentena.has(c.id),
+        cuarentena_propia: setCuarentenaPropia.has(c.id),
       }),
       respuestas: [],
     });
@@ -654,18 +680,22 @@ async function obtenerContextoComentario({
   const todas = [...ancestros, ...desdeObjetivo];
 
   const idsTodas = todas.map((c) => c.id);
-  const [{ mapVotos, setGuardados }, mapImagenesIds, reportados] =
+  const [{ mapVotos, setGuardados }, mapImagenesIds, reportados, cuarentena] =
     await Promise.all([
       obtenerMisInteracciones('comentario', idsTodas, usuario_id),
       mapaImagenes(idsTodas),
       idsReportadosPor(usuario_id, 'comentario'),
+      idsEnCuarentena('comentario'),
     ]);
+  const { ajena, propia } = separarCuarentena(todas, cuarentena, usuario_id);
   const [raiz] = construirArbolComentarios(
     todas,
     mapVotos,
     setGuardados,
     mapImagenesIds,
     new Set(reportados),
+    ajena,
+    propia,
   );
 
   return {
@@ -736,6 +766,8 @@ function formatearComentario(
     esta_guardado = false,
     imagen = null,
     oculto = false,
+    cuarentena = false,
+    cuarentena_propia = false,
   } = {},
 ) {
   if (comentario.eliminado) {
@@ -761,9 +793,10 @@ function formatearComentario(
     };
   }
 
-  // lo reportó quien consulta: se ve como aviso, sin texto, imagen ni autor.
-  // Sus respuestas siguen visibles. Solo para esa persona.
-  if (oculto) {
+  // sin texto, imagen ni autor: lo reportó quien consulta, o está en
+  // cuarentena (oculto para todos menos su autor hasta que moderación revise).
+  // Sus respuestas siguen visibles.
+  if (oculto || cuarentena) {
     return {
       id: comentario.id,
       tipo_contenido: 'comentario',
@@ -778,7 +811,9 @@ function formatearComentario(
       editado_en: null,
       eliminado: false,
       eliminado_por: null,
-      oculto_por_reporte: true,
+      // si las dos aplican, gana el aviso de quien reportó
+      oculto_por_reporte: oculto,
+      en_cuarentena: !oculto,
       autor: null,
     };
   }
@@ -797,6 +832,8 @@ function formatearComentario(
     editado_en: comentario.editado_en,
     eliminado: false,
     eliminado_por: null,
+    // propio y en cuarentena: su autor lo ve, con un aviso
+    oculto_para_otros: cuarentena_propia,
     autor: {
       id: comentario.autor.id,
       nombre_usuario: comentario.autor.perfil?.nombre_usuario,

@@ -8,6 +8,7 @@ import {
   desmarcarRespuestaAceptada,
 } from './forum.service.js';
 import ApiResponse from '../../utils/apiResponse.js';
+import { revisarCuarentena } from '../../shared/moderation/reportesOcultos.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
 async function listar(req, res, next) {
   try {
@@ -42,8 +43,13 @@ async function listar(req, res, next) {
 // ────────────────────────────────────────────────────────────────────────────────────────
 async function detalle(req, res, next) {
   try {
+    const en_cuarentena = await revisarCuarentena(
+      'hilo',
+      req.params.id,
+      req.usuario,
+    );
     const hilo = await obtenerHilo(req.params.id, req.usuario.id);
-    return ApiResponse.success(res, hilo);
+    return ApiResponse.success(res, { ...hilo, en_cuarentena });
   } catch (err) {
     next(err);
   }

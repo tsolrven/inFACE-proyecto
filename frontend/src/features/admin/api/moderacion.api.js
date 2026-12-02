@@ -4,11 +4,18 @@ import { buildQuery } from '@/shared/api/buildQuery';
 export async function listarReportesModeracion({
   vista,
   tipo,
+  soloCuarentena = false,
   pagina = 1,
   limite = 20,
   signal,
 } = {}) {
-  const qs = buildQuery({ vista, tipo, pagina, limite });
+  const qs = buildQuery({
+    vista,
+    tipo,
+    solo_cuarentena: soloCuarentena ? '1' : undefined,
+    pagina,
+    limite,
+  });
   const res = await apiFetch(`/reportes?${qs}`, { signal });
   return { items: res.data, meta: res.meta };
 }

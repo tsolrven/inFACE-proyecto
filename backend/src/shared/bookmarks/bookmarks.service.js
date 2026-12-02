@@ -12,7 +12,7 @@ import {
   condicionTexto,
 } from '../search/busqueda.helper.js';
 import { BUSQUEDA_MIN } from '../search/busqueda.validation.js';
-import { idsReportadosPor } from '../moderation/reportesOcultos.js';
+import { idsOcultosPara } from '../moderation/reportesOcultos.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
 async function guardarContenido({ usuario_id, tipo_contenido, contenido_id }) {
   await verificarContenidoExiste(tipo_contenido, contenido_id);
@@ -196,7 +196,7 @@ async function listarGuardados({
   }
 
   // lo que este usuario reportó no le aparece en sus guardados
-  const ocultos = await idsReportadosPor(usuario_id, tipo_contenido);
+  const ocultos = await idsOcultosPara(usuario_id, tipo_contenido);
 
   let resultado;
   if (tipo_contenido === 'comentario' && padre) {

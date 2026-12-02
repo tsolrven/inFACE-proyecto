@@ -28,6 +28,7 @@ export default function FilaCola({ grupo, onAbrir }) {
     correos_con_problema,
     correos_enviados,
     ultimo_en,
+    en_cuarentena,
   } = grupo;
 
   // en la vista Pendientes todos son "pendiente": solo se muestra el resultado
@@ -54,6 +55,15 @@ export default function FilaCola({ grupo, onAbrir }) {
         </div>
 
         <div className='flex flex-shrink-0 flex-wrap justify-end gap-1.5'>
+          {en_cuarentena && (
+            <span
+              title='Oculto para la comunidad hasta que cierres sus reportes'
+              className='flex items-center gap-1 rounded-full bg-orange-500/15 px-2 py-0.5 text-[10.5px] font-semibold text-orange-400 ring-1 ring-inset ring-orange-500/30'
+            >
+              <i className='ti ti-eye-off text-[12px]' />
+              En cuarentena
+            </span>
+          )}
           {!contenido_existe && (
             <span className='rounded-full bg-neutral-500/10 px-2 py-0.5 text-[10.5px] font-semibold text-neutral-500'>
               {etiquetaEliminacion(eliminado_por)}

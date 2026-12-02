@@ -24,6 +24,7 @@ import {
 } from './reports.constants.js';
 import { registrarAccionAdmin, TIPOS_ACCION_ADMIN } from './adminActions.js';
 import { formatearArchivo } from '../files/files.service.js';
+import { UMBRAL_CUARENTENA } from './reportesOcultos.js';
 
 const EXTRACTO_MAX = 280;
 const CORREO_CON_PROBLEMA = [
@@ -49,7 +50,13 @@ function obtenerRespuestasPredeterminadas() {
 // aparece una sola vez. `pendientes` = reportes abiertos; `historial` = cerrados.
 // Un contenido con reportes abiertos y cerrados aparece en ambas vistas, y los
 // conteos de cada una solo cuentan los reportes de esa vista.
-async function listarReportesAgrupados({ vista, tipo, pagina, limite }) {
+async function listarReportesAgrupados({
+  vista,
+  tipo,
+  soloCuarentena = false,
+  pagina,
+  limite,
+}) {
   const esHistorial = vista === 'historial';
   const campoOrden = esHistorial ? 'revisado_en' : 'creado_en';
   const por = ['tipo_contenido', 'contenido_id'];
@@ -60,16 +67,24 @@ async function listarReportesAgrupados({ vista, tipo, pagina, limite }) {
       : ESTADOS_REPORTE.PENDIENTE,
   };
 
+  // en Pendientes, una persona tiene a lo más un reporte pendiente por
+  // contenido (crearReporte lo impide): contar filas es contar personas
+  const filtroCuarentena =
+    soloCuarentena && !esHistorial
+      ? { having: { reportado_por: { _count: { gte: UMBRAL_CUARENTENA } } } }
+      : {};
+
   const [grupos, todosLosGrupos] = await Promise.all([
     prisma.reporte.groupBy({
       by: por,
       where,
+      ...filtroCuarentena,
       _max: { [campoOrden]: true },
       orderBy: [{ _max: { [campoOrden]: 'desc' } }, { contenido_id: 'asc' }],
       skip: (pagina - 1) * limite,
       take: limite,
     }),
-    prisma.reporte.groupBy({ by: por, where }),
+    prisma.reporte.groupBy({ by: por, where, ...filtroCuarentena }),
   ]);
   const total = todosLosGrupos.length;
   if (grupos.length === 0) return { items: [], total };
@@ -85,6 +100,7 @@ async function listarReportesAgrupados({ vista, tipo, pagina, limite }) {
     select: {
       tipo_contenido: true,
       contenido_id: true,
+      reportado_por: true,
       motivo: true,
       estado: true,
       eliminado_por: true,
@@ -136,6 +152,12 @@ async function listarReportesAgrupados({ vista, tipo, pagina, limite }) {
       tipo_contenido: g.tipo_contenido,
       contenido_id: g.contenido_id,
       total_reportes: propios.length,
+      // mismo criterio que reportesOcultos.js: personas distintas con
+      // reporte pendiente. En el historial nunca hay cuarentena
+      en_cuarentena:
+        !esHistorial &&
+        new Set(propios.map((r) => r.reportado_por)).size >=
+        UMBRAL_CUARENTENA,
       ultimo_en: g._max[campoOrden],
       motivos: Object.entries(motivos)
         .map(([motivo, cantidad]) => ({ motivo, cantidad }))

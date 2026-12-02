@@ -12,6 +12,7 @@ import {
   listarHashtagsPopulares,
 } from './creative.service.js';
 import ApiResponse from '../../utils/apiResponse.js';
+import { revisarCuarentena } from '../../shared/moderation/reportesOcultos.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
 async function listar(req, res) {
   const {
@@ -39,8 +40,13 @@ async function listar(req, res) {
 }
 
 async function detalle(req, res) {
+  const en_cuarentena = await revisarCuarentena(
+    'obra',
+    req.params.id,
+    req.usuario,
+  );
   const obra = await obtenerObra(req.params.id, req.usuario.id);
-  return ApiResponse.success(res, obra);
+  return ApiResponse.success(res, { ...obra, en_cuarentena });
 }
 
 async function crear(req, res) {

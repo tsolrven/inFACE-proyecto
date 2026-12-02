@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import AvisoCuarentena from '@/shared/moderation/AvisoCuarentena';
 import Modal, { ModalHeader } from '@/shared/components/ui/Modal';
 import CommentsSection from '@/shared/post/comments/CommentsSection';
 import { useAuthStore } from '@/shared/auth/authStore';
@@ -79,6 +80,7 @@ export default function AnuncioDetailModal() {
           </ModalHeader>
 
           <div className='px-6 pb-4 pt-5'>
+            {anuncio.en_cuarentena && <AvisoCuarentena />}
             <div className='mb-4 flex flex-wrap items-center gap-2'>
               <EncabezadoOficial
                 anuncio={anuncio}

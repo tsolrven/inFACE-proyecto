@@ -39,10 +39,11 @@ export default function CommentItem({
   const alLimite = profundidad + 1 >= maxIndent;
   const hijosVisibles = mostrarRespuestas && !alLimite && respuestas.length > 0;
 
-  // reportado por quien mira: se trata igual que uno eliminado (sin autor,
-  // contenido ni acciones), solo cambia el aviso
+  // reportado por quien mira, o en cuarentena: se trata igual que uno
+  // eliminado (sin autor, contenido ni acciones), solo cambia el aviso
   const oculto = !!comentario.oculto_por_reporte;
-  const eliminado = comentario.eliminado || oculto;
+  const enCuarentena = !!comentario.en_cuarentena;
+  const eliminado = comentario.eliminado || oculto || enCuarentena;
   const nombre = comentario.autor?.nombre_usuario;
   const tieneToggle = !eliminado || totalRespuestas > 0;
 
@@ -175,7 +176,9 @@ export default function CommentItem({
               <p className='mb-1.5 text-[13px] italic leading-relaxed text-neutral-600'>
                   {oculto
                     ? 'Reportaste este comentario, así que lo ocultamos para ti.'
-                    : comentario.eliminado_por === 'moderacion'
+                    : enCuarentena
+                      ? 'Comentario oculto mientras moderación lo revisa.'
+                      : comentario.eliminado_por === 'moderacion'
                       ? 'Comentario eliminado por moderación'
                       : 'Comentario eliminado por el usuario'}
               </p>
@@ -209,6 +212,12 @@ export default function CommentItem({
                       <GaleriaImagenes archivos={[comentario.imagen]} />
                     </div>
                   )}
+                {comentario.oculto_para_otros && (
+                  <p className='mb-1.5 flex items-center gap-1 text-[11.5px] text-orange-400'>
+                    <i className='ti ti-eye-off' />
+                    Oculto para los demás mientras moderación lo revisa.
+                  </p>
+                )}
                 <CommentActions
                   comentario={comentario}
                   acciones={acciones}

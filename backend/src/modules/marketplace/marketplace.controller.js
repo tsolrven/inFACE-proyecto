@@ -6,6 +6,7 @@ import {
   eliminarProducto,
 } from './marketplace.service.js';
 import ApiResponse from '../../utils/apiResponse.js';
+import { revisarCuarentena } from '../../shared/moderation/reportesOcultos.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
 async function listar(req, res) {
   const { pagina, limite } = req.query;
@@ -17,8 +18,13 @@ async function listar(req, res) {
 }
 
 async function detalle(req, res) {
+  const en_cuarentena = await revisarCuarentena(
+    'producto',
+    req.params.id,
+    req.usuario,
+  );
   const producto = await obtenerProducto(req.params.id, req.usuario.id);
-  return ApiResponse.success(res, producto);
+  return ApiResponse.success(res, { ...producto, en_cuarentena });
 }
 
 async function crear(req, res) {

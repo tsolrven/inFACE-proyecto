@@ -22,6 +22,7 @@ import {
   obtenerUsuariosSimilares,
 } from './matchingProyecto.service.js';
 import { manejarController } from './matchingProyecto.helper.js';
+import { revisarCuarentena } from '../../shared/moderation/reportesOcultos.js';
 
 //──────────────────────────────────────────────────────────────────────────────
 // PROYECTOS
@@ -91,8 +92,13 @@ async function listarMisProyectosController(req, res) {
 // ╰─────────────────────────────✧────────────────────────────────╮
 
 async function obtenerUnoController(req, res) {
+  const en_cuarentena = await revisarCuarentena(
+    'proyecto',
+    req.params.id,
+    req.usuario,
+  );
   const proyecto = await obtenerProyectoPorId(req.params.id, req.usuario?.id);
-  res.json({ ok: true, data: proyecto });
+  res.json({ ok: true, data: { ...proyecto, en_cuarentena } });
 }
 
 // ╰─────────────────────────────✧────────────────────────────────╮

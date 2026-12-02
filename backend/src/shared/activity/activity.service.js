@@ -5,7 +5,7 @@ import {
   filtrarGuardados,
   hidratarGuardados,
 } from '../content/contentRegistry.js';
-import { idsReportadosPor } from '../moderation/reportesOcultos.js';
+import { idsOcultosPara } from '../moderation/reportesOcultos.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
 // Actividad del perfil (RF-T-12): lo que una persona publicó o comentó en un
 // módulo. Reutiliza lo de Guardados: el módulo dueño filtra por carrera
@@ -55,8 +55,13 @@ async function listarActividad({
   const tipoItems = lista === 'publicaciones' ? tipo : 'comentario';
   let filas = await idsDelAutor({ usuario_id, tipo, lista });
 
-  // lo que quien mira reportó no le aparece en el perfil de otra persona
-  const ocultos = new Set(await idsReportadosPor(viewer_id, tipoItems));
+  // en el perfil de otra persona no aparece lo que quien mira reportó ni lo
+  // que está en cuarentena; en el propio se ve todo (incluida la cuarentena)
+  const ocultos = new Set(
+    viewer_id === usuario_id
+      ? []
+      : await idsOcultosPara(viewer_id, tipoItems),
+  );
   if (ocultos.size > 0) filas = filas.filter((f) => !ocultos.has(f.id));
 
   if (carrera_id && filas.length > 0) {
