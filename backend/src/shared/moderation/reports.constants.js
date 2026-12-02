@@ -39,6 +39,18 @@ const ETIQUETAS_MOTIVO = Object.freeze({
   otro: 'Otro',
 });
 
+// Tipos cuyo snapshot y vista previa son un título (publicaciones). En
+// comentario y párrafo son el texto mismo: no se le vuelve a mostrar a quien
+// reportó, ni en «Mis reportes» ni en el correo.
+const TIPOS_CON_TITULO = new Set([
+  'apunte',
+  'hilo',
+  'anuncio',
+  'obra',
+  'producto',
+  'proyecto',
+]);
+
 // Respuestas predeterminadas, indexadas por el estado con que se cierra el reporte.
 const RESPUESTAS_PREDETERMINADAS = Object.freeze({
   [ESTADOS_REPORTE.DESCARTADO]:
@@ -50,6 +62,7 @@ const RESPUESTAS_PREDETERMINADAS = Object.freeze({
 });
 
 export {
+  TIPOS_CON_TITULO,
   ESTADOS_REPORTE,
   ESTADOS_NOTIFICACION,
   ORIGENES_ELIMINACION,

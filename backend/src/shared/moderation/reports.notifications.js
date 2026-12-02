@@ -12,6 +12,7 @@ import {
 import {
   ESTADOS_NOTIFICACION,
   ETIQUETAS_MOTIVO,
+  TIPOS_CON_TITULO,
 } from './reports.constants.js';
 
 // un envío que lleva más de esto en `enviando` se considera atascado (el
@@ -29,6 +30,9 @@ function recortar(texto, max) {
 // Título que identifica el contenido en el correo: el snapshot si el contenido
 // ya no existe, la vista previa en vivo si todavía existe.
 async function obtenerContexto(reporte) {
+  // comentario o párrafo: su "título" es el texto reportado; no se repite
+  if (!TIPOS_CON_TITULO.has(reporte.tipo_contenido)) return null;
+
   const guardado = reporte.contenido_snapshot?.titulo;
   if (guardado) return recortar(guardado, MAX_CONTEXTO);
 

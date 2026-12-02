@@ -5,7 +5,7 @@ import {
   ForbiddenError,
   NotFoundError,
 } from '../../errors/appError.js';
-import { ESTADOS_REPORTE } from './reports.constants.js';
+import { ESTADOS_REPORTE, TIPOS_CON_TITULO } from './reports.constants.js';
 import { esStaff } from '../auth/permissions.js';
 import {
   bloquearContenido,
@@ -42,17 +42,6 @@ function separarObjetivo(motivo, detalle) {
   }
   return { objetivo_acoso: null, detalle: detalle ?? null };
 }
-
-// Tipos cuyo snapshot guarda un título. En comentario, párrafo y postulación
-// el snapshot guarda el texto mismo: no se vuelve a mostrar a quien lo reportó.
-const TIPOS_CON_TITULO = new Set([
-  'apunte',
-  'hilo',
-  'anuncio',
-  'obra',
-  'producto',
-  'proyecto',
-]);
 // ────────────────────────────────────────────────────────────────────────────────────────
 async function crearReporte({
   usuario_id,
