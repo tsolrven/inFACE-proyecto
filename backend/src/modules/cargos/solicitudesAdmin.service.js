@@ -13,6 +13,7 @@ import {
 } from '../../shared/moderation/adminActions.js';
 import { notificar } from '../../shared/notifications/notifications.service.js';
 import { ESTADOS_SOLICITUD } from './solicitudes.constants.js';
+import { obtenerSancionesVigentes } from '../../shared/moderation/sanctions.service.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
 const DIA_MS = 24 * 60 * 60 * 1000;
 const TIPO_CONTENIDO = 'solicitud_rol';
@@ -146,11 +147,26 @@ async function obtenerSolicitudAdmin(id, adminId) {
       ? await calcularVigencia(prisma, s, hoyEnChile())
       : null;
 
+  // mientras se pueda aprobar: si tiene sanciones con efecto vigentes (solo
+  // su término; el motivo está en la ficha)
+  let sanciones_vigentes = null;
+  if (s.estado === ESTADOS_SOLICITUD.PENDIENTE) {
+    const { restriccion, suspension } = await obtenerSancionesVigentes(
+      s.usuario_id,
+    );
+    const termino = (sancion) => (sancion ? { hasta: sancion.hasta } : null);
+    sanciones_vigentes = {
+      restriccion: termino(restriccion),
+      suspension: termino(suspension),
+    };
+  }
+
   return {
     ...formatearSolicitudAdmin(s, adminId),
     cantidad_respaldos: archivos.length,
     archivos,
     vigencia_propuesta,
+    sanciones_vigentes,
   };
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
@@ -186,6 +202,18 @@ async function aprobarSolicitud(id, adminId) {
       if (!solicitante.esta_activo || solicitante.anonimizado_en) {
         throw new ConflictError(
           'La cuenta del solicitante ya no está activa: no se puede aprobar',
+        );
+      }
+
+      // suspendido: no se le otorga un cargo. Con restricción sí (el detalle
+      // lo advierte); la fila del usuario ya está bloqueada arriba
+      const { suspension } = await obtenerSancionesVigentes(
+        previa.usuario_id,
+        tx,
+      );
+      if (suspension) {
+        throw new ConflictError(
+          'El solicitante tiene una suspensión vigente: no se puede aprobar',
         );
       }
 

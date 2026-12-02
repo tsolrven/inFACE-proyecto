@@ -15,7 +15,7 @@ import { ForbiddenError } from '../../errors/appError.js';
 
 // Personas distintas con un reporte pendiente que ponen un contenido en
 // cuarentena. Los perfiles nunca entran: una cuenta solo se sanciona a mano.
-const UMBRAL_CUARENTENA = 1;
+const UMBRAL_CUARENTENA = 3;
 
 // Ids de los contenidos de un tipo que el usuario reportó, en cualquier
 // estado: lo reportado no vuelve a mostrarse aunque el reporte se descarte o

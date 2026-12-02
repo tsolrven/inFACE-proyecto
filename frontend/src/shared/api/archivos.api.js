@@ -1,4 +1,42 @@
 import { apiFetch } from '@/shared/api/client';
+import { mensajeDeError } from '@/shared/lib/errores';
+
+// Aviso para cuando el contenido se guardó pero algunos archivos fallaron
+// (recibe fallidosQuitar / fallidosSubir tal como los devuelve
+// sincronizarArchivos). Explica el motivo: si alguno falló por una sanción
+// (restricción o suspensión), ese, con su motivo y término; si no, el del
+// primer error. null si no hubo fallos.
+//   donde: 'el material', 'el hilo'… · singular / plural: qué se subía
+export function avisoFallosArchivos(
+  { fallidosQuitar = [], fallidosSubir = [] },
+  { donde, singular = 'archivo', plural = 'archivos' },
+) {
+  const errores = [...fallidosSubir, ...fallidosQuitar].map((f) => f.error);
+  if (errores.length === 0) return null;
+
+  const cuantos = (n, unoNo, variosNo) =>
+    n === 1 ? `1 ${singular} ${unoNo}` : `${n} ${plural} ${variosNo}`;
+  const partes = [];
+  if (fallidosSubir.length > 0) {
+    partes.push(cuantos(fallidosSubir.length, 'no se subió', 'no se subieron'));
+  }
+  if (fallidosQuitar.length > 0) {
+    partes.push(
+      cuantos(fallidosQuitar.length, 'no se quitó', 'no se quitaron'),
+    );
+  }
+
+  const porSancion = errores.find(
+    (e) => e?.code === 'CUENTA_RESTRINGIDA' || e?.code === 'CUENTA_SUSPENDIDA',
+  );
+  const motivo = mensajeDeError(
+    porSancion ?? errores[0],
+    'No se pudo completar la operación.',
+  );
+  const conPunto = /[.!?…]$/.test(motivo) ? motivo : `${motivo}.`;
+
+  return `Se guardaron los cambios, pero ${partes.join(' y ')}. ${conPunto} Revisa ${donde}.`;
+}
 
 // Sube UN archivo a un contenido existente (POST /archivos/:tipo/:id).
 // El backend valida autor, extensión según el tipo y máximo de archivos.

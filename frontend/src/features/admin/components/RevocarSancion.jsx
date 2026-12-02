@@ -73,7 +73,7 @@ export default function RevocarSancion({ usuarioId, sancion }) {
         maxLength={MOTIVO_SANCION_MAX}
         value={motivo}
         onChange={(e) => setMotivo(e.target.value)}
-        placeholder='Queda en el historial; el usuario no recibe aviso.'
+        placeholder='Solo lo ven los administradores; el aviso al usuario no lo incluye.'
         className={`${inputClasses} resize-none`}
       />
       <div className='flex items-center justify-between'>

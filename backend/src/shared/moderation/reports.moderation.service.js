@@ -217,11 +217,18 @@ async function obtenerReportesDeContenido(tipo_contenido, contenido_id) {
   const existe =
     !!fila && !(entrada.eliminadoField && fila[entrada.eliminadoField]);
   const autor_id = fila ? fila[entrada.ownerField] : snapshot?.autor_id;
-  const autor = autor_id
+  // rol y anonimización: el panel decide si ofrece «Sancionar»
+  const filaAutor = autor_id
     ? await prisma.usuario.findUnique({
       where: { id: autor_id },
-      select: AUTOR_PUBLICO_SELECT,
+      select: { ...AUTOR_PUBLICO_SELECT, rol: true, anonimizado_en: true },
     })
+    : null;
+  const autor = filaAutor
+    ? (({ anonimizado_en, ...resto }) => ({
+      ...resto,
+      anonimizado: !!anonimizado_en,
+    }))(filaAutor)
     : null;
 
   // un comentario se abre en el contenido al que pertenece

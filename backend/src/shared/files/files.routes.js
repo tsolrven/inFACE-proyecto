@@ -38,7 +38,6 @@ router.post(
 router.delete(
   '/:id',
   autenticar,
-  exigirSinRestriccion,
   validate(idParamSchema, 'params'),
   eliminar,
 );

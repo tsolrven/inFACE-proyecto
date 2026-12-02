@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { prisma } from '../../config/configDb.js';
 import logger from '../../lib/logger.js';
+import { hoyEnChile } from '../../shared/auth/cargos.js';
 import {
   BadRequestError,
   NotFoundError,
@@ -80,6 +81,19 @@ async function anonimizarUsuario(usuarioId) {
       },
     }),
     prisma.notificacion.deleteMany({ where: { usuario_id: usuarioId } }),
+    // sus cargos vigentes o por empezar terminan con la cuenta (sin
+    // revocador: lo hace el sistema, no un administrador)
+    prisma.asignacionRol.updateMany({
+      where: {
+        usuario_id: usuarioId,
+        revocada_en: null,
+        hasta: { gte: hoyEnChile() },
+      },
+      data: {
+        revocada_en: new Date(),
+        motivo_revocacion: 'Cuenta eliminada por su titular',
+      },
+    }),
   ]);
   logger.info('Cuenta anonimizada', { usuario_id: usuarioId });
 }

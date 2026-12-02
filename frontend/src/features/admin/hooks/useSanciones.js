@@ -27,8 +27,13 @@ export function useAplicarSancion() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ usuarioId, payload }) => aplicarSancion(usuarioId, payload),
-    onSettled: (_data, _error, { usuarioId }) =>
-      qc.invalidateQueries({ queryKey: sancionKeys.usuario(usuarioId) }),
+    onSettled: (_data, _error, { usuarioId }) => {
+      qc.invalidateQueries({ queryKey: sancionKeys.usuario(usuarioId) });
+      // queda registrada en el historial de acciones admin
+      qc.invalidateQueries({ queryKey: ['admin', 'historial'] });
+      // la suspensión permanente revoca cargos: la ficha los muestra
+      qc.invalidateQueries({ queryKey: ['usuario', 'ficha', usuarioId] });
+    },
   });
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
@@ -37,7 +42,10 @@ export function useRevocarSancion() {
   return useMutation({
     mutationFn: ({ usuarioId, sancionId, payload }) =>
       revocarSancion(usuarioId, sancionId, payload),
-    onSettled: (_data, _error, { usuarioId }) =>
-      qc.invalidateQueries({ queryKey: sancionKeys.usuario(usuarioId) }),
+    onSettled: (_data, _error, { usuarioId }) => {
+      qc.invalidateQueries({ queryKey: sancionKeys.usuario(usuarioId) });
+      // queda registrada en el historial de acciones admin
+      qc.invalidateQueries({ queryKey: ['admin', 'historial'] });
+    },
   });
 }

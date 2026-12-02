@@ -12,6 +12,7 @@ import { extensionDe } from '@/shared/lib/archivos';
 import { normalizarHashtags, validarHashtags } from '@/shared/lib/hashtags';
 import { mensajeDeError } from '@/shared/lib/errores';
 import { mostrarToast } from '@/shared/stores/toastStore';
+import { avisoFallosArchivos } from '@/shared/api/archivos.api';
 import {
   useCrearAnuncio,
   useEditarAnuncio,
@@ -170,14 +171,8 @@ export default function AnuncioFormModal({
         nuevos: archivos.nuevos,
       });
 
-      if (fallos.quitar > 0 || fallos.subir > 0) {
-        const partes = [];
-        if (fallos.quitar > 0) partes.push(`${fallos.quitar} sin quitar`);
-        if (fallos.subir > 0) partes.push(`${fallos.subir} sin subir`);
-        mostrarToast(
-          `Se guardaron los cambios, pero algunos archivos fallaron (${partes.join(', ')}). Revisa el anuncio.`,
-        );
-      }
+      const aviso = avisoFallosArchivos(fallos, { donde: 'el anuncio' });
+      if (aviso) mostrarToast(aviso);
       onGuardado(actualizado);
     } catch (err) {
       setError(

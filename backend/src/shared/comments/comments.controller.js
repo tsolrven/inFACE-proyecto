@@ -16,6 +16,7 @@ async function listarDeContenido(req, res, next) {
       tipo_contenido: tipo,
       contenido_id: id,
       usuario_id: req.usuario.id,
+      rol: req.usuario.rol,
       orden,
       limite,
       cursor,
@@ -32,6 +33,7 @@ async function listarRespuestasDeComentario(req, res, next) {
     const { items, meta } = await listarRespuestas({
       comentario_id: req.params.comentario_id,
       usuario_id: req.usuario.id,
+      rol: req.usuario.rol,
       orden,
       limite,
       cursor,
@@ -93,6 +95,7 @@ async function obtenerContexto(req, res, next) {
     const contexto = await obtenerContextoComentario({
       comentario_id: req.params.comentario_id,
       usuario_id: req.usuario.id,
+      rol: req.usuario.rol,
       orden,
     });
     return ApiResponse.success(res, contexto);

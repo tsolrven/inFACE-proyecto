@@ -48,6 +48,7 @@ import {
 import {
   idsReportadosPor,
   idsEnCuarentena,
+  revisarCuarentena,
 } from '../moderation/reportesOcultos.js';
 
 const INCLUDE_COMENTARIO = {
@@ -97,11 +98,17 @@ async function listarComentarios({
   tipo_contenido,
   contenido_id,
   usuario_id,
+  rol,
   orden,
   limite,
   cursor,
 }) {
   await verificarContenidoExiste(tipo_contenido, contenido_id);
+  // publicación en cuarentena: sus comentarios siguen la regla de su detalle
+  await revisarCuarentena(tipo_contenido, contenido_id, {
+    id: usuario_id,
+    rol,
+  });
   return paginarComentarios({
     filtro: { tipo_contenido, contenido_id, padre_id: null },
     orden,
@@ -115,15 +122,20 @@ async function listarComentarios({
 async function listarRespuestas({
   comentario_id,
   usuario_id,
+  rol,
   orden,
   limite,
   cursor,
 }) {
   const padre = await prisma.comentario.findUnique({
     where: { id: comentario_id },
-    select: { id: true },
+    select: { id: true, tipo_contenido: true, contenido_id: true },
   });
   if (!padre) throw new NotFoundError('Comentario');
+  await revisarCuarentena(padre.tipo_contenido, padre.contenido_id, {
+    id: usuario_id,
+    rol,
+  });
 
   return paginarComentarios({
     filtro: { padre_id: comentario_id },
@@ -678,6 +690,7 @@ async function podarAncestrosEliminados(tx, padre_id) {
 async function obtenerContextoComentario({
   comentario_id,
   usuario_id,
+  rol,
   orden = 'mejores',
 }) {
   // raíz -> comentario, en una sola consulta (la profundidad máxima es MAX_NIVEL_COMENTARIO)
@@ -700,6 +713,10 @@ async function obtenerContextoComentario({
   const porId = new Map(filas.map((f) => [f.id, f]));
   const objetivo = porId.get(comentario_id);
   if (!objetivo) throw new NotFoundError('Comentario');
+  await revisarCuarentena(objetivo.tipo_contenido, objetivo.contenido_id, {
+    id: usuario_id,
+    rol,
+  });
 
   const ancestros = ids
     .slice(0, -1)

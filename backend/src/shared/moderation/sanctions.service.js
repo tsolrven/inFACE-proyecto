@@ -21,6 +21,7 @@ import {
   notificarRevocacion,
 } from './sanctions.notifications.js';
 import { registrarAccionAdmin, TIPOS_ACCION_ADMIN } from './adminActions.js';
+import { hoyEnChile } from '../auth/cargos.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
 // Vigente = no revocada y sin fecha de término o con término futuro.
 // Sin cron: el vencimiento se evalúa al consultar.
@@ -73,6 +74,45 @@ function calcularHasta({ tipo, dias, permanente }) {
     );
   }
   return new Date(Date.now() + dias * MS_DIA);
+}
+
+// 'YYYY-MM-DD' de una fecha @db.Date (igual que en cargosAdmin.service.js)
+const aDia = (fecha) => fecha.toISOString().slice(0, 10);
+
+// Suspensión permanente: se revocan los cargos vigentes o por empezar (sin
+// término, el cargo seguiría «vigente» en las listas para siempre). Cada uno
+// queda en el historial, igual que una revocación manual.
+async function revocarCargosPorSuspension(tx, { usuario_id, admin_id }) {
+  const cargos = await tx.asignacionRol.findMany({
+    where: { usuario_id, revocada_en: null, hasta: { gte: hoyEnChile() } },
+    select: { id: true, tipo: true, carrera_id: true, desde: true, hasta: true },
+  });
+  if (cargos.length === 0) return;
+
+  await tx.asignacionRol.updateMany({
+    where: { id: { in: cargos.map((c) => c.id) } },
+    data: {
+      revocada_en: new Date(),
+      revocada_por: admin_id,
+      motivo_revocacion: 'Revocado por suspensión permanente de la cuenta',
+    },
+  });
+  for (const c of cargos) {
+    await registrarAccionAdmin(tx, {
+      admin_id,
+      tipo: TIPOS_ACCION_ADMIN.CARGO_REVOCADO,
+      entidad_tipo: 'asignacion_rol',
+      entidad_id: c.id,
+      afectado_id: usuario_id,
+      detalle: {
+        tipo: c.tipo,
+        carrera_id: c.carrera_id,
+        desde: aDia(c.desde),
+        hasta: aDia(c.hasta),
+        por_suspension: true,
+      },
+    });
+  }
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
 async function crearSancion({
@@ -150,6 +190,12 @@ async function crearSancion({
         contenido_id: contenido_id ?? null,
       },
     });
+    if (tipo === TIPOS_SANCION.SUSPENSION && hasta === null) {
+      await revocarCargosPorSuspension(tx, {
+        usuario_id,
+        admin_id: aplicada_por,
+      });
+    }
     return creada;
   });
 

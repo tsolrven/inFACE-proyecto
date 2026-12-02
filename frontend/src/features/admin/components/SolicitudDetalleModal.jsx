@@ -151,6 +151,23 @@ export default function SolicitudDetalleModal({ id, onClose }) {
                 )}
               </Seccion>
             )}
+            {s.sanciones_vigentes?.suspension && (
+              <p className='rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2 text-[12.5px] text-red-300'>
+                Tiene una suspensión{' '}
+                {s.sanciones_vigentes.suspension.hasta
+                  ? `vigente hasta el ${formatearFechaHora(s.sanciones_vigentes.suspension.hasta)}`
+                  : 'permanente'}
+                : no se puede aprobar.
+              </p>
+            )}
+            {s.sanciones_vigentes?.restriccion && (
+              <p className='rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2 text-[12.5px] text-amber-300'>
+                Tiene una restricción vigente hasta el{' '}
+                {formatearFechaHora(s.sanciones_vigentes.restriccion.hasta)}:
+                mientras dure no podrá publicar anuncios aunque se apruebe el
+                cargo.
+              </p>
+            )}
             {s.estado === 'pendiente' && (
               <PanelResolucion
                 solicitud={s}

@@ -36,10 +36,19 @@ const OBJETIVO_ACOSO = {
 };
 
 // Respuesta cuando nadie de moderación intervino (nota_resolucion vacía)
-const RESPUESTA_SIN_REVISION = {
-  autor: 'La persona autora eliminó la publicación antes de la revisión.',
-  arrastre: 'El comentario se eliminó junto con la publicación donde estaba.',
-};
+function queSinRevision({ eliminado_por, tipo_contenido }) {
+  if (eliminado_por === 'autor') {
+    return tipo_contenido === 'comentario'
+      ? 'La persona autora eliminó el comentario antes de la revisión.'
+      : 'La persona autora eliminó la publicación antes de la revisión.';
+  }
+  if (eliminado_por === 'arrastre') {
+    return tipo_contenido === 'parrafo'
+      ? 'El párrafo se eliminó junto con el capítulo o la obra donde estaba.'
+      : 'El comentario se eliminó junto con la publicación donde estaba.';
+  }
+  return null;
+}
 
 // Fecha que importa en cada pestaña: en revisión, cuándo se reportó; en el
 // historial, cuándo se cerró (si falta, la del reporte)
@@ -193,7 +202,7 @@ function TarjetaReporte({ reporte, onQuitar }) {
     ? null
     : deModeracion
       ? reporte.nota_resolucion
-      : (RESPUESTA_SIN_REVISION[reporte.eliminado_por] ?? null);
+      : queSinRevision(reporte);
   const expandible = !!reporte.detalle || !!respuesta;
 
   return (

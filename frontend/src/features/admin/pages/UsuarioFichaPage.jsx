@@ -127,8 +127,8 @@ export default function UsuarioFichaPage() {
             />
             <Contador
               valor={u.reportes.contenido_eliminado_moderacion}
-              etiqueta='Contenidos eliminados por moderación'
-              detalle='Solo cuenta los que tuvieron reportes'
+              etiqueta='Eliminados desde reportes'
+              detalle='Por moderación, con reportes previos'
             />
             <Contador
               valor={u.reportes.realizados}
@@ -145,7 +145,12 @@ export default function UsuarioFichaPage() {
 
           <AutorPanel
             titulo='Sanciones'
-            autor={{ id: u.id, perfil: { nombre_usuario: u.nombre_usuario } }}
+            autor={{
+              id: u.id,
+              perfil: { nombre_usuario: u.nombre_usuario },
+              rol: u.rol,
+              anonimizado: u.estado_cuenta === 'anonimizada',
+            }}
           />
         </>
       )}

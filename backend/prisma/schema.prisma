@@ -307,7 +307,6 @@ model Apunte {
   actualizado_en   DateTime  @updatedAt
   editado_en       DateTime?
 
-  // RELACIONES
   autor    Usuario         @relation(fields: [autor_id], references: [id])
   ramo     Ramo            @relation(fields: [ramo_id], references: [id])
   hashtags ApunteHashtag[]
@@ -647,8 +646,9 @@ model Reporte {
   revisor    Usuario? @relation("ReporteRevisadoPor", fields: [revisado_por], references: [id])
 
   @@index([tipo_contenido, contenido_id])
+  @@index([tipo_contenido, estado, contenido_id])
   @@index([estado, notificacion_estado])
-  @@index([reportado_por])
+  @@index([reportado_por, tipo_contenido])
   @@index([contenido_autor_id])
   @@map("reportes")
 }

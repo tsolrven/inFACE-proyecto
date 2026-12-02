@@ -107,6 +107,7 @@ async function comentariosDeParrafos(req, res) {
   const items = await listarComentariosDeParrafos(
     req.params.id,
     req.usuario.id,
+    req.usuario.rol,
   );
   return ApiResponse.success(res, items);
 }

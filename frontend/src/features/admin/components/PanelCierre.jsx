@@ -40,7 +40,7 @@ const ETIQUETA_RESULTADO = { descartado: 'Descartado', resuelto: 'Resuelto' };
 
 function construirMensaje({ resultado, tipo, titulo, pendientes }) {
   const aviso = `Se cerrar${pendientes === 1 ? 'á' : 'án'} ${pendientes} reporte${pendientes === 1 ? '' : 's'
-    } y cada reportante recibirá un correo con la respuesta.`;
+    } y cada reportante con su cuenta activa recibirá un correo con la respuesta.`;
 
   if (resultado !== 'contenido_eliminado') {
     return `Resultado: ${ETIQUETA_RESULTADO[resultado]}.\n\n${aviso}`;

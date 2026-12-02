@@ -117,8 +117,9 @@ export function useCrearHilo() {
 // `quitar`: ids de archivos a eliminar. `nuevos`: File[] a subir.
 // `payload` null = solo cambian las imágenes (el PATCH marca "editado", así que
 // no se llama si el texto no cambió).
-// Devuelve { hilo, fallos: { quitar, subir } }: cuántas operaciones de archivos
-// fallaron (el texto ya quedó guardado, ver orden abajo).
+// Devuelve { hilo, fallos: { fallidosQuitar, fallidosSubir } }: las operaciones
+// de archivos que fallaron, con su error (el texto ya quedó guardado, ver
+// orden abajo). El aviso lo arma avisoFallosArchivos.
 export function useEditarHilo() {
   const qc = useQueryClient();
   return useMutation({
@@ -146,7 +147,7 @@ export function useEditarHilo() {
 
       return {
         hilo,
-        fallos: { quitar: fallidosQuitar.length, subir: fallidosSubir.length },
+        fallos: { fallidosQuitar, fallidosSubir },
       };
     },
     onSuccess: ({ hilo }, { id }) => {

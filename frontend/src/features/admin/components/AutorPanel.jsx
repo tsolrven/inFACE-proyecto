@@ -11,6 +11,8 @@ import {
   useSancionesDeUsuario,
 } from '@/features/admin/hooks/useSanciones';
 import { nombreDeUsuario } from '@/shared/moderation/reportUi';
+import { useAuthStore } from '@/shared/auth/authStore';
+import { esStaff } from '@/shared/auth/roles';
 import {
   ETIQUETA_SANCION,
   ICONO_SANCION,
@@ -56,6 +58,7 @@ export default function AutorPanel({
     autor?.id,
   );
   const aplicar = useAplicarSancion();
+  const usuarioActual = useAuthStore((s) => s.usuario);
 
   // contenido sin autor identificable: no hay a quién consultar
   if (!autor?.id) {
@@ -68,6 +71,12 @@ export default function AutorPanel({
 
   const nombre = nombreDeUsuario(autor);
   const resumen = resumirSanciones(data);
+  // no se sanciona a uno mismo, a otro superadmin ni a una cuenta
+  // anonimizada (el backend lo rechaza igual)
+  const puedeSancionar =
+    autor.id !== usuarioActual?.id &&
+    !esStaff(autor.rol) &&
+    !autor.anonimizado;
 
   function aplicarSancion(payload) {
     aplicar.mutate(
@@ -116,7 +125,7 @@ export default function AutorPanel({
           >
             {verHistorial ? 'Ocultar historial' : 'Ver historial'}
           </Button>
-          {!sancionando && (
+          {puedeSancionar && !sancionando && (
             <Button
               size='sm'
               variant='primary'

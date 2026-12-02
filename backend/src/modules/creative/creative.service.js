@@ -27,7 +27,8 @@ import {
 } from '../../shared/hashtags/hashtags.service.js';
 import {
   excluirReportados,
-  idsOcultosPara,
+  idsReportadosPor,
+  idsEnCuarentena,
 } from '../../shared/moderation/reportesOcultos.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
 const EXTRACTO_MAX = 300;
@@ -859,7 +860,7 @@ async function resolverParrafo(capitulo_id, indice) {
   });
   return { id: parrafo.id };
 }
-async function listarComentariosDeParrafos(obra_id, usuario_id) {
+async function listarComentariosDeParrafos(obra_id, usuario_id, rol) {
   const obra = await prisma.obra.findUnique({
     where: { id: obra_id },
     select: { autor_id: true, borrador: true, tipo: true },
@@ -889,8 +890,12 @@ async function listarComentariosDeParrafos(obra_id, usuario_id) {
   }
   if (porParrafo.size === 0) return [];
 
-  // comentarios que este usuario reportó o en cuarentena: no se listan
-  const reportados = await idsOcultosPara(usuario_id, 'comentario');
+  // lo que este usuario reportó no se lista; lo que está en cuarentena
+  // tampoco, salvo para su autor y el staff (igual que en el hilo)
+  const [reportados, cuarentena] = await Promise.all([
+    idsReportadosPor(usuario_id, 'comentario'),
+    esStaff(rol) ? [] : idsEnCuarentena('comentario'),
+  ]);
   const comentarios = await prisma.comentario.findMany({
     where: {
       tipo_contenido: 'parrafo',
@@ -898,6 +903,9 @@ async function listarComentariosDeParrafos(obra_id, usuario_id) {
       eliminado: false,
       padre_id: null,
       ...(reportados.length > 0 && { id: { notIn: reportados } }),
+      ...(cuarentena.length > 0 && {
+        OR: [{ id: { notIn: cuarentena } }, { autor_id: usuario_id }],
+      }),
     },
     orderBy: { creado_en: 'desc' },
     take: 100,

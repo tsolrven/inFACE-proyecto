@@ -76,8 +76,9 @@ export function useCrearAnuncio() {
 // `payload` null = solo cambian los archivos (el PATCH marca "editado", así que
 // no se llama si no cambió ningún campo). En el payload solo viajan los campos
 // modificados; `flair_id: null` quita el flair.
-// Devuelve { anuncio, fallos: { quitar, subir } }: cuántas operaciones de
-// archivos fallaron (los campos ya quedaron guardados, ver orden abajo).
+// Devuelve { anuncio, fallos: { fallidosQuitar, fallidosSubir } }: las
+// operaciones de archivos que fallaron, con su error (los campos ya quedaron
+// guardados, ver orden abajo). El aviso lo arma avisoFallosArchivos.
 export function useEditarAnuncio() {
   const qc = useQueryClient();
   return useMutation({
@@ -105,7 +106,7 @@ export function useEditarAnuncio() {
 
       return {
         anuncio,
-        fallos: { quitar: fallidosQuitar.length, subir: fallidosSubir.length },
+        fallos: { fallidosQuitar, fallidosSubir },
       };
     },
     onSuccess: ({ anuncio }, { id, payload }) => {

@@ -59,8 +59,14 @@ export function useCerrarReportes() {
       cerrarReportesDeContenido(tipo, id, payload),
     onSuccess: (_data, { tipo, payload }) => {
       qc.invalidateQueries({ queryKey: ['reporte'] });
+      // cualquier cierre puede levantar la cuarentena: el contenido vuelve a
+      // los listados de ese tipo
+      qc.invalidateQueries({ queryKey: [tipo] });
+      // contador del panel de Inicio, fichas de usuario e historial
+      qc.invalidateQueries({ queryKey: ['inicio'] });
+      qc.invalidateQueries({ queryKey: ['usuario'] });
+      qc.invalidateQueries({ queryKey: ['admin', 'historial'] });
       if (payload.resultado === 'contenido_eliminado') {
-        qc.invalidateQueries({ queryKey: [tipo] });
         qc.invalidateQueries({ queryKey: ['guardados', tipo] });
       }
     },

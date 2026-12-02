@@ -77,6 +77,10 @@ export default function ReportModal({
       qc.invalidateQueries({ queryKey: ['inicio'] });
       qc.invalidateQueries({ queryKey: ['guardados'] });
       qc.invalidateQueries({ queryKey: ['reporte'] });
+      // la lista de comentarios de párrafos vive bajo la clave de la obra
+      if (tipoContenido === 'comentario') {
+        qc.invalidateQueries({ queryKey: ['obra', 'comentarios-parrafos'] });
+      }
       resetYCerrar();
     } catch (err) {
       setError(
