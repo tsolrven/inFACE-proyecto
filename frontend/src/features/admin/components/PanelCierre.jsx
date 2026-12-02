@@ -98,7 +98,15 @@ export default function PanelCierre({
           mostrarToast(`Reportes cerrados: ${data.reportes_cerrados}`);
           onCerrado();
         },
-        onError: () => setConfirmando(false),
+        // toast y no mensaje dentro del panel: tras un error la pantalla se
+        // actualiza, y si otro moderador ya cerró los reportes este panel
+        // deja de mostrarse (y con él cualquier mensaje dentro)
+        onError: (err) => {
+          setConfirmando(false);
+          mostrarToast(
+            mensajeDeError(err, 'No se pudieron cerrar los reportes.'),
+          );
+        },
       },
     );
   }
@@ -200,12 +208,6 @@ export default function PanelCierre({
               </div>
             </>
           )}
-        </div>
-      )}
-
-      {cerrar.isError && (
-        <div className='mb-3 rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2 text-[12.5px] text-red-400'>
-          {mensajeDeError(cerrar.error, 'No se pudieron cerrar los reportes.')}
         </div>
       )}
 

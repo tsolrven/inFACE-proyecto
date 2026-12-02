@@ -8,6 +8,7 @@ import {
 import { ESTADOS_REPORTE } from './reports.constants.js';
 import { esStaff } from '../auth/permissions.js';
 import {
+  bloquearContenido,
   verificarContenidoExiste,
   obtenerPropietarioContenido,
   obtenerVistasContenido,
@@ -74,41 +75,46 @@ async function crearReporte({
     );
   }
 
-  await verificarContenidoExiste(tipo_contenido, contenido_id);
-  const autor_id = await obtenerPropietarioContenido(
-    tipo_contenido,
-    contenido_id,
-  );
-
-  if (autor_id === usuario_id) {
-    throw new BadRequestError('No puedes reportar tu propio contenido');
-  }
-
-  const reporteExistente = await prisma.reporte.findFirst({
-    where: {
-      reportado_por: usuario_id,
+  const reporte = await prisma.$transaction(async (tx) => {
+    await bloquearContenido(tipo_contenido, contenido_id, tx);
+    await verificarContenidoExiste(tipo_contenido, contenido_id, tx);
+    const autor_id = await obtenerPropietarioContenido(
       tipo_contenido,
       contenido_id,
-      estado: 'pendiente',
-    },
-    select: { id: true },
-  });
-
-  if (reporteExistente) {
-    throw new ConflictError(
-      'Ya reportaste este contenido, tu reporte está en revisión',
+      tx,
     );
-  }
 
-  const reporte = await prisma.reporte.create({
-    data: {
-      reportado_por: usuario_id,
-      tipo_contenido,
-      contenido_id,
-      contenido_autor_id: autor_id,
-      motivo,
-      detalle: construirDetalle({ objetivo, detalle }),
-    },
+    if (autor_id === usuario_id) {
+      throw new BadRequestError('No puedes reportar tu propio contenido');
+    }
+
+    const reporteExistente = await tx.reporte.findFirst({
+      where: {
+        reportado_por: usuario_id,
+        tipo_contenido,
+        contenido_id,
+      },
+      select: { estado: true },
+    });
+
+    if (reporteExistente) {
+      throw new ConflictError(
+        reporteExistente.estado === ESTADOS_REPORTE.PENDIENTE
+          ? 'Ya reportaste este contenido, tu reporte está en revisión'
+          : 'Ya reportaste este contenido antes y moderación ya revisó ese reporte',
+      );
+    }
+
+    return tx.reporte.create({
+      data: {
+        reportado_por: usuario_id,
+        tipo_contenido,
+        contenido_id,
+        contenido_autor_id: autor_id,
+        motivo,
+        detalle: construirDetalle({ objetivo, detalle }),
+      },
+    });
   });
 
   return {

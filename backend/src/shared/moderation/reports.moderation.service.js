@@ -67,8 +67,8 @@ async function listarReportesAgrupados({
       : ESTADOS_REPORTE.PENDIENTE,
   };
 
-  // en Pendientes, una persona tiene a lo más un reporte pendiente por
-  // contenido (crearReporte lo impide): contar filas es contar personas
+  // una persona tiene a lo más un reporte por contenido, en cualquier estado
+  // (crearReporte lo impide): contar filas es contar personas
   const filtroCuarentena =
     soloCuarentena && !esHistorial
       ? { having: { reportado_por: { _count: { gte: UMBRAL_CUARENTENA } } } }
@@ -301,22 +301,31 @@ async function cerrarReportesDeContenido({
   }
 
   if (resultado === ESTADOS_REPORTE.CONTENIDO_ELIMINADO) {
-    const pendientes = await prisma.reporte.count({
-      where: { tipo_contenido, contenido_id, estado: ESTADOS_REPORTE.PENDIENTE },
-    });
-    if (pendientes === 0) {
-      throw new ConflictError('Este contenido no tiene reportes pendientes');
-    }
-    // el módulo elimina el contenido y cierra los reportes en su transacción,
-    // y dispara los correos después del commit
+    // El módulo, en su transacción: bloquea el contenido, comprueba que sigan
+    // quedando reportes pendientes (si no, 409 y no borra), elimina y cierra
+    // los reportes. Los correos salen después del commit.
+    const inicio = new Date();
     await eliminarPorModeracion(tipo_contenido, contenido_id, revisor, mensaje);
+
+    // los que cerró ESTE borrado (el aviso al moderador no puede adelantarse:
+    // pudo llegar un reporte nuevo mientras decidía)
+    const cerrados = await prisma.reporte.count({
+      where: {
+        tipo_contenido,
+        contenido_id,
+        estado: ESTADOS_REPORTE.CONTENIDO_ELIMINADO,
+        revisado_por: revisor.id,
+        revisado_en: { gte: inicio },
+      },
+    });
     logger.info('Contenido eliminado desde reportes', {
       tipo_contenido,
       contenido_id,
       revisor_id: revisor.id,
+      cantidad: cerrados,
       respuesta_personalizada: mensaje.personalizada,
     });
-    return { resultado, reportes_cerrados: pendientes };
+    return { resultado, reportes_cerrados: cerrados };
   }
 
   const ids = await prisma.$transaction(async (tx) => {

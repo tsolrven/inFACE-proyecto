@@ -18,7 +18,10 @@ import {
   textoPreview,
 } from '../content/contentRegistry.js';
 import { eliminarInteracciones } from '../content/contentCleanup.js';
-import { cerrarReportesPorEliminacion } from '../moderation/reports.closure.js';
+import {
+  cerrarReportesPorEliminacion,
+  exigirReportesPendientes,
+} from '../moderation/reports.closure.js';
 import { notificarReportesCerrados } from '../moderation/reports.notifications.js';
 import {
   registrarAccionAdmin,
@@ -506,6 +509,12 @@ async function eliminarComentario(
     });
     if (vigente.eliminado) {
       throw new BadRequestError('Este comentario ya fue eliminado');
+    }
+
+    // desde la pantalla de reportes (única que pasa `respuesta`): si otro
+    // moderador ya cerró los reportes mientras tanto, no se elimina
+    if (respuesta) {
+      await exigirReportesPendientes(tx, 'comentario', comentario_id);
     }
 
     const cantidadRespuestas = await tx.comentario.count({

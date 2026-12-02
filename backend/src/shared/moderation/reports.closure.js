@@ -2,6 +2,7 @@ import {
   obtenerEntradaRegistro,
   textoPreview,
 } from '../content/contentRegistry.js';
+import { ConflictError } from '../../errors/appError.js';
 import {
   ESTADOS_REPORTE,
   ESTADOS_NOTIFICACION,
@@ -49,6 +50,24 @@ async function armarSnapshot(tx, tipo_contenido, contenido_id) {
       padre: { tipo: fila.tipo_contenido, id: fila.contenido_id },
     }),
   };
+}
+// ────────────────────────────────────────────────────────────────────────────────────────
+// La pantalla de reportes solo elimina si todavía queda algo que cerrar: si
+// otro moderador cerró los reportes mientras tanto, no se borra (409).
+// Va DENTRO de la transacción del borrado, después de bloquear el contenido.
+async function exigirReportesPendientes(tx, tipo_contenido, contenido_id) {
+  const pendientes = await tx.reporte.count({
+    where: {
+      tipo_contenido,
+      contenido_id,
+      estado: ESTADOS_REPORTE.PENDIENTE,
+    },
+  });
+  if (pendientes === 0) {
+    throw new ConflictError(
+      'Otro moderador ya cerró los reportes de este contenido, así que no se eliminó. Revisa su estado actual.',
+    );
+  }
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
 // Cierra los reportes de contenidos que se están eliminando. Debe llamarse
@@ -147,4 +166,4 @@ async function cerrarReportesPorEliminacion(
   return { reportes_a_notificar };
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
-export { cerrarReportesPorEliminacion };
+export { cerrarReportesPorEliminacion, exigirReportesPendientes };

@@ -1,9 +1,13 @@
-import { cerrarReportesPorEliminacion } from '../moderation/reports.closure.js';
+import {
+  cerrarReportesPorEliminacion,
+  exigirReportesPendientes,
+} from '../moderation/reports.closure.js';
 import {
   registrarAccionAdmin,
   TIPOS_ACCION_ADMIN,
 } from '../moderation/adminActions.js';
 import {
+  bloquearContenido,
   obtenerPreviewsContenido,
   obtenerPropietarioContenido,
 } from './contentRegistry.js';
@@ -44,11 +48,22 @@ async function eliminarContenido(
     respuesta = null,
   },
 ) {
+  // Bloquea el contenido ANTES de leer sus reportes: un reporte que llega a la
+  // vez espera a que este borrado termine (y luego recibe 404), o este borrado
+  // lo espera y lo cierra. Así ningún reporte queda pendiente sobre algo borrado.
+  await bloquearContenido(tipo_contenido, id, tx);
+
+  // Solo la pantalla de reportes pasa `respuesta`: si otro moderador ya cerró
+  // los reportes mientras tanto, no se borra.
+  if (respuesta) await exigirReportesPendientes(tx, tipo_contenido, id);
+
+  // Sus comentarios también se bloquean, por el mismo motivo: un reporte sobre
+  // uno de ellos espera, o este borrado lo ve y lo cierra por arrastre.
   const [comentarios, archivos] = await Promise.all([
-    tx.comentario.findMany({
-      where: { tipo_contenido, contenido_id: id },
-      select: { id: true },
-    }),
+    tx.$queryRaw`
+      SELECT id FROM comentarios
+      WHERE tipo_contenido = ${tipo_contenido} AND contenido_id = ${id}
+      FOR UPDATE`,
     tx.archivo.findMany({ where: { tipo_contenido, contenido_id: id } }),
   ]);
   const idsComentarios = comentarios.map((c) => c.id);
