@@ -9,10 +9,18 @@ import {
 import ApiResponse from '../../utils/apiResponse.js';
 import { solicitarCodigo } from './verificacionCorreo.service.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
+/*
+  La opción "secure" depende de si la conexión utiliza HTTPS, no del
+  entorno de ejecución. Si se activa con HTTP, el navegador no enviará
+  la cookie y la sesión no funcionará correctamente.
+
+  Mantener COOKIE_SECURE=false mientras se use HTTP y cambiarlo a true
+  cuando el frontend y la API estén funcionando con HTTPS.
+*/
 const REFRESH_COOKIE_OPTS = {
   httpOnly: true,
   sameSite: 'strict',
-  secure: process.env.NODE_ENV === 'production',
+  secure: process.env.COOKIE_SECURE === 'true',
   maxAge: 7 * 24 * 60 * 60 * 1000,
 };
 // ────────────────────────────────────────────────────────────────────────────────────────

@@ -32,9 +32,18 @@ async function main() {
   const carrerasCreadas = await seedCareers(prisma);
   await seedCourses(prisma, carrerasCreadas);
 
-  const contexto = await seedBase(prisma, bcrypt, carrerasCreadas);
+  /* 
+    Las cuentas de prueba se crean SOLO si el .env lo pide!
+    Producción no define SEED_DATOS_PRUEBA, así que ahí nunca se crearán usuarios de prueba 
+    aunque alguien ejecute el seed (carreras, ramos y etiquetas sí).
+  */
+  if (process.env.SEED_DATOS_PRUEBA === 'true') {
+    await seedBase(prisma, bcrypt, carrerasCreadas);
+  } else {
+    console.log('Usuarios de prueba omitidos (SEED_DATOS_PRUEBA no es "true")\n');
+  }
 
-  await seedMatching(prisma, contexto);
+  await seedMatching(prisma);
 
   console.log('Seed completado.');
 }
