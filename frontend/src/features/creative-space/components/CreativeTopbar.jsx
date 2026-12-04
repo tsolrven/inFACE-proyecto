@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import Button from '@/shared/components/ui/Button';
+import { useRestriccion } from '@/shared/moderation/useRestriccion';
 import { useCreativeFiltrosStore } from '@/features/creative-space/store/creativeFiltrosStore';
 import { TIPO_POR_ID } from '@/features/creative-space/utils/tipos';
 import { rutas } from '@/features/creative-space/utils/espacios';
@@ -18,6 +19,7 @@ export default function CreativeTopbar({
   const filtros = useCreativeFiltrosStore((s) => s.filtros);
   const setFiltro = useCreativeFiltrosStore((s) => s.setFiltro);
   const navigate = useNavigate();
+  const { propsBloqueo } = useRestriccion();
 
   const chip = (activo) =>
     `flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
@@ -99,6 +101,7 @@ export default function CreativeTopbar({
             variant='primary'
             icon='ti-plus'
             onClick={publicar}
+            {...propsBloqueo}
           >
             {textoCrear}
           </Button>

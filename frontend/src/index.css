@@ -32,3 +32,11 @@
 .scrollbar-oculta::-webkit-scrollbar {
   display: none;
 }
+
+/* Acción bloqueada por una restricción de la cuenta (useRestriccion): se ve
+   desactivada, pero sigue enfocable y muestra su tooltip. Fuera de las capas
+   de Tailwind, así gana sobre las utilidades del botón. */
+[data-restringido] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}

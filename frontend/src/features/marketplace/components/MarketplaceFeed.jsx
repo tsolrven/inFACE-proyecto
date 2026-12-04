@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Button from '@/shared/components/ui/Button';
+import { useRestriccion } from '@/shared/moderation/useRestriccion';
 import ProductoCard from '@/features/marketplace/components/ProductoCard';
 import { useProductosFeed } from '@/features/marketplace/hooks/useProductos';
 import { useRetardo } from '@/features/marketplace/hooks/useRetardo';
@@ -22,6 +23,7 @@ function aParametros(f) {
 
 export default function MarketplaceFeed({ filtros, soloMios = false }) {
   const navigate = useNavigate();
+  const { propsBloqueo } = useRestriccion();
   const retardados = useRetardo(filtros);
   const parametros = useMemo(
     () => ({ ...aParametros(retardados), solo_mios: soloMios }),
@@ -98,6 +100,7 @@ export default function MarketplaceFeed({ filtros, soloMios = false }) {
               icon='ti-plus'
               className='mt-4'
               onClick={() => navigate(rutas.nuevo)}
+              {...propsBloqueo}
             >
               Publicar un producto
             </Button>

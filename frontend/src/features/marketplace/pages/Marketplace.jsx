@@ -6,6 +6,7 @@ import RpRules from '@/shared/components/layout/RpRules';
 import PageBanner from '@/shared/components/layout/PageBanner';
 import Pestanas from '@/shared/components/ui/Pestanas';
 import Button from '@/shared/components/ui/Button';
+import { useRestriccion } from '@/shared/moderation/useRestriccion';
 import FiltrosProductos from '@/features/marketplace/components/FiltrosProductos';
 import MarketplaceFeed from '@/features/marketplace/components/MarketplaceFeed';
 import MarketplaceGuardados from '@/features/marketplace/components/MarketplaceGuardados';
@@ -54,6 +55,7 @@ function InfoMarketplace() {
 
 export default function Marketplace() {
   const navigate = useNavigate();
+  const { propsBloqueo } = useRestriccion();
   const [vista, setVista] = useState('explorar');
   const [verInfo, setVerInfo] = useState(false);
   const [filtros, setFiltros] = useState(FILTROS_INICIALES);
@@ -116,6 +118,7 @@ export default function Marketplace() {
                   variant='primary'
                   icon='ti-plus'
                   onClick={() => navigate(rutas.nuevo)}
+                  {...propsBloqueo}
                 >
                   Publicar producto
                 </Button>

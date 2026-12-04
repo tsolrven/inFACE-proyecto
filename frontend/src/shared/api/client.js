@@ -117,6 +117,17 @@ export async function apiFetch(path, options = {}) {
       throw error;
     }
 
+    // restricción aplicada con la sesión abierta: la sesión sigue; se avisa
+    // para que useRestriccion vuelva a consultar y bloquee los botones
+    if (
+      options.auth !== false &&
+      error.status === 403 &&
+      error.code === 'CUENTA_RESTRINGIDA'
+    ) {
+      window.dispatchEvent(new CustomEvent('auth:account-restricted'));
+      throw error;
+    }
+
     if (error.status !== 401 || options.auth === false) throw error;
 
     try {

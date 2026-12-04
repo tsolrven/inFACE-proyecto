@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Modal, { ModalHeader, ModalBody } from '@/shared/components/ui/Modal';
+import { useRestriccion } from '@/shared/moderation/useRestriccion';
 import EtiquetasPicker from '@/shared/components/EtiquetasPicker';
 import ErrorModal from './ErrorModal';
 
@@ -27,6 +28,7 @@ export default function ProyectoFormModal({
   onEntregables,
 }) {
   const esEdicion = Boolean(proyecto);
+  const { restringida, propsBloqueo } = useRestriccion();
 
   const [form, setForm] = useState({
     titulo_proyecto: proyecto?.titulo || '',
@@ -287,8 +289,9 @@ export default function ProyectoFormModal({
             </button>
             <button
               type='submit'
-              disabled={enviando}
+              disabled={!restringida && enviando}
               className='rounded-[10px] bg-pink-500 px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-pink-600 disabled:opacity-50'
+              {...propsBloqueo}
             >
               {enviando
                 ? 'Guardando…'

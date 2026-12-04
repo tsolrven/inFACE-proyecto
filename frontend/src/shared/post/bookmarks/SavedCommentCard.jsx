@@ -2,6 +2,14 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { formatearTiempoRelativo } from '@/shared/lib/formatRelativeTime';
 import QuitarGuardadoButton from '@/shared/post/bookmarks/QuitarGuardadoButton';
 
+// Dónde está el comentario. `oculto`: quien mira reportó esa publicación o
+// está en cuarentena; null: ya no existe.
+function textoPadre(padre) {
+  if (padre?.oculto === 'reportado') return 'una publicación que reportaste';
+  if (padre?.oculto === 'cuarentena') return 'una publicación en revisión';
+  return padre?.titulo ?? 'una publicación eliminada';
+}
+
 // `rutaDe(padre)` la define cada módulo: recibe la publicación a la que pertenece
 // el comentario ({ id, tipo_contenido, titulo }) y devuelve su ruta, o null.
 export default function SavedCommentCard({ comentario, rutaDe }) {
@@ -9,7 +17,8 @@ export default function SavedCommentCard({ comentario, rutaDe }) {
   const location = useLocation();
 
   const padre = comentario.contenido_padre;
-  const ruta = padre ? (rutaDe?.(padre) ?? null) : null;
+  // sin enlace si la publicación está oculta para quien mira
+  const ruta = padre && !padre.oculto ? (rutaDe?.(padre) ?? null) : null;
 
   function irAlPost() {
     if (!ruta) return;
@@ -29,7 +38,7 @@ export default function SavedCommentCard({ comentario, rutaDe }) {
         <span className='truncate text-[11.5px] text-neutral-600'>
           en{' '}
           <b className='text-neutral-400'>
-            {padre?.titulo ?? 'una publicación eliminada'}
+            {textoPadre(padre)}
           </b>
         </span>
         <QuitarGuardadoButton

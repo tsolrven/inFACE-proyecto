@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import Modal, { ModalHeader } from '@/shared/components/ui/Modal';
 import Button from '@/shared/components/ui/Button';
+import { useRestriccion } from '@/shared/moderation/useRestriccion';
 import SelectorRamo from '@/shared/components/SelectorRamo';
 import { crearApunte } from '@/features/materials/api/materials.api';
 import { useQueryClient } from '@tanstack/react-query';
@@ -53,6 +54,7 @@ export default function UploadModal({ open, onClose, carreraId }) {
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState(null);
   const [confirmandoSalir, setConfirmandoSalir] = useState(false);
+  const { propsBloqueo } = useRestriccion();
   const adjuntos = useArchivosForm({
     max: MAX_ARCHIVOS,
     maxBytes: MAX_TAMANIO_BYTES,
@@ -379,6 +381,7 @@ export default function UploadModal({ open, onClose, carreraId }) {
               type='submit'
               variant='primary'
               loading={enviando}
+              {...propsBloqueo}
             >
               Publicar
             </Button>

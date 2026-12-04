@@ -4,6 +4,7 @@ import ArchivosInput from '@/shared/components/form/ArchivosInput';
 import { inputClasses } from '@/shared/components/form/inputClasses';
 import { useArchivosForm } from '@/shared/hooks/useArchivosForm';
 import Button from '@/shared/components/ui/Button';
+import { useRestriccion } from '@/shared/moderation/useRestriccion';
 import CharCounter from '@/shared/components/ui/CharCounter';
 import { normalizarImagen } from '@/shared/lib/normalizarImagen';
 import { mensajeDeError } from '@/shared/lib/errores';
@@ -48,6 +49,7 @@ export default function ProductoForm({
   const editando = !!producto;
   const crearMut = useCrearProducto();
   const editarMut = useEditarProducto();
+  const { propsBloqueo } = useRestriccion();
 
   const [titulo, setTitulo] = useState(producto?.titulo ?? '');
   const [precio, setPrecio] = useState(producto ? String(producto.precio) : '');
@@ -460,6 +462,7 @@ export default function ProductoForm({
           type='submit'
           variant='primary'
           loading={guardando}
+          {...propsBloqueo}
         >
           {editando ? 'Guardar cambios' : 'Publicar'}
         </Button>

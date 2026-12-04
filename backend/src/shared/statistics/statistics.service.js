@@ -1,6 +1,7 @@
 import { prisma } from '../../config/configDb.js';
 import { BadRequestError } from '../../errors/appError.js';
 import { obtenerConfigEstadisticas } from '../content/contentRegistry.js';
+import { idsEnCuarentena } from '../moderation/reportesOcultos.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
 const TOP_LIMITE = 5;
 const TAGS_LIMITE = 10;
@@ -14,11 +15,20 @@ async function obtenerTopColaboradores(tipo_contenido, carrera_id) {
   }
   if (!carrera_id) return [];
 
-  const publicaciones = await config.modelo.findMany({
-    where: config.whereCarrera(carrera_id),
-    select: { id: true },
-  });
-  const ids = publicaciones.map((p) => p.id);
+  // lo que está en cuarentena no suma: ni la publicación ni sus comentarios
+  // ocultos (la regla es igual para todos; lo que cada uno reportó no cambia
+  // el panel, que muestra nombres y no contenido)
+  const [publicaciones, cuarentena, comentariosEnCuarentena] =
+    await Promise.all([
+      config.modelo.findMany({
+        where: config.whereCarrera(carrera_id),
+        select: { id: true },
+      }),
+      idsEnCuarentena(tipo_contenido),
+      idsEnCuarentena('comentario'),
+    ]);
+  const ocultas = new Set(cuarentena);
+  const ids = publicaciones.map((p) => p.id).filter((id) => !ocultas.has(id));
   if (ids.length === 0) return [];
 
   const [porPublicaciones, porComentarios] = await Promise.all([
@@ -33,6 +43,9 @@ async function obtenerTopColaboradores(tipo_contenido, carrera_id) {
         tipo_contenido,
         contenido_id: { in: ids },
         eliminado: false,
+        ...(comentariosEnCuarentena.length > 0 && {
+          id: { notIn: comentariosEnCuarentena },
+        }),
       },
       _sum: { votos_neto: true },
     }),
@@ -76,6 +89,8 @@ async function obtenerHashtagsPopulares(tipo_contenido, carrera_id) {
 
   const desde = new Date();
   desde.setDate(desde.getDate() - diasTags);
+  // un tag de algo en cuarentena no se promociona mientras moderación lo revisa
+  const cuarentena = await idsEnCuarentena(tipo_contenido);
 
   const agrupado = await hashtags.modelo.groupBy({
     by: ['hashtag_id'],
@@ -83,6 +98,7 @@ async function obtenerHashtagsPopulares(tipo_contenido, carrera_id) {
       [hashtags.relacion]: {
         creado_en: { gte: desde },
         ...whereCarrera(carrera_id),
+        ...(cuarentena.length > 0 && { id: { notIn: cuarentena } }),
       },
     },
     _count: { hashtag_id: true },

@@ -7,6 +7,7 @@ import HiloFormModal from '@/features/forum/components/HiloFormModal';
 import { useForumFiltrosStore } from '@/features/forum/store/forumFiltrosStore';
 import { useAuthStore } from '@/shared/auth/authStore';
 import { puedeEscribir } from '@/shared/auth/roles';
+import { useRestriccion } from '@/shared/moderation/useRestriccion';
 
 const ORDENES = [
   { valor: 'recientes', label: 'Recientes', icono: 'ti-clock' },
@@ -33,6 +34,7 @@ export default function ForumTopbar({ carreraId, permitirCrear = true }) {
   const orden = useForumFiltrosStore((s) => s.filtros.orden);
   const setFiltro = useForumFiltrosStore((s) => s.setFiltro);
   const usuario = useAuthStore((s) => s.usuario);
+  const { propsBloqueo } = useRestriccion();
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -145,6 +147,7 @@ export default function ForumTopbar({ carreraId, permitirCrear = true }) {
           icon='ti-plus'
           disabled={!carreraId}
           onClick={() => setCreando(true)}
+          {...propsBloqueo}
           className='rounded-full! border-white/35! gap-2! text-[13px]! font-semibold! text-neutral-100! enabled:hover:border-emerald-400/40! enabled:hover:bg-emerald-400/15 enabled:hover:text-emerald-300! [&_i]:text-[18px]'
         >
           Nuevo hilo

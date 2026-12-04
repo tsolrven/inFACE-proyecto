@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Modal, { ModalHeader } from '@/shared/components/ui/Modal';
 import Button from '@/shared/components/ui/Button';
+import { useRestriccion } from '@/shared/moderation/useRestriccion';
 import ConfirmDialog from '@/shared/components/ui/ConfirmDialog';
 import CharCounter from '@/shared/components/ui/CharCounter';
 import { inputClasses } from '@/shared/components/form/inputClasses';
@@ -63,6 +64,7 @@ export default function AdministrarFlairsModal({ carreraId, onClose }) {
   const usuario = useAuthStore((s) => s.usuario);
   const puedeGestionar = puedeGestionarFlairs(usuario, carreraId);
   const puedeEliminar = puedeEliminarFlair(usuario, carreraId);
+  const { propsBloqueo } = useRestriccion();
 
   const {
     data: flairs = [],
@@ -193,6 +195,7 @@ export default function AdministrarFlairsModal({ carreraId, onClose }) {
                   size='sm'
                   icon='ti-plus'
                   loading={crear.isPending}
+                  {...propsBloqueo}
                 >
                   Crear
                 </Button>
@@ -258,6 +261,7 @@ export default function AdministrarFlairsModal({ carreraId, onClose }) {
                             size='sm'
                             loading={actualizar.isPending}
                             onClick={() => handleGuardarEdicion(flair)}
+                            {...propsBloqueo}
                           >
                             Guardar
                           </Button>
@@ -274,6 +278,7 @@ export default function AdministrarFlairsModal({ carreraId, onClose }) {
                           title='Editar flair'
                           aria-label={`Editar flair ${flair.nombre}`}
                           onClick={() => empezarEdicion(flair)}
+                          {...propsBloqueo}
                           className='flex h-7 w-7 items-center justify-center rounded-md text-neutral-500 transition-colors hover:bg-white/[0.06] hover:text-neutral-100'
                         >
                           <i className='ti ti-pencil text-sm' />

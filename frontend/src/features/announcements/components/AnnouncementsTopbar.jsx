@@ -11,6 +11,7 @@ import {
 } from '@/features/announcements/utils/permisos';
 import AnuncioFormModal from '@/features/announcements/components/AnuncioFormModal';
 import AdministrarFlairsModal from '@/features/announcements/components/AdministrarFlairsModal';
+import { useRestriccion } from '@/shared/moderation/useRestriccion';
 
 const ORDENES = [
   { valor: 'recientes', label: 'Recientes', icono: 'ti-clock' },
@@ -39,6 +40,7 @@ export default function AnnouncementsTopbar({
   const setFiltro = useAnunciosFiltrosStore((s) => s.setFiltro);
 
   const usuario = useAuthStore((s) => s.usuario);
+  const { propsBloqueo } = useRestriccion();
   const navigate = useNavigate();
   const location = useLocation();
   const [creando, setCreando] = useState(false);
@@ -156,6 +158,7 @@ export default function AnnouncementsTopbar({
             variant='secondary'
             icon='ti-plus'
             onClick={() => setCreando(true)}
+            {...propsBloqueo}
             className='rounded-full! border-white/35! gap-2! text-[13px]! font-semibold! text-neutral-100! enabled:hover:border-amber-400/40! enabled:hover:bg-amber-400/15 enabled:hover:text-amber-300! [&_i]:text-[18px]'
           >
             Nuevo anuncio

@@ -48,4 +48,18 @@ async function revocarSancionDeUsuario(req, res, next) {
   }
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
-export { listarSanciones, aplicarSancion, revocarSancionDeUsuario };
+// Restricción vigente de quien consulta (GET /api/sanciones/me). Sale de
+// req.usuario: autenticar ya la trajo, sin consulta extra.
+function miRestriccion(req, res) {
+  const r = req.usuario.restriccion;
+  return ApiResponse.success(res, {
+    restriccion: r ? { motivo: r.motivo, hasta: r.hasta } : null,
+  });
+}
+// ────────────────────────────────────────────────────────────────────────────────────────
+export {
+  listarSanciones,
+  aplicarSancion,
+  revocarSancionDeUsuario,
+  miRestriccion,
+};

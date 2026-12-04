@@ -9,6 +9,7 @@ import actividadRoutes from '../shared/activity/activity.routes.js';
 import ramoRoutes from '../modules/catalog/courses.routes.js';
 import estadisticasRoutes from '../shared/statistics/statistics.routes.js';
 import reporteRoutes from '../shared/moderation/reports.routes.js';
+import sancionPropiaRoutes from '../shared/moderation/sanctions.me.routes.js';
 import proyectoRoutes from '../modules/project-match/matchingProyecto.routes.js';
 import etiquetaRoutes from '../modules/identity/etiqueta.routes.js';
 import perfilRoutes from '../modules/identity/perfil.routes.js';
@@ -59,6 +60,10 @@ function routerApi(app) {
 
   // moderación (transversal a todos los módulos)
   router.use('/reportes', reporteRoutes);
+
+  // moderación (transversal a todos los módulos)
+  router.use('/reportes', reporteRoutes);
+  router.use('/sanciones', sancionPropiaRoutes);
   
   // administración (solo superadmin)
   router.use('/admin', adminRoutes);

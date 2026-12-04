@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { obtenerMiPerfil, actualizarMiPerfil } from '@/shared/api/perfil.api';
 import { useAuthStore } from '@/shared/auth/authStore';
+import { useRestriccion } from '@/shared/moderation/useRestriccion';
 import Mascota from '@/shared/mascota/Mascota';
 import Miniatura from '@/shared/mascota/Miniatura';
 import {
@@ -47,6 +48,7 @@ export default function EditarPersonaje() {
 }
 
 function Editor({ perfil, onVolver }) {
+  const { restringida, propsBloqueo } = useRestriccion();
   const [seleccion, setSeleccion] = useState(() =>
     accesoriosDeUsuario({ avatar: perfil.avatar, carrera: perfil.carrera }),
   );
@@ -111,9 +113,10 @@ function Editor({ perfil, onVolver }) {
         </h1>
         <button
           type='button'
-          disabled={guardando || !huboCambios}
+          disabled={!restringida && (guardando || !huboCambios)}
           onClick={guardar}
           className='rounded-[10px] bg-pink-500 px-5 py-2 text-[13px] font-semibold text-white transition hover:bg-pink-600 disabled:cursor-not-allowed disabled:opacity-40'
+          {...propsBloqueo}
         >
           {guardando ? 'Guardando…' : 'Guardar'}
         </button>

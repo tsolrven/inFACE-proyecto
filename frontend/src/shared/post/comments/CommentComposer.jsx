@@ -3,12 +3,15 @@ import GaleriaImagenes from '@/shared/post/images/GaleriaImagenes';
 import { mostrarToast } from '@/shared/stores/toastStore';
 import { traeArchivos } from '@/shared/lib/archivos';
 import { useComentariosConfig } from '@/shared/post/comments/comentariosConfig';
+import { useRestriccion } from '@/shared/moderation/useRestriccion';
 import {
   COMENTARIO_MAX,
   IMAGEN_COMENTARIO,
 } from '@/shared/post/comments/constants';
 
 const MB_MAX = IMAGEN_COMENTARIO.maxBytes / (1024 * 1024);
+const PLACEHOLDER_RESTRINGIDO =
+  'Tu cuenta está restringida: no puedes comentar mientras dure.';
 const ACEPTA = IMAGEN_COMENTARIO.extensiones.join(',');
 
 function extension(nombre) {
@@ -40,7 +43,9 @@ export default function CommentComposer({
   onCancel,
 }) {
   const { admiteImagen } = useComentariosConfig();
-  const puedeAdjuntar = admiteImagen && !edicion;
+  const { restringida, propsBloqueo } = useRestriccion();
+  const puedeAdjuntar = admiteImagen && !edicion && !restringida;
+  const textoAyuda = restringida ? PLACEHOLDER_RESTRINGIDO : placeholder;
 
   const [texto, setTexto] = useState(initialValue);
   const [imagen, setImagen] = useState(null); // { file, url } nueva, sin enviar
@@ -161,9 +166,10 @@ export default function CommentComposer({
         onPaste={handlePaste}
         maxLength={COMENTARIO_MAX}
         rows={rows}
-        placeholder={placeholder}
-        aria-label={placeholder}
-        className='w-full resize-none bg-transparent text-[13px] text-neutral-100 outline-none placeholder-neutral-600'
+        disabled={restringida}
+        placeholder={textoAyuda}
+        aria-label={textoAyuda}
+        className='w-full resize-none bg-transparent text-[13px] text-neutral-100 outline-none placeholder-neutral-600 disabled:cursor-not-allowed'
       />
 
       {arrastrando && (
@@ -263,7 +269,8 @@ export default function CommentComposer({
           <button
             type='button'
             onClick={enviar}
-            disabled={pending || vacio}
+            disabled={!restringida && (pending || vacio)}
+            {...propsBloqueo}
             className='rounded-md bg-pink-500 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#D43E56] disabled:opacity-50'
           >
             {pending ? 'Enviando...' : submitLabel}

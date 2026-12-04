@@ -123,6 +123,50 @@ async function revisarCuarentena(tipo_contenido, contenido_id, usuario) {
   );
 }
 
+// Para un conjunto de ids de un tipo: cuáles no ve quien consulta y por qué
+// ('reportado' o 'cuarentena'), con las reglas de excluirReportados (su autor
+// y sus participantes ven lo suyo en cuarentena). Para mostrar un aviso en
+// lugar del contenido, no para filtrar listados.
+async function motivosOcultos(usuario_id, tipo_contenido, ids) {
+  const motivos = new Map();
+  if (ids.length === 0) return motivos;
+
+  const [reportados, cuarentena] = await Promise.all([
+    idsReportadosPor(usuario_id, tipo_contenido),
+    idsEnCuarentena(tipo_contenido),
+  ]);
+  const setReportados = new Set(reportados);
+  const setCuarentena = new Set(cuarentena);
+
+  const enCuarentena = [];
+  for (const id of ids) {
+    if (setReportados.has(id)) motivos.set(id, 'reportado');
+    else if (setCuarentena.has(id)) enCuarentena.push(id);
+  }
+
+  if (enCuarentena.length > 0) {
+    const { modelName, ownerField, participantesWhere } =
+      obtenerEntradaRegistro(tipo_contenido);
+    const propios = usuario_id
+      ? await prisma[modelName].findMany({
+        where: {
+          id: { in: enCuarentena },
+          OR: [
+            { [ownerField]: usuario_id },
+            ...(participantesWhere ? [participantesWhere(usuario_id)] : []),
+          ],
+        },
+        select: { id: true },
+      })
+      : [];
+    const visibles = new Set(propios.map((f) => f.id));
+    for (const id of enCuarentena) {
+      if (!visibles.has(id)) motivos.set(id, 'cuarentena');
+    }
+  }
+  return motivos;
+}
+
 export {
   UMBRAL_CUARENTENA,
   idsReportadosPor,
@@ -130,4 +174,5 @@ export {
   idsOcultosPara,
   revisarCuarentena,
   excluirReportados,
+  motivosOcultos,
 };

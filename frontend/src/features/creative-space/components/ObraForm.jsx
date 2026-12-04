@@ -26,6 +26,7 @@ import { inputClasses } from '@/shared/components/form/inputClasses';
 import ArchivosInput from '@/shared/components/form/ArchivosInput';
 import { useArchivosForm } from '@/shared/hooks/useArchivosForm';
 import Button from '@/shared/components/ui/Button';
+import { useRestriccion } from '@/shared/moderation/useRestriccion';
 import CharCounter from '@/shared/components/ui/CharCounter';
 import ConfirmDialog from '@/shared/components/ui/ConfirmDialog';
 import { normalizarHashtags, validarHashtags } from '@/shared/lib/hashtags';
@@ -101,6 +102,7 @@ export default function ObraForm({
   const qc = useQueryClient();
   const crear = useCrearObra();
   const editar = useEditarObra();
+  const { restringida, propsBloqueo } = useRestriccion();
 
   const [original] = useState(() => ({
     titulo: obra?.titulo ?? '',
@@ -1442,7 +1444,8 @@ export default function ObraForm({
                 <Button
                   type='button'
                   onClick={() => guardar('borrador')}
-                  disabled={enviando}
+                  disabled={!restringida && enviando}
+                  {...propsBloqueo}
                 >
                   Guardar borrador
                 </Button>
@@ -1450,6 +1453,7 @@ export default function ObraForm({
                   type='submit'
                   variant='primary'
                   icon='ti-arrow-right'
+                  {...propsBloqueo}
                 >
                   Siguiente: escribir
                 </Button>
@@ -1460,7 +1464,8 @@ export default function ObraForm({
                   <Button
                     type='button'
                     onClick={() => guardar('borrador')}
-                    disabled={enviando}
+                    disabled={!restringida && enviando}
+                    {...propsBloqueo}
                   >
                     Guardar borrador
                   </Button>
@@ -1469,7 +1474,8 @@ export default function ObraForm({
                   <Button
                     type='button'
                     onClick={() => guardar('borrador')}
-                    disabled={enviando}
+                    disabled={!restringida && enviando}
+                    {...propsBloqueo}
                   >
                     Pasar a borrador
                   </Button>
@@ -1478,6 +1484,7 @@ export default function ObraForm({
                   type='submit'
                   variant='primary'
                   loading={enviando}
+                  {...propsBloqueo}
                 >
                   {editando && !eraBorrador
                     ? 'Guardar cambios'

@@ -49,6 +49,7 @@ import {
   idsReportadosPor,
   idsEnCuarentena,
   revisarCuarentena,
+  motivosOcultos,
 } from '../moderation/reportesOcultos.js';
 
 const INCLUDE_COMENTARIO = {
@@ -782,11 +783,19 @@ async function hidratarComentariosGuardados(ids, usuario_id) {
     idsPorTipo.get(c.tipo_contenido).add(c.contenido_id);
   }
 
-  // "tipo:id" -> título (o el campo previewField que defina el registro)
+  // "tipo:id" -> título (o el campo previewField que defina el registro), y
+  // "tipo:id" -> por qué quien mira no ve esa publicación (reportada o en
+  // cuarentena): su título no se muestra
   const previews = new Map();
+  const ocultos = new Map();
   for (const [tipo, setIds] of idsPorTipo) {
-    const mapa = await obtenerPreviewsContenido(tipo, [...setIds]);
+    const idsPadre = [...setIds];
+    const [mapa, motivos] = await Promise.all([
+      obtenerPreviewsContenido(tipo, idsPadre),
+      motivosOcultos(usuario_id, tipo, idsPadre),
+    ]);
     for (const [id, titulo] of mapa) previews.set(`${tipo}:${id}`, titulo);
+    for (const [id, motivo] of motivos) ocultos.set(`${tipo}:${id}`, motivo);
   }
 
   return ids
@@ -804,7 +813,8 @@ async function hidratarComentariosGuardados(ids, usuario_id) {
           ? {
             tipo_contenido: c.tipo_contenido,
             id: c.contenido_id,
-            titulo: previews.get(clave),
+            titulo: ocultos.has(clave) ? null : previews.get(clave),
+            oculto: ocultos.get(clave) ?? null,
           }
           : null,
       };

@@ -9,6 +9,7 @@ import { extensionDe } from '@/shared/lib/archivos';
 import { mensajeDeError } from '@/shared/lib/errores';
 import { mostrarToast } from '@/shared/stores/toastStore';
 import { useCrearSolicitud } from '@/features/cargos/hooks/useSolicitudesCargo';
+import { useRestriccion } from '@/shared/moderation/useRestriccion';
 import { TIPOS_SOLICITABLES } from '@/features/cargos/utils/cargosUi';
 import {
   MENSAJE_MIN,
@@ -28,6 +29,7 @@ function iconoDeRespaldo(archivo) {
 // Solo se puede solicitar en una carrera propia (usuario.carreras).
 export default function SolicitudForm({ carreras = [] }) {
   const crear = useCrearSolicitud();
+  const { restringida, propsBloqueo } = useRestriccion();
   const [tipo, setTipo] = useState(TIPOS_SOLICITABLES[0].valor);
   const [carreraId, setCarreraId] = useState(carreras[0]?.id ?? '');
   const [mensaje, setMensaje] = useState('');
@@ -157,7 +159,8 @@ export default function SolicitudForm({ carreras = [] }) {
           type='submit'
           variant='primary'
           loading={crear.isPending}
-          disabled={!puedeEnviar}
+          disabled={!restringida && !puedeEnviar}
+          {...propsBloqueo}
         >
           Enviar solicitud
         </Button>

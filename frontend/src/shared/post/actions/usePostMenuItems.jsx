@@ -1,6 +1,10 @@
 import { useAuthStore } from '@/shared/auth/authStore';
 import { esStaff, puedeEditar, puedeEliminar } from '@/shared/auth/roles';
 import BookmarkIcon from '@/shared/post/bookmarks/BookmarkIcon';
+import {
+  useRestriccion,
+  MENSAJE_RESTRICCION,
+} from '@/shared/moderation/useRestriccion';
 
 // Acciones del menú ⋯ de cualquier contenido (material, comentario, hilo...).
 // No ejecuta nada: cada llamador decide qué hace cada acción.
@@ -23,6 +27,8 @@ export default function usePostMenuItems({
   // un moderador elimina directamente: no necesita reportar contenido ajeno
   const esModerador = esStaff(usuario?.rol);
   const estiloIcono = { fontSize: iconSize };
+  // con restricción, Editar se ve pero no se puede usar (PostActionsMenu)
+  const { restringida } = useRestriccion();
 
   return [
     {
@@ -48,6 +54,7 @@ export default function usePostMenuItems({
       ),
       onClick: onEditar,
       hidden: !puedeModificar,
+      bloqueo: restringida ? MENSAJE_RESTRICCION : null,
     },
     {
       key: 'eliminar',

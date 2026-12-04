@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Modal, { ModalHeader, ModalBody } from '@/shared/components/ui/Modal';
+import { useRestriccion } from '@/shared/moderation/useRestriccion';
 import { apiFetch } from '@/shared/api/client';
 import { guardarEntregables } from '@/features/project-match/api/matchingProyecto.api';
 import {
@@ -101,6 +102,7 @@ export default function EntregablesProyecto({
     esCreador,
     onActualizado,
 }) {
+    const { propsBloqueo } = useRestriccion();
     const [editando, setEditando] = useState(false);
     const [verInforme, setVerInforme] = useState(false);
     const [miniaturaRota, setMiniaturaRota] = useState(false);
@@ -123,6 +125,7 @@ export default function EntregablesProyecto({
                     type='button'
                     onClick={() => setEditando(true)}
                     className='group flex w-full items-center gap-3.5 rounded-2xl border border-pink-500/30 bg-gradient-to-r from-pink-500/[0.12] via-pink-500/[0.05] to-transparent px-4 py-3.5 text-left transition hover:border-pink-500/50'
+                    {...propsBloqueo}
                 >
                     <div className='flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-[12px] bg-pink-500/15 text-pink-400 transition group-hover:scale-105'>
                         <i className='ti ti-trophy text-[22px]' />
@@ -159,6 +162,7 @@ export default function EntregablesProyecto({
                                 type='button'
                                 onClick={() => setEditando(true)}
                                 className='inline-flex items-center gap-1.5 rounded-[10px] border border-pink-500/40 bg-pink-500/10 px-3 py-1.5 text-[12px] font-semibold text-pink-500 transition hover:bg-pink-500/20'
+                                {...propsBloqueo}
                             >
                                 <i className='ti ti-pencil text-[13px]' /> Editar
                             </button>
@@ -436,6 +440,7 @@ function CampoLink({ icono, colorIcono, etiqueta, value, onChange, ph }) {
 // Formulario para agregar o cambiar los entregables (solo el creador)
 // ─────────────────────────────────────────────────────────────────────────────
 export function EntregablesModal({ proyecto, onClose, onGuardado }) {
+    const { restringida, propsBloqueo } = useRestriccion();
     const [video, setVideo] = useState(proyecto.video_url ?? '');
     const [github, setGithub] = useState(proyecto.github_url ?? '');
     const [linkedin, setLinkedin] = useState(proyecto.linkedin_url ?? '');
@@ -636,8 +641,9 @@ export function EntregablesModal({ proyecto, onClose, onGuardado }) {
                         </button>
                         <button
                             type='submit'
-                            disabled={guardando}
+                            disabled={!restringida && guardando}
                             className='rounded-[10px] bg-pink-500 px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-pink-600 disabled:opacity-50'
+                            {...propsBloqueo}
                         >
                             {guardando ? 'Guardando…' : 'Guardar'}
                         </button>

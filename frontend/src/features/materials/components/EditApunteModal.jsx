@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import Modal, { ModalHeader } from '@/shared/components/ui/Modal';
 import Button from '@/shared/components/ui/Button';
+import { useRestriccion } from '@/shared/moderation/useRestriccion';
 import ConfirmDialog from '@/shared/components/ui/ConfirmDialog';
 import Campo from '@/shared/components/form/Campo';
 import { inputClasses } from '@/shared/components/form/inputClasses';
@@ -54,6 +55,7 @@ export default function EditApunteModal({ open, apunte, ...props }) {
 }
 
 function EditApunteForm({ onClose, apunte, carreraId }) {
+  const { propsBloqueo } = useRestriccion();
   // Foto de lo que se está editando: con ella se calcula qué cambió. Se toma
   // una sola vez para que el caché no mueva la comparación mientras se escribe.
   const [original] = useState(() => ({
@@ -437,6 +439,7 @@ function EditApunteForm({ onClose, apunte, carreraId }) {
               type='submit'
               variant='primary'
               loading={enviando}
+              {...propsBloqueo}
             >
               Guardar cambios
             </Button>

@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import Modal, { ModalHeader, ModalBody } from '@/shared/components/ui/Modal';
+import { useRestriccion } from '@/shared/moderation/useRestriccion';
 import ErrorModal from './ErrorModal';
 
 export default function PostularModal({ proyecto, onClose, onPostular }) {
+  const { restringida, propsBloqueo } = useRestriccion();
   const [mensaje, setMensaje] = useState('');
   const [error, setError] = useState(null);
   const [enviando, setEnviando] = useState(false);
@@ -91,8 +93,9 @@ export default function PostularModal({ proyecto, onClose, onPostular }) {
               </button>
               <button
                 type='submit'
-                disabled={enviando}
+                disabled={!restringida && enviando}
                 className='inline-flex items-center gap-1.5 rounded-[10px] bg-pink-500 px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-pink-600 disabled:opacity-50'
+                {...propsBloqueo}
               >
                 <i className='ti ti-send text-[13px]' />
                 {enviando ? 'Enviando…' : 'Enviar postulación'}

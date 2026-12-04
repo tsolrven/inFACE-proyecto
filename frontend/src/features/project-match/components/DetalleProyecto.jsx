@@ -22,6 +22,7 @@ import ReportModal from '@/shared/moderation/ReportModal';
 import AvisoCuarentena from '@/shared/moderation/AvisoCuarentena';
 import { useAuthStore } from '@/shared/auth/authStore';
 import { esStaff } from '@/shared/auth/roles';
+import { useRestriccion } from '@/shared/moderation/useRestriccion';
 
 const ORDEN_TIPOS = [
   'Área de Interés',
@@ -76,6 +77,7 @@ export default function DetalleProyecto({
   esVistaExterna = false,
 }) {
   const [mostrarForm, setMostrarForm] = useState(false);
+  const { restringida, propsBloqueo } = useRestriccion();
   // moderación: el administrador elimina proyectos ajenos (el backend lo permite
   // a esStaff en eliminarProyecto)
   const esModerador = useAuthStore((s) => esStaff(s.usuario?.rol));
@@ -401,6 +403,7 @@ export default function DetalleProyecto({
                 <button
                   onClick={onEditar}
                   className='inline-flex items-center gap-1.5 rounded-[10px] border border-white/[0.07] px-3.5 py-2 text-[12.5px] font-medium text-neutral-400 transition hover:text-neutral-100'
+                  {...propsBloqueo}
                 >
                   <i className='ti ti-pencil text-[14px]' /> Editar
                 </button>
@@ -442,6 +445,7 @@ export default function DetalleProyecto({
                   <button
                     onClick={() => setMostrarForm(true)}
                     className='ml-auto inline-flex items-center gap-1.5 rounded-[10px] bg-pink-500 px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-pink-600'
+                    {...propsBloqueo}
                   >
                     <i className='ti ti-send text-[14px]' />{' '}
                     {fueRechazado
@@ -515,6 +519,7 @@ export default function DetalleProyecto({
                   <button
                     onClick={() => setMostrarForm(true)}
                     className='inline-flex items-center gap-1.5 rounded-[10px] bg-pink-500 px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-pink-600'
+                    {...propsBloqueo}
                   >
                     <i className='ti ti-send text-[14px]' />{' '}
                     {fueRechazado
@@ -556,8 +561,9 @@ export default function DetalleProyecto({
                   </button>
                   <button
                     type='submit'
-                    disabled={enviando}
+                    disabled={!restringida && enviando}
                     className='rounded-[10px] bg-pink-500 px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-pink-600 disabled:opacity-50'
+                    {...propsBloqueo}
                   >
                     {enviando ? 'Enviando…' : 'Enviar postulación'}
                   </button>

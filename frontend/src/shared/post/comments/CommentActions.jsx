@@ -2,6 +2,7 @@ import PostActionsMenu from '@/shared/post/actions/PostActionsMenu';
 import usePostMenuItems from '@/shared/post/actions/usePostMenuItems';
 import { useAuthStore } from '@/shared/auth/authStore';
 import { puedeEscribir } from '@/shared/auth/roles';
+import { useRestriccion } from '@/shared/moderation/useRestriccion';
 
 export default function CommentActions({
   comentario,
@@ -14,6 +15,7 @@ export default function CommentActions({
 }) {
   const usuario = useAuthStore((s) => s.usuario);
   const puedeVotar = puedeEscribir(usuario);
+  const { propsBloqueo } = useRestriccion();
   const items = usePostMenuItems({
     autorId: comentario.autor?.id,
     guardado: comentario.esta_guardado,
@@ -68,6 +70,7 @@ export default function CommentActions({
         <button
           type='button'
           onClick={onResponder}
+          {...propsBloqueo}
           className='flex items-center gap-1 text-[11.5px] text-neutral-600 transition-colors hover:text-neutral-200'
         >
           <i className='ti ti-message-reply' /> Responder

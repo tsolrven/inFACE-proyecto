@@ -7,6 +7,7 @@ import {
   listarUsuariosSimilares,
 } from '@/features/project-match/api/matchingProyecto.api';
 import { obtenerMiPerfil } from '@/shared/api/perfil.api';
+import { useRestriccion } from '@/shared/moderation/useRestriccion';
 import {
   getInitials,
   avatarColor,
@@ -36,6 +37,7 @@ export default function DescubrirTab({
   search = '',
 }) {
   const navigate = useNavigate();
+  const { restringida, propsBloqueo } = useRestriccion();
 
   const [cola, setCola] = useState([]);
   const [cargando, setCargando] = useState(true);
@@ -387,8 +389,11 @@ export default function DescubrirTab({
                   <button
                     title='Postularme'
                     onClick={() => onPostularClick(actual)}
-                    disabled={postuladosActivos.has(actual.id)}
+                    disabled={
+                      !restringida && postuladosActivos.has(actual.id)
+                    }
                     className='flex h-11 w-11 items-center justify-center rounded-full border border-white/[0.08] bg-[#1E1E24] text-indigo-400 transition hover:text-indigo-300 disabled:cursor-not-allowed disabled:opacity-30'
+                    {...propsBloqueo}
                   >
                     <i className='ti ti-send text-[18px]' />
                   </button>

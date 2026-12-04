@@ -132,7 +132,12 @@ export default function PostActionsMenu({
                 key={item.key}
                 type='button'
                 role='menuitem'
-                onClick={() => elegir(item)}
+                // `bloqueo`: motivo por el que no se puede usar (tooltip); el
+                // ítem se ve atenuado y el clic no hace nada
+                onClick={() => !item.bloqueo && elegir(item)}
+                aria-disabled={item.bloqueo ? true : undefined}
+                data-restringido={item.bloqueo ? '' : undefined}
+                title={item.bloqueo ?? undefined}
                 className={`flex w-full items-center gap-2 px-3 py-2 text-left text-[12px] transition-colors ${
                   item.danger
                     ? 'text-red-400 hover:bg-red-500/[0.08]'

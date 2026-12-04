@@ -7,6 +7,7 @@ import {
   useSearchParams,
 } from 'react-router-dom';
 import { useAuthStore } from '@/shared/auth/authStore';
+import { useRestriccion } from '@/shared/moderation/useRestriccion';
 import {
   listarProyectos,
   listarMisProyectos,
@@ -1392,6 +1393,7 @@ function MisProyectosTab({
   search,
 }) {
   const [sub, setSub] = useState('creados');
+  const { propsBloqueo } = useRestriccion();
   const [creados, setCreados] = useState([]);
   const [participa, setParticipa] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -1478,6 +1480,7 @@ function MisProyectosTab({
         </div>
         <button
           onClick={onCrear}
+          {...propsBloqueo}
           className='inline-flex flex-shrink-0 items-center gap-1.5 rounded-[10px] bg-pink-500 px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-pink-600'
         >
           <i className='ti ti-plus text-[14px]' /> Crear proyecto

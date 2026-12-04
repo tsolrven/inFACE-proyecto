@@ -4,6 +4,7 @@ import PildoraRamoActiva from '@/shared/components/PildoraRamoActiva';
 import { PILDORA_QUITAR } from '@/shared/components/layout/pildorasFiltro';
 import Button from '@/shared/components/ui/Button';
 import { useFiltrosStore } from '@/features/materials/store/filtrosStore';
+import { useRestriccion } from '@/shared/moderation/useRestriccion';
 
 const ORDENES = [
   { valor: 'recientes', label: 'Recientes', icono: 'ti-clock' },
@@ -11,6 +12,7 @@ const ORDENES = [
 ];
 
 export default function FeedTopbar({ carreraId, onAbrirSubida }) {
+  const { propsBloqueo } = useRestriccion();
   const orden = useFiltrosStore((s) => s.filtros.orden);
   const ramoId = useFiltrosStore((s) => s.filtros.ramo_id);
   const tipoArchivo = useFiltrosStore((s) => s.filtros.tipo_archivo);
@@ -104,6 +106,7 @@ export default function FeedTopbar({ carreraId, onAbrirSubida }) {
           variant='secondary'
           icon='ti-upload'
           onClick={onAbrirSubida}
+          {...propsBloqueo}
           className='rounded-full! border-white/35! gap-2! text-[13px]! font-semibold! text-neutral-100! enabled:hover:border-blue-400/40! enabled:hover:bg-blue-400/15 enabled:hover:text-blue-300! [&_i]:text-[18px]'
         >
           Subir material

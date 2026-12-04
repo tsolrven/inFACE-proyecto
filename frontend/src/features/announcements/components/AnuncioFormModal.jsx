@@ -6,6 +6,7 @@ import { inputClasses } from '@/shared/components/form/inputClasses';
 import ArchivosInput from '@/shared/components/form/ArchivosInput';
 import { useArchivosForm } from '@/shared/hooks/useArchivosForm';
 import Button from '@/shared/components/ui/Button';
+import { useRestriccion } from '@/shared/moderation/useRestriccion';
 import CharCounter from '@/shared/components/ui/CharCounter';
 import ConfirmDialog from '@/shared/components/ui/ConfirmDialog';
 import { extensionDe } from '@/shared/lib/archivos';
@@ -53,6 +54,7 @@ export default function AnuncioFormModal({
   const editando = !!anuncio;
   const crear = useCrearAnuncio();
   const editar = useEditarAnuncio();
+  const { propsBloqueo } = useRestriccion();
 
   // Los flairs son de la carrera del anuncio (al editar) o de la del formulario
   const { data: flairs = [] } = useFlairs(anuncio?.carrera?.id ?? carreraId);
@@ -306,6 +308,7 @@ export default function AnuncioFormModal({
               type='submit'
               variant='primary'
               loading={enviando}
+              {...propsBloqueo}
             >
               {editando ? 'Guardar cambios' : 'Publicar'}
             </Button>

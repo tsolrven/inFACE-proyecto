@@ -6,6 +6,7 @@ import { inputClasses } from '@/shared/components/form/inputClasses';
 import ArchivosInput from '@/shared/components/form/ArchivosInput';
 import { useArchivosForm } from '@/shared/hooks/useArchivosForm';
 import Button from '@/shared/components/ui/Button';
+import { useRestriccion } from '@/shared/moderation/useRestriccion';
 import CharCounter from '@/shared/components/ui/CharCounter';
 import ConfirmDialog from '@/shared/components/ui/ConfirmDialog';
 import SelectorRamo from '@/shared/components/SelectorRamo';
@@ -42,6 +43,7 @@ export default function HiloFormModal({
   const editando = !!hilo;
   const crear = useCrearHilo();
   const editar = useEditarHilo();
+  const { propsBloqueo } = useRestriccion();
 
   // Valores con los que se abrió el formulario (se fijan una sola vez)
   const [original] = useState(() => ({
@@ -289,6 +291,7 @@ export default function HiloFormModal({
               type='submit'
               variant='primary'
               loading={enviando}
+              {...propsBloqueo}
             >
               {editando ? 'Guardar cambios' : 'Publicar'}
             </Button>

@@ -14,6 +14,7 @@ import EtiquetasPicker from '@/shared/components/EtiquetasPicker';
 import PerfilTabs from '@/features/profile/components/PerfilTabs';
 import ConDescripcion from '@/shared/components/ConDescripcion';
 import { useTotalPublicaciones } from '@/shared/post/activity/useActividad';
+import { useRestriccion } from '@/shared/moderation/useRestriccion';
 
 const MESES = [
   'enero',
@@ -339,6 +340,7 @@ export default function Perfil() {
 // ─────────────────────────────────────────────────────────────────────────────
 
 function EditarPerfilModal({ perfil, onClose, onGuardado }) {
+  const { restringida, propsBloqueo } = useRestriccion();
   const [form, setForm] = useState({
     nombre_usuario: perfil.nombre_usuario || '',
     nombre_completo: perfil.nombre_completo || '',
@@ -469,8 +471,9 @@ function EditarPerfilModal({ perfil, onClose, onGuardado }) {
             </button>
             <button
               type='submit'
-              disabled={guardando}
+              disabled={!restringida && guardando}
               className='rounded-[10px] bg-pink-500 px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-pink-600 disabled:opacity-50'
+              {...propsBloqueo}
             >
               {guardando ? 'Guardando…' : 'Guardar cambios'}
             </button>
