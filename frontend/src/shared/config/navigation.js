@@ -1,46 +1,30 @@
+import { MODULOS } from '@/shared/config/modulos';
+
+// Ítem del menú a partir de la identidad del módulo (ruta, nombre e ícono).
+const itemModulo = (modulo, extra = {}) => ({
+  path: modulo.ruta,
+  label: modulo.label,
+  icon: modulo.icono,
+  ...extra,
+});
+
 export const topNavItems = [{ path: '/', label: 'Inicio', icon: 'ti-home' }];
 
 export const navSections = [
   {
     title: 'Académico',
     items: [
-      {
-        path: '/foro-por-ramos',
-        label: 'Foro por ramos',
-        icon: 'ti-message-circle-2',
-      },
-      {
-        path: '/repositorio-materiales',
-        label: 'Repositorio de materiales',
-        icon: 'ti-books',
-      },
-      {
-        path: '/anuncios-oficiales',
-        label: 'Anuncios oficiales',
-        icon: 'ti-speakerphone',
-      },
+      itemModulo(MODULOS.foro),
+      itemModulo(MODULOS.materiales),
+      itemModulo(MODULOS.anuncios),
     ],
   },
   {
     title: 'Cultural',
     items: [
-      {
-        path: '/match-proyectos',
-        label: 'Match de proyectos',
-        icon: 'ti-puzzle',
-      },
-      {
-        path: '/espacio-creativo',
-        label: 'Espacio creativo',
-        icon: 'ti-palette',
-        beta: true,
-      },
-      {
-        path: '/marketplace',
-        label: 'Marketplace',
-        icon: 'ti-shopping-bag',
-        beta: true,
-      },
+      itemModulo(MODULOS.match),
+      itemModulo(MODULOS.creativo, { beta: true }),
+      itemModulo(MODULOS.marketplace, { beta: true }),
     ],
   },
   {
