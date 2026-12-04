@@ -14,38 +14,14 @@ import { ROLES } from '@/shared/auth/roles';
 import { normalizarHashtag, rutaHashtag } from '@/shared/lib/hashtags';
 import SelectorCarrera from '@/features/hashtags/components/SelectorCarrera';
 import { ANCHO_FEED } from '@/shared/components/layout/anchosFeed';
+import { MODULOS } from '@/shared/config/modulos';
 
 // mismo orden que en las comunidades
 const PESTANAS = [
-  { id: 'foro', label: 'Foro', icono: 'ti-message-circle-2' },
-  { id: 'materiales', label: 'Materiales', icono: 'ti-books' },
-  { id: 'anuncios', label: 'Anuncios', icono: 'ti-speakerphone' },
+  { id: 'foro', label: 'Foro', icono: MODULOS.foro.icono },
+  { id: 'materiales', label: 'Materiales', icono: MODULOS.materiales.icono },
+  { id: 'anuncios', label: 'Anuncios', icono: MODULOS.anuncios.icono },
 ];
-
-// color de cada módulo (el mismo de ACENTO_MODULO en ComunidadCarrera);
-// clases escritas completas para que Tailwind las detecte
-const ACENTO_PESTANA = {
-  foro: 'border-emerald-400',
-  materiales: 'border-blue-400',
-  anuncios: 'border-amber-400',
-};
-
-// texto de la carrera elegida en el selector: el color de la pestaña
-const TEXTO_PESTANA = {
-  foro: 'text-emerald-400',
-  materiales: 'text-blue-400',
-  anuncios: 'text-amber-400',
-};
-
-// Módulo al que pertenece cada pestaña (para el breadcrumb)
-const MODULOS = {
-  materiales: {
-    label: 'Repositorio de materiales',
-    to: '/repositorio-materiales',
-  },
-  foro: { label: 'Foro por ramos', to: '/foro-por-ramos' },
-  anuncios: { label: 'Anuncios oficiales', to: '/anuncios-oficiales' },
-};
 
 export default function HashtagPage() {
   const { nombre = '' } = useParams();
@@ -79,7 +55,8 @@ export default function HashtagPage() {
   // sin pestaña, o una desconocida (?pestana=xyz), cae en Foro
   const pedida = params.get('pestana');
   const pestana = PESTANAS.some((p) => p.id === pedida) ? pedida : 'foro';
-  const modulo = MODULOS[pestana];
+  // módulo de la pestaña, para el breadcrumb
+  const modulo = { label: MODULOS[pestana].label, to: MODULOS[pestana].ruta };
 
   // Carrera mostrada: la de ?carrera=<código> si es válida; si no, la del
   // usuario (el superadmin también elige carrera al registrarse). Si no tiene
@@ -170,7 +147,7 @@ export default function HashtagPage() {
             carreras={carreras}
             carrera={carrera}
             onCambiar={cambiarCarrera}
-            colorActivo={TEXTO_PESTANA[pestana]}
+            colorActivo={MODULOS[pestana].color.texto}
           />
         }
       />
@@ -179,7 +156,7 @@ export default function HashtagPage() {
         pestanas={PESTANAS}
         activa={pestana}
         onCambiar={cambiarPestana}
-        acento={ACENTO_PESTANA[pestana]}
+        acento={MODULOS[pestana].color.acento}
       />
 
       {cargandoCarreras && (

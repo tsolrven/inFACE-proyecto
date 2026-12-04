@@ -1,5 +1,6 @@
 import { useAuthStore } from '@/shared/auth/authStore';
 import { puedeEscribir } from '@/shared/auth/roles';
+import { MODULOS } from '@/shared/config/modulos';
 
 // estrella en SVG: el webfont de Tabler no dibuja ti-star-filled
 function Estrella({ rellena }) {
@@ -18,6 +19,9 @@ function Estrella({ rellena }) {
     </svg>
   );
 }
+
+// Solo lo usa el repositorio de materiales: el color es el del módulo.
+const COLOR = MODULOS.materiales.color;
 
 // "Útil" = el voto positivo (el backend no acepta negativos en materiales).
 // Volver a pulsarla quita la estrella (el voto se alterna).
@@ -44,8 +48,8 @@ export default function BotonEstrella({ miVoto, total, onVotar }) {
       }
       onClick={onVotar}
       className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${marcada
-        ? 'bg-blue-400/15 text-blue-400'
-        : 'bg-white/[0.06] text-neutral-400 enabled:hover:text-blue-300'
+        ? COLOR.contador
+        : `bg-white/[0.06] text-neutral-400 ${COLOR.hoverTexto}`
         }`}
     >
       <Estrella rellena={marcada} />

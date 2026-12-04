@@ -1,21 +1,6 @@
 import { useState } from 'react';
 import { usePanelIntegrado } from '@/shared/components/layout/panelIntegrado';
-
-// clases completas para que Tailwind las detecte
-const COLORES = {
-  amber: {
-    icono: 'text-amber-400',
-    contador: 'bg-amber-400/15 text-amber-400',
-  },
-  emerald: {
-    icono: 'text-emerald-400',
-    contador: 'bg-emerald-400/15 text-emerald-400',
-  },
-  blue: {
-    icono: 'text-blue-400',
-    contador: 'bg-blue-400/15 text-blue-400',
-  },
-};
+import { colorDeModulo } from '@/shared/config/modulos';
 
 // Un grupo de la sección (Autor, Ramo, Tipo...). `fila`: los hijos son
 // píldoras en fila; false para un control de ancho completo (selector de ramo).
@@ -32,17 +17,17 @@ export function GrupoFiltro({ titulo, fila = true, children }) {
 
 // Sección "Filtros" del panel derecho, con el estilo de RpCard y el título
 // como botón para plegarla (abierta por defecto, sin recordar el estado).
-//   color:     el del módulo (amber | emerald | blue)
+//   modulo:    clave del módulo ('foro', 'materiales'...) para el color
 //   activos:   cuántos filtros hay puestos (se ve aunque esté plegada)
 //   onLimpiar: quita todos los filtros de la sección
 export default function RpFiltrosPlegable({
-  color,
+  modulo,
   activos = 0,
   onLimpiar,
   children,
 }) {
   const [abierto, setAbierto] = useState(true);
-  const c = COLORES[color] ?? COLORES.amber;
+  const c = colorDeModulo(modulo);
   const integrado = usePanelIntegrado();
 
   return (
@@ -59,7 +44,7 @@ export default function RpFiltrosPlegable({
         aria-expanded={abierto}
         className='flex w-full items-center gap-1.5 text-left'
       >
-        <i className={`ti ti-filter text-sm ${c.icono}`} />
+        <i className={`ti ti-filter text-sm ${c.texto}`} />
         <span className='text-[11.5px] font-bold uppercase tracking-[0.6px] text-neutral-400'>
           Filtros
         </span>

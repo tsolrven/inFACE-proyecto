@@ -10,6 +10,7 @@ import {
   SkeletonCard,
 } from '@/features/home/components/SeccionInicio';
 import { useVistaPrevia } from '@/features/home/hooks/useVistaPrevia';
+import { MODULOS } from '@/shared/config/modulos';
 
 // sin carrera_id el backend usa la carrera del usuario
 async function cargarAnuncios() {
@@ -28,9 +29,9 @@ export default function PreviewAnuncios({ embebida = false }) {
     <section>
       {!embebida && (
         <SeccionHeader
-          icon='ti-speakerphone'
-          iconColor='text-amber-400'
-          iconBg='bg-amber-400/10 border-amber-400/25'
+          icon={MODULOS.anuncios.icono}
+          iconColor={MODULOS.anuncios.color.texto}
+          iconBg={`${MODULOS.anuncios.color.fondo} ${MODULOS.anuncios.color.borde}`}
           title='Anuncios de tu carrera'
           subtitle='Lo último del CEE y los tutores'
           to='/anuncios-oficiales'
@@ -46,7 +47,7 @@ export default function PreviewAnuncios({ embebida = false }) {
         <SeccionError />
       ) : anuncios.length === 0 ? (
         <SeccionVacia
-          icon='ti-speakerphone'
+          icon={MODULOS.anuncios.icono}
           mensaje='Tu carrera aún no tiene anuncios.'
         />
       ) : (

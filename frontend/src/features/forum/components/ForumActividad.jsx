@@ -1,12 +1,13 @@
 import ActividadFeed from '@/shared/post/activity/ActividadFeed';
 import HiloCard from '@/features/forum/components/HiloCard';
+import { MODULOS } from '@/shared/config/modulos';
 
 const rutaDeHilo = (padre) =>
   padre.tipo_contenido === 'hilo' ? `/foro-por-ramos/${padre.id}` : null;
 
 const PUBLICACIONES = {
   label: 'Hilos',
-  icono: 'ti-message-circle-2',
+  icono: MODULOS.foro.icono,
   vacio: 'Aún no hay hilos publicados.',
 };
 

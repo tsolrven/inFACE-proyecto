@@ -1,6 +1,7 @@
 import GuardadosFeed from '@/shared/post/bookmarks/GuardadosFeed';
 import SavedCommentCard from '@/shared/post/bookmarks/SavedCommentCard';
 import MaterialCard from '@/features/materials/components/MaterialCard';
+import { MODULOS } from '@/shared/config/modulos';
 
 const rutaDeApunte = (padre) =>
   padre.tipo_contenido === 'apunte'
@@ -11,7 +12,7 @@ const TIPOS = [
   {
     valor: 'apunte',
     label: 'Materiales',
-    icono: 'ti-file-text',
+    icono: MODULOS.materiales.icono,
     plural: 'materiales',
     singular: 'publicación',
     renderItem: (apunte) => (

@@ -439,8 +439,3 @@ export const PESTANAS_AYUDA = [
   },
   { id: 'cuenta', label: 'Cuenta y privacidad', icono: 'ti-user-cog', grupos: [] },
 ];
-
-export const CONTACTO_AYUDA = [
-  { nombre: 'Silvana Araya', correo: 'silvana.araya2301@alumnos.ubiobio.cl' },
-  { nombre: 'Valentina Martínez', correo: 'valentina.martinez2302@alumnos.ubiobio.cl' },
-];

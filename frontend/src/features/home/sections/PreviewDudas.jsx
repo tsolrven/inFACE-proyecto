@@ -9,6 +9,7 @@ import {
   SkeletonCard,
 } from '@/features/home/components/SeccionInicio';
 import { useDudasInicio } from '@/features/home/hooks/useDudasInicio';
+import { MODULOS } from '@/shared/config/modulos';
 
 // alcance: 'carrera' (la del usuario) o 'facultad' (docente: las 5 carreras)
 export default function PreviewDudas({
@@ -23,8 +24,8 @@ export default function PreviewDudas({
       {!embebida && (
         <SeccionHeader
           icon='ti-message-question'
-          iconColor='text-emerald-400'
-          iconBg='bg-emerald-400/10 border-emerald-400/25'
+          iconColor={MODULOS.foro.color.texto}
+          iconBg={`${MODULOS.foro.color.fondo} ${MODULOS.foro.color.borde}`}
           title={
             facultad
               ? 'Dudas sin resolver en la facultad'

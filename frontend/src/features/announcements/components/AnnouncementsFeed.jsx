@@ -12,6 +12,7 @@ import { useAnchoElemento } from '@/shared/hooks/useAnchoElemento';
 import ColumnasMasonry from '@/shared/components/ColumnasMasonry';
 import { useDestacadosPlegado } from '@/features/announcements/hooks/useDestacadosPlegado';
 import BotonDestacados from '@/features/announcements/components/BotonDestacados';
+import { MODULOS } from '@/shared/config/modulos';
 
 // `busqueda` (opcional): texto ya filtrado por useBusqueda
 export default function AnnouncementsFeed({
@@ -142,7 +143,9 @@ export default function AnnouncementsFeed({
 
         {!isPending && !error && anuncios.length === 0 && fijados.length === 0 && (
           <div className='flex flex-col items-center justify-center py-16 text-center select-none'>
-            <i className='ti ti-speakerphone mb-3 block text-5xl text-neutral-700' />
+            <i
+              className={`ti ${MODULOS.anuncios.icono} mb-3 block text-5xl text-neutral-700`}
+            />
             <p className='text-sm font-semibold text-neutral-300'>
               {textoVacio.titulo}
             </p>

@@ -2,12 +2,7 @@ import { Link } from 'react-router-dom';
 import { navSections } from '@/shared/config/navigation';
 import { useAuthStore } from '@/shared/auth/authStore';
 import { ROLES } from '@/shared/auth/roles';
-
-const MODULOS = {
-  foro: { titulo: 'Foro por ramos', icono: 'ti-message-circle-2' },
-  materiales: { titulo: 'Repositorio de materiales', icono: 'ti-books' },
-  anuncios: { titulo: 'Anuncios oficiales', icono: 'ti-speakerphone' },
-};
+import { MODULOS } from '@/shared/config/modulos';
 
 const COMUNIDADES =
   navSections.find((s) => s.title === 'Comunidades')?.items ?? [];
@@ -16,7 +11,7 @@ const COMUNIDADES =
 // módulo lo ven desde la comunidad de cada carrera, ya en la pestaña del
 // módulo (?pestana= de ComunidadCarrera).
 export default function AccesoDesdeComunidades({ modulo }) {
-  const { titulo, icono } = MODULOS[modulo];
+  const { label: titulo, icono } = MODULOS[modulo];
   const esSuperadmin = useAuthStore(
     (s) => s.usuario?.rol === ROLES.SUPERADMIN,
   );

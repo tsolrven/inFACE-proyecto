@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { MODULOS, bannerDeModulo } from '@/shared/config/modulos';
 import PageBanner from '@/shared/components/layout/PageBanner';
 import RightPanel from '@/shared/components/layout/RightPanel';
 import { ANCHO_FEED } from '@/shared/components/layout/anchosFeed';
@@ -26,47 +27,11 @@ import { useBusqueda } from '@/shared/hooks/useBusqueda';
 import { BUSQUEDA_MAX } from '@/shared/lib/busqueda';
 
 const PESTANAS = [
-  { id: 'foro', label: 'Foro', icono: 'ti-message-circle-2' },
-  { id: 'materiales', label: 'Materiales', icono: 'ti-books' },
-  { id: 'anuncios', label: 'Anuncios', icono: 'ti-speakerphone' },
+  { id: 'foro', label: 'Foro', icono: MODULOS.foro.icono },
+  { id: 'materiales', label: 'Materiales', icono: MODULOS.materiales.icono },
+  { id: 'anuncios', label: 'Anuncios', icono: MODULOS.anuncios.icono },
 ];
 const PESTANA_INICIAL = 'foro';
-
-// botón de Guardados del banner: activo, con el color del módulo
-const COLOR_MODULO = {
-  foro: 'emerald',
-  materiales: 'blue',
-  anuncios: 'amber',
-};
-
-// banner con los mismos colores que las páginas de Foro, Repositorio y
-// Anuncios (ícono, fondo del ícono y degradado), según la pestaña activa
-const BANNER_MODULO = {
-  foro: {
-    iconColor: 'text-emerald-400',
-    iconBg: 'bg-emerald-400/10 border-emerald-400/30',
-    gradient:
-      'linear-gradient(135deg, rgba(52,211,153,0.07) 0%, rgba(96,165,250,0.05) 100%)',
-  },
-  materiales: {
-    iconColor: 'text-blue-400',
-    iconBg: 'bg-blue-400/10 border-blue-400/30',
-    gradient:
-      'linear-gradient(135deg, rgba(96,165,250,0.07) 0%, rgba(129,140,248,0.05) 100%)',
-  },
-  anuncios: {
-    iconColor: 'text-amber-400',
-    iconBg: 'bg-amber-400/10 border-amber-400/30',
-    gradient:
-      'linear-gradient(135deg, rgba(251,191,36,0.07) 0%, rgba(251,146,60,0.05) 100%)',
-  },
-};
-
-const ACENTO_MODULO = {
-  foro: 'border-emerald-400',
-  materiales: 'border-blue-400',
-  anuncios: 'border-amber-400',
-};
 
 // panel derecho: las estadísticas siguen a la pestaña activa
 // (anuncios no tiene top colaboradores: publican solo CEE y tutores)
@@ -169,8 +134,8 @@ export default function ComunidadCarrera({ codigo }) {
   return (
     <div className='flex h-full flex-1 flex-col overflow-hidden'>
       <PageBanner
+        {...bannerDeModulo(pestana)}
         icon='ti-building'
-        {...BANNER_MODULO[pestana]}
         title={`Comunidad de ${carrera.nombre}`}
         subtitle='Conversaciones por ramo, materiales compartidos y comunicados oficiales de la carrera.'
         searchPlaceholder={
@@ -190,7 +155,7 @@ export default function ComunidadCarrera({ codigo }) {
           <BotonVerGuardados
             activo={vista === 'guardados'}
             onCambiar={(ver) => setVista(ver ? 'guardados' : 'publicaciones')}
-            color={COLOR_MODULO[pestana]}
+            modulo={pestana}
           />
         }
       />
@@ -199,7 +164,7 @@ export default function ComunidadCarrera({ codigo }) {
         pestanas={PESTANAS}
         activa={pestana}
         onCambiar={cambiarPestana}
-        acento={ACENTO_MODULO[pestana]}
+        acento={MODULOS[pestana].color.acento}
       />
 
       {/* zona con scroll bajo el banner: la barra queda en el borde derecho
@@ -283,7 +248,7 @@ export default function ComunidadCarrera({ codigo }) {
                   tipo={ESTADISTICAS_PESTANA[pestana].tipo}
                   carreraId={carrera.id}
                   etiquetaModulo={ESTADISTICAS_PESTANA[pestana].etiqueta}
-                  color={COLOR_MODULO[pestana]}
+                  modulo={pestana}
                 />
               )}
 
@@ -292,7 +257,7 @@ export default function ComunidadCarrera({ codigo }) {
                 carreraId={carrera.id}
                 carreraCodigo={carrera.codigo.toLowerCase()}
                 etiquetaModulo={ESTADISTICAS_PESTANA[pestana].etiqueta}
-                color={COLOR_MODULO[pestana]}
+                modulo={pestana}
               />
             </RightPanel>
           )}

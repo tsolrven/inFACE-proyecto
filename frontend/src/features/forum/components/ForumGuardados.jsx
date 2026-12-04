@@ -1,6 +1,7 @@
 import GuardadosFeed from '@/shared/post/bookmarks/GuardadosFeed';
 import SavedCommentCard from '@/shared/post/bookmarks/SavedCommentCard';
 import HiloCard from '@/features/forum/components/HiloCard';
+import { MODULOS } from '@/shared/config/modulos';
 
 const rutaDeHilo = (padre) =>
   padre.tipo_contenido === 'hilo' ? `/foro-por-ramos/${padre.id}` : null;
@@ -9,7 +10,7 @@ const TIPOS = [
   {
     valor: 'hilo',
     label: 'Hilos',
-    icono: 'ti-message-circle-2',
+    icono: MODULOS.foro.icono,
     plural: 'hilos',
     singular: 'hilo',
     renderItem: (hilo) => (
@@ -23,7 +24,7 @@ const TIPOS = [
     valor: 'comentario',
     padre: 'hilo', // solo los comentarios que están en hilos
     label: 'Comentarios',
-    icono: 'ti-message',
+    icono: 'ti-message-circle-2',
     plural: 'comentarios',
     singular: 'comentario',
     renderItem: (comentario) => (

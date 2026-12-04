@@ -5,6 +5,7 @@ import { PILDORA_QUITAR } from '@/shared/components/layout/pildorasFiltro';
 import Button from '@/shared/components/ui/Button';
 import { useFiltrosStore } from '@/features/materials/store/filtrosStore';
 import { useRestriccion } from '@/shared/moderation/useRestriccion';
+import { MODULOS } from '@/shared/config/modulos';
 
 const ORDENES = [
   { valor: 'recientes', label: 'Recientes', icono: 'ti-clock' },
@@ -90,7 +91,7 @@ export default function FeedTopbar({ carreraId, onAbrirSubida }) {
                     setOrdenAbierto(false);
                   }}
                   aria-pressed={orden === o.valor}
-                  className={`flex w-full items-center gap-2 px-3.5 py-2 text-left text-[12.5px] transition-colors hover:bg-white/[0.04] ${orden === o.valor ? 'text-blue-400' : 'text-neutral-300'}`}
+                  className={`flex w-full items-center gap-2 px-3.5 py-2 text-left text-[12.5px] transition-colors hover:bg-white/[0.04] ${orden === o.valor ? MODULOS.materiales.color.texto : 'text-neutral-300'}`}
                 >
                   <i className={`ti ${o.icono} text-[15px]`} />
                   {o.label}
@@ -107,7 +108,7 @@ export default function FeedTopbar({ carreraId, onAbrirSubida }) {
           icon='ti-upload'
           onClick={onAbrirSubida}
           {...propsBloqueo}
-          className='rounded-full! border-white/35! gap-2! text-[13px]! font-semibold! text-neutral-100! enabled:hover:border-blue-400/40! enabled:hover:bg-blue-400/15 enabled:hover:text-blue-300! [&_i]:text-[18px]'
+          className={`rounded-full! border-white/35! gap-2! text-[13px]! font-semibold! text-neutral-100! ${MODULOS.materiales.color.hoverBoton} [&_i]:text-[18px]`}
         >
           Subir material
         </Button>

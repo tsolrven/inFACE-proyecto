@@ -211,7 +211,7 @@ export default function CommentsSection({
         aria-label={titulo}
       >
       <h3 className='mb-4 flex items-center gap-1.5 text-sm font-semibold text-neutral-100'>
-        <i className='ti ti-messages text-base text-pink-500' />
+          <i className='ti ti-message-circle-2 text-base text-pink-500' />
         {titulo} ({total})
       </h3>
 

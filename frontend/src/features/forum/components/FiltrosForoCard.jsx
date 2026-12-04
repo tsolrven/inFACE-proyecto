@@ -1,5 +1,6 @@
 import { useForumFiltrosStore } from '@/features/forum/store/forumFiltrosStore';
 import FiltroRamo from '@/shared/components/FiltroRamo';
+import { MODULOS } from '@/shared/config/modulos';
 import RpFiltrosPlegable, {
   GrupoFiltro,
 } from '@/shared/components/layout/RpFiltrosPlegable';
@@ -43,7 +44,7 @@ export default function FiltrosForoCard({ carreraId }) {
 
   return (
     <RpFiltrosPlegable
-      color='emerald'
+      modulo='foro'
       activos={activos}
       onLimpiar={limpiar}
     >
@@ -55,7 +56,7 @@ export default function FiltrosForoCard({ carreraId }) {
           carreraId={carreraId}
           ramoId={ramoId}
           onCambiar={(id) => setFiltro('ramo_id', id)}
-          colorActivo='text-emerald-400'
+          colorActivo={MODULOS.foro.color.texto}
         />
       </GrupoFiltro>
 

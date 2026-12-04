@@ -1,5 +1,6 @@
 import ActividadFeed from '@/shared/post/activity/ActividadFeed';
 import MaterialCard from '@/features/materials/components/MaterialCard';
+import { MODULOS } from '@/shared/config/modulos';
 
 const rutaDeApunte = (padre) =>
   padre.tipo_contenido === 'apunte'
@@ -8,7 +9,7 @@ const rutaDeApunte = (padre) =>
 
 const PUBLICACIONES = {
   label: 'Materiales',
-  icono: 'ti-file-text',
+  icono: MODULOS.materiales.icono,
   vacio: 'Aún no hay materiales publicados.',
 };
 

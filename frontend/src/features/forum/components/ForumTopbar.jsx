@@ -8,6 +8,7 @@ import { useForumFiltrosStore } from '@/features/forum/store/forumFiltrosStore';
 import { useAuthStore } from '@/shared/auth/authStore';
 import { puedeEscribir } from '@/shared/auth/roles';
 import { useRestriccion } from '@/shared/moderation/useRestriccion';
+import { MODULOS } from '@/shared/config/modulos';
 
 const ORDENES = [
   { valor: 'recientes', label: 'Recientes', icono: 'ti-clock' },
@@ -130,7 +131,7 @@ export default function ForumTopbar({ carreraId, permitirCrear = true }) {
                     setOrdenAbierto(false);
                   }}
                   aria-pressed={orden === o.valor}
-                  className={`flex w-full items-center gap-2 px-3.5 py-2 text-left text-[12.5px] transition-colors hover:bg-white/[0.04] ${orden === o.valor ? 'text-emerald-400' : 'text-neutral-300'}`}
+                  className={`flex w-full items-center gap-2 px-3.5 py-2 text-left text-[12.5px] transition-colors hover:bg-white/[0.04] ${orden === o.valor ? MODULOS.foro.color.texto : 'text-neutral-300'}`}
                 >
                   <i className={`ti ${o.icono} text-[15px]`} />
                   {o.label}
@@ -148,7 +149,7 @@ export default function ForumTopbar({ carreraId, permitirCrear = true }) {
           disabled={!carreraId}
           onClick={() => setCreando(true)}
           {...propsBloqueo}
-          className='rounded-full! border-white/35! gap-2! text-[13px]! font-semibold! text-neutral-100! enabled:hover:border-emerald-400/40! enabled:hover:bg-emerald-400/15 enabled:hover:text-emerald-300! [&_i]:text-[18px]'
+          className={`rounded-full! border-white/35! gap-2! text-[13px]! font-semibold! text-neutral-100! ${MODULOS.foro.color.hoverBoton} [&_i]:text-[18px]`}
         >
           Nuevo hilo
         </Button>

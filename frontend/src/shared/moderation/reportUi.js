@@ -1,3 +1,5 @@
+import { moduloDeTipo } from '@/shared/config/modulos';
+
 // El orden define el de los filtros de la pantalla de reportes
 export const ETIQUETA_TIPO = {
   apunte: 'Apunte',
@@ -9,15 +11,14 @@ export const ETIQUETA_TIPO = {
   producto: 'Producto',
 };
 
-export const ICONO_POR_TIPO = {
-  apunte: 'ti-file-text',
-  hilo: 'ti-messages',
-  anuncio: 'ti-speakerphone',
-  comentario: 'ti-message-circle-2',
-  proyecto: 'ti-rocket',
-  obra: 'ti-palette',
-  producto: 'ti-shopping-bag',
-};
+// Ícono de cada tipo en la moderación: el del módulo al que pertenece. El
+// comentario no tiene módulo propio y usa el ícono de comentarios.
+export const ICONO_POR_TIPO = Object.fromEntries(
+  Object.keys(ETIQUETA_TIPO).map((tipo) => [
+    tipo,
+    moduloDeTipo(tipo)?.icono ?? 'ti-message-circle-2',
+  ]),
+);
 
 export const ESTADO_BADGE = {
   pendiente: 'bg-amber-400/10 text-amber-400',

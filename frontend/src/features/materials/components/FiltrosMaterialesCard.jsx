@@ -1,6 +1,7 @@
 import { useFiltrosStore } from '@/features/materials/store/filtrosStore';
 import { TIPOS_ARCHIVO_FILTRO } from '@/features/materials/utils/fileMeta';
 import FiltroRamo from '@/shared/components/FiltroRamo';
+import { MODULOS } from '@/shared/config/modulos';
 import RpFiltrosPlegable, {
   GrupoFiltro,
 } from '@/shared/components/layout/RpFiltrosPlegable';
@@ -27,7 +28,7 @@ export default function FiltrosMaterialesCard({ carreraId }) {
 
   return (
     <RpFiltrosPlegable
-      color='blue'
+      modulo='materiales'
       activos={activos}
       onLimpiar={limpiar}
     >
@@ -39,7 +40,7 @@ export default function FiltrosMaterialesCard({ carreraId }) {
           carreraId={carreraId}
           ramoId={ramoId}
           onCambiar={(id) => setFiltro('ramo_id', id)}
-          colorActivo='text-blue-400'
+          colorActivo={MODULOS.materiales.color.texto}
         />
       </GrupoFiltro>
 

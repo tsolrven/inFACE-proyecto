@@ -4,6 +4,7 @@ import { useHilosFeed } from '@/features/forum/hooks/useHilos';
 import { useCentinela } from '@/shared/hooks/useCentinela';
 import ForumTopbar from '@/features/forum/components/ForumTopbar';
 import HiloCard from '@/features/forum/components/HiloCard';
+import { MODULOS } from '@/shared/config/modulos';
 
 // `busqueda` (opcional): texto ya filtrado por useBusqueda
 export default function ForumFeed({
@@ -102,7 +103,9 @@ export default function ForumFeed({
 
         {!isPending && !error && hilos.length === 0 && (
           <div className='flex flex-col items-center justify-center py-16 text-center select-none'>
-            <i className='ti ti-message-circle-2 mb-3 block text-5xl text-neutral-700' />
+            <i
+              className={`ti ${MODULOS.foro.icono} mb-3 block text-5xl text-neutral-700`}
+            />
             <p className='text-sm font-semibold text-neutral-300'>
               {textoVacio.titulo}
             </p>

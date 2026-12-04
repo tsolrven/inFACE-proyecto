@@ -18,6 +18,7 @@ import PreviewMateriales from '@/features/home/sections/PreviewMateriales';
 import PreviewMatchProyectos from '@/features/home/sections/PreviewMatchProyectos';
 import PreviewMarketplace from '@/features/home/sections/PreviewMarketplace';
 import PreviewEspacioCreativo from '@/features/home/sections/PreviewEspacioCreativo';
+import { MODULOS } from '@/shared/config/modulos';
 
 function saludoSegunHora() {
   const hora = new Date().getHours();
@@ -30,21 +31,21 @@ const PESTANAS_COMUNIDAD = [
   {
     id: 'match',
     label: 'Match de proyectos',
-    icon: 'ti-puzzle',
+    icon: MODULOS.match.icono,
     to: '/match-proyectos',
     contenido: <PreviewMatchProyectos embebida />,
   },
   {
     id: 'marketplace',
     label: 'Marketplace',
-    icon: 'ti-shopping-bag',
+    icon: MODULOS.marketplace.icono,
     to: rutasMarketplace.inicio,
     contenido: <PreviewMarketplace embebida />,
   },
   {
     id: 'creativo',
     label: 'Espacio creativo',
-    icon: 'ti-palette',
+    icon: MODULOS.creativo.icono,
     to: rutasCreativo.inicio,
     contenido: <PreviewEspacioCreativo embebida />,
   },
@@ -81,7 +82,7 @@ export default function Inicio() {
   const pestanaMateriales = {
     id: 'materiales',
     label: 'Materiales',
-    icon: 'ti-books',
+    icon: MODULOS.materiales.icono,
     to: docente ? undefined : '/repositorio-materiales',
     contenido: (
       <PreviewMateriales
@@ -96,7 +97,7 @@ export default function Inicio() {
       {
         id: 'anuncios',
         label: 'Anuncios',
-        icon: 'ti-speakerphone',
+        icon: MODULOS.anuncios.icono,
         to: '/anuncios-oficiales',
         contenido: <PreviewAnuncios embebida />,
       },

@@ -3,6 +3,7 @@ import { useFiltrosStore } from '@/features/materials/store/filtrosStore';
 import { useApuntesFeed } from '@/features/materials/hooks/useApuntes';
 import FeedTopbar from '@/features/materials/components/FeedTopbar';
 import MaterialCard from '@/features/materials/components/MaterialCard';
+import { MODULOS } from '@/shared/config/modulos';
 
 // `busqueda` (opcional): texto ya filtrado por busquedaEfectiva
 export default function MaterialFeed({
@@ -100,7 +101,9 @@ export default function MaterialFeed({
 
       {!isPending && !error && apuntes.length === 0 && (
         <div className='flex flex-col items-center justify-center py-16 text-center select-none'>
-          <i className='ti ti-books mb-3 block text-5xl text-neutral-700' />
+          <i
+            className={`ti ${MODULOS.materiales.icono} mb-3 block text-5xl text-neutral-700`}
+          />
           <p className='text-sm font-semibold text-neutral-300'>
             {textoVacio.titulo}
           </p>

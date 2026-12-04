@@ -8,6 +8,7 @@ import SavedCommentCard from '@/shared/post/bookmarks/SavedCommentCard';
 import ForumActividad from '@/features/forum/components/ForumActividad';
 import MaterialActividad from '@/features/materials/components/MaterialActividad';
 import AnnouncementsActividad from '@/features/announcements/components/AnnouncementsActividad';
+import { moduloDeTipo } from '@/shared/config/modulos';
 
 // Actividad de una persona por carrera, en el perfil (RF-T-12):
 // - con carrera (estudiante, CEE, tutor): las 4 carreras ajenas, SOLO
@@ -18,22 +19,22 @@ const MODULOS = [
   {
     tipo: 'hilo',
     label: 'Foro',
-    icono: 'ti-message-circle-2',
-    ruta: (id) => `/foro-por-ramos/${id}`,
+    icono: moduloDeTipo('hilo').icono,
+    ruta: (id) => `${moduloDeTipo('hilo').ruta}/${id}`,
     Actividad: ForumActividad,
   },
   {
     tipo: 'apunte',
     label: 'Materiales',
-    icono: 'ti-file-text',
-    ruta: (id) => `/repositorio-materiales/${id}`,
+    icono: moduloDeTipo('apunte').icono,
+    ruta: (id) => `${moduloDeTipo('apunte').ruta}/${id}`,
     Actividad: MaterialActividad,
   },
   {
     tipo: 'anuncio',
     label: 'Anuncios',
-    icono: 'ti-speakerphone',
-    ruta: (id) => `/anuncios-oficiales/${id}`,
+    icono: moduloDeTipo('anuncio').icono,
+    ruta: (id) => `${moduloDeTipo('anuncio').ruta}/${id}`,
     Actividad: AnnouncementsActividad,
   },
 ];

@@ -4,6 +4,7 @@ import { clasesFlair } from '@/features/announcements/utils/flairColors';
 import RpFiltrosPlegable, {
   GrupoFiltro,
 } from '@/shared/components/layout/RpFiltrosPlegable';
+import { MODULOS } from '@/shared/config/modulos';
 import {
   PILDORA,
   PILDORA_NEUTRA,
@@ -18,7 +19,7 @@ const AUTORES = [
   { valor: 'tutor', label: 'Tutores', icono: 'ti-school' },
 ];
 
-const AMBAR_ACTIVA = 'border-amber-400/30 bg-amber-400/10 text-amber-400';
+const PILDORA_MODULO = MODULOS.anuncios.color.pildora;
 
 // Filtros del feed de anuncios en el panel derecho (Anuncios oficiales y la
 // pestaña Anuncios de cada comunidad). Usa el mismo store que las tarjetas y
@@ -38,7 +39,7 @@ export default function FiltrosAnunciosCard({ carreraId }) {
 
   return (
     <RpFiltrosPlegable
-      color='amber'
+      modulo='anuncios'
       activos={activos}
       onLimpiar={limpiar}
     >
@@ -56,7 +57,7 @@ export default function FiltrosAnunciosCard({ carreraId }) {
               }
               className={`${PILDORA} ${activo
                   ? a.valor
-                    ? AMBAR_ACTIVA
+                    ? PILDORA_MODULO
                     : PILDORA_NEUTRA_ACTIVA
                   : PILDORA_NEUTRA
                 }`}

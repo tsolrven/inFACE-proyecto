@@ -12,6 +12,7 @@ import {
 import AnuncioFormModal from '@/features/announcements/components/AnuncioFormModal';
 import AdministrarFlairsModal from '@/features/announcements/components/AdministrarFlairsModal';
 import { useRestriccion } from '@/shared/moderation/useRestriccion';
+import { MODULOS } from '@/shared/config/modulos';
 
 const ORDENES = [
   { valor: 'recientes', label: 'Recientes', icono: 'ti-clock' },
@@ -91,7 +92,7 @@ export default function AnnouncementsTopbar({
               onClick={() => setFiltro('cargo', null)}
               aria-label={`Quitar filtro: ${cargoActivo.label}`}
               title='Quitar filtro'
-              className={`${PILDORA_ACTIVA} border border-amber-400/30 bg-amber-400/10 text-amber-400`}
+              className={`${PILDORA_ACTIVA} border ${MODULOS.anuncios.color.pildora}`}
             >
               <i className={`ti ${cargoActivo.icono} text-[13px]`} />
               {cargoActivo.label}
@@ -142,7 +143,7 @@ export default function AnnouncementsTopbar({
                       setOrdenAbierto(false);
                     }}
                     aria-pressed={orden === o.valor}
-                    className={`flex w-full items-center gap-2 px-3.5 py-2 text-left text-[12.5px] transition-colors hover:bg-white/[0.04] ${orden === o.valor ? 'text-amber-400' : 'text-neutral-300'}`}
+                    className={`flex w-full items-center gap-2 px-3.5 py-2 text-left text-[12.5px] transition-colors hover:bg-white/[0.04] ${orden === o.valor ? MODULOS.anuncios.color.texto : 'text-neutral-300'}`}
                   >
                     <i className={`ti ${o.icono} text-[15px]`} />
                     {o.label}
@@ -159,7 +160,7 @@ export default function AnnouncementsTopbar({
             icon='ti-plus'
             onClick={() => setCreando(true)}
             {...propsBloqueo}
-            className='rounded-full! border-white/35! gap-2! text-[13px]! font-semibold! text-neutral-100! enabled:hover:border-amber-400/40! enabled:hover:bg-amber-400/15 enabled:hover:text-amber-300! [&_i]:text-[18px]'
+            className={`rounded-full! border-white/35! gap-2! text-[13px]! font-semibold! text-neutral-100! ${MODULOS.anuncios.color.hoverBoton} [&_i]:text-[18px]`}
           >
             Nuevo anuncio
           </Button>
@@ -170,7 +171,7 @@ export default function AnnouncementsTopbar({
             variant='secondary'
             icon='ti-tags'
             onClick={() => setAdministrando(true)}
-            className='rounded-full! border-white/35! text-neutral-100! enabled:hover:border-amber-400/40! enabled:hover:bg-amber-400/15 enabled:hover:text-amber-300!'
+            className={`rounded-full! border-white/35! text-neutral-100! ${MODULOS.anuncios.color.hoverBoton}`}
           >
             Flairs
           </Button>

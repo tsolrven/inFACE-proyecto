@@ -1,5 +1,6 @@
 import ActividadFeed from '@/shared/post/activity/ActividadFeed';
 import AnuncioCard from '@/features/announcements/components/AnuncioCard';
+import { MODULOS } from '@/shared/config/modulos';
 
 const rutaDeAnuncio = (padre) =>
   padre.tipo_contenido === 'anuncio'
@@ -8,7 +9,7 @@ const rutaDeAnuncio = (padre) =>
 
 const PUBLICACIONES = {
   label: 'Anuncios',
-  icono: 'ti-speakerphone',
+  icono: MODULOS.anuncios.icono,
   vacio: 'Aún no hay anuncios publicados.',
 };
 

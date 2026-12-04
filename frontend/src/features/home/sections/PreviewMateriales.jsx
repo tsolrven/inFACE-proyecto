@@ -10,6 +10,7 @@ import {
   SkeletonCard,
 } from '@/features/home/components/SeccionInicio';
 import { useVistaPrevia } from '@/features/home/hooks/useVistaPrevia';
+import { MODULOS } from '@/shared/config/modulos';
 
 // alcance: 'carrera' (la del usuario) o 'facultad' (docente: las 5 carreras)
 export default function PreviewMateriales({
@@ -34,9 +35,9 @@ export default function PreviewMateriales({
     <section>
       {!embebida && (
         <SeccionHeader
-          icon='ti-books'
-          iconColor='text-blue-400'
-          iconBg='bg-blue-400/10 border-blue-400/25'
+          icon={MODULOS.materiales.icono}
+          iconColor={MODULOS.materiales.color.texto}
+          iconBg={`${MODULOS.materiales.color.fondo} ${MODULOS.materiales.color.borde}`}
           title={
             facultad
               ? 'Materiales recientes en la facultad'

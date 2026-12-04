@@ -12,6 +12,7 @@ import AnnouncementsFeed from '@/features/announcements/components/Announcements
 import AnnouncementsGuardados from '@/features/announcements/components/AnnouncementsGuardados';
 import FiltrosAnunciosCard from '@/features/announcements/components/FiltrosAnunciosCard';
 import TagsPopularesCard from '@/shared/statistics/TagsPopularesCard';
+import { MODULOS, bannerDeModulo } from '@/shared/config/modulos';
 
 const rules = [
   'Los anuncios oficiales los publican el CEE y los tutores de cada carrera.',
@@ -35,10 +36,7 @@ export default function AnunciosOficiales() {
   return (
     <div className='flex h-full flex-1 flex-col overflow-hidden'>
       <PageBanner
-        icon='ti-speakerphone'
-        iconColor='text-amber-400'
-        iconBg='bg-amber-400/10 border-amber-400/30'
-        gradient='linear-gradient(135deg, rgba(251,191,36,0.07) 0%, rgba(251,146,60,0.05) 100%)'
+        {...bannerDeModulo('anuncios')}
         title='Anuncios oficiales'
         subtitle={`Comunicados oficiales de ${carreraNombre}: avisos del CEE y los tutores`}
         searchPlaceholder={
@@ -58,7 +56,7 @@ export default function AnunciosOficiales() {
           <BotonVerGuardados
             activo={vista === 'guardados'}
             onCambiar={(ver) => setVista(ver ? 'guardados' : 'publicaciones')}
-            color='amber'
+            modulo='anuncios'
           />
         }
       />
@@ -93,17 +91,17 @@ export default function AnunciosOficiales() {
               <TagsPopularesCard
                 tipo='anuncio'
                 carreraId={carreraId}
-                color='amber'
+                modulo='anuncios'
               />
 
               <RpCard
                 title='Normas de los anuncios'
                 icon='ti-clipboard-list'
-                iconColor='text-amber-400'
+                iconColor={MODULOS.anuncios.color.texto}
               >
                 <RpRules
                   items={rules}
-                  color='amber'
+                  modulo='anuncios'
                 />
               </RpCard>
             </RightPanel>

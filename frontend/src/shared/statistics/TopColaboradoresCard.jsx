@@ -1,5 +1,5 @@
 import RpCard from '@/shared/components/layout/RpCard';
-import { textoModulo } from '@/shared/lib/coloresModulo';
+import { colorDeModulo } from '@/shared/config/modulos';
 import { useTopColaboradores } from '@/shared/statistics/useEstadisticas';
 
 const COLORES_COLABORADOR = [
@@ -23,13 +23,13 @@ function formatearPuntos(puntos) {
 // tipo: 'apunte' | 'hilo' (anuncios no tiene ranking)
 // etiquetaModulo (opcional): se agrega al título cuando el mismo panel muestra
 // estadísticas de distintos módulos (comunidades)
-// `color` (opcional): el del módulo (emerald | blue | amber) para la estrella
-// y los puntos; sin él, rosado
+// `modulo` (opcional): clave del módulo para el color de la estrella y los
+// puntos; sin ella, rosado
 export default function TopColaboradoresCard({
   tipo,
   carreraId,
   etiquetaModulo,
-  color,
+  modulo,
 }) {
   const {
     data: colaboradores = [],
@@ -45,7 +45,7 @@ export default function TopColaboradoresCard({
           : 'Top colaboradores'
       }
       icon='ti-star'
-      iconColor={textoModulo(color)}
+      iconColor={colorDeModulo(modulo).texto}
     >
       {isPending && carreraId ? (
         <p className='text-[11.5px] text-neutral-600'>Cargando...</p>
@@ -73,7 +73,9 @@ export default function TopColaboradoresCard({
               <span className='flex-1 text-[12px] text-neutral-400'>
                 u/{nombre_usuario}
               </span>
-              <span className={`text-[11px] font-semibold ${textoModulo(color)}`}>
+              <span
+                className={`text-[11px] font-semibold ${colorDeModulo(modulo).texto}`}
+              >
                 {formatearPuntos(puntos)}
               </span>
             </div>

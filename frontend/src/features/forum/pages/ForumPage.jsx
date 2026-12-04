@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { useBusqueda } from '@/shared/hooks/useBusqueda';
 import { BUSQUEDA_MAX } from '@/shared/lib/busqueda';
 import BotonVerGuardados from '@/shared/post/bookmarks/BotonVerGuardados';
+import { MODULOS, bannerDeModulo } from '@/shared/config/modulos';
 import ForumGuardados from '@/features/forum/components/ForumGuardados';
 import FiltrosForoCard from '@/features/forum/components/FiltrosForoCard';
 import TopColaboradoresCard from '@/shared/statistics/TopColaboradoresCard';
@@ -36,10 +37,7 @@ export default function ForumPage() {
   return (
     <div className='flex h-full flex-1 flex-col overflow-hidden'>
       <PageBanner
-        icon='ti-message-circle-2'
-        iconColor='text-emerald-400'
-        iconBg='bg-emerald-400/10 border-emerald-400/30'
-        gradient='linear-gradient(135deg, rgba(52,211,153,0.07) 0%, rgba(96,165,250,0.05) 100%)'
+        {...bannerDeModulo('foro')}
         title='Foro por ramos'
         subtitle={`Espacio para resolver dudas y conversar sobre los ramos de ${carreraNombre}`}
         searchPlaceholder={
@@ -59,7 +57,7 @@ export default function ForumPage() {
           <BotonVerGuardados
             activo={vista === 'guardados'}
             onCambiar={(ver) => setVista(ver ? 'guardados' : 'publicaciones')}
-            color='emerald'
+            modulo='foro'
           />
         }
       />
@@ -94,23 +92,23 @@ export default function ForumPage() {
               <TopColaboradoresCard
                 tipo='hilo'
                 carreraId={carreraId}
-                color='emerald'
+                modulo='foro'
               />
 
               <TagsPopularesCard
                 tipo='hilo'
                 carreraId={carreraId}
-                color='emerald'
+                modulo='foro'
               />
 
               <RpCard
                 title='Normas del foro'
                 icon='ti-clipboard-list'
-                iconColor='text-emerald-400'
+                iconColor={MODULOS.foro.color.texto}
               >
                 <RpRules
                   items={rules}
-                  color='emerald'
+                  modulo='foro'
                 />
               </RpCard>
             </RightPanel>

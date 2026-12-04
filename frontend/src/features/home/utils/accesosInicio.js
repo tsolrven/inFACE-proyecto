@@ -1,59 +1,30 @@
 import { navSections } from '@/shared/config/navigation';
 import { rutas as rutasMarketplace } from '@/features/marketplace/utils/catalogo';
 import { rutas as rutasCreativo } from '@/features/creative-space/utils/espacios';
+import { MODULOS } from '@/shared/config/modulos';
 
 // Accesos (tarjetas) y atajos (píldoras) del héroe, por rol base.
 
-const MATCH = {
-  to: '/match-proyectos',
-  icon: 'ti-puzzle',
-  titulo: 'Match de proyectos',
-  texto: 'Encuentra equipo',
-  color: 'text-orange-400',
-  fondo: 'bg-orange-500/10 border-orange-500/25',
-};
-const CREATIVO = {
-  to: '/espacio-creativo',
-  icon: 'ti-palette',
-  titulo: 'Espacio creativo',
-  texto: 'Muestra tu arte',
-  color: 'text-violet-400',
-  fondo: 'bg-violet-400/10 border-violet-400/25',
-};
-const MARKETPLACE = {
-  to: '/marketplace',
-  icon: 'ti-shopping-bag',
-  titulo: 'Marketplace',
-  texto: 'Compra y vende',
-  color: 'text-red-400',
-  fondo: 'bg-red-400/10 border-red-400/25',
-};
+// Tarjeta de acceso a un módulo: ruta, ícono y colores salen de su identidad
+// (shared/config/modulos.js); el título y el texto son propios del Inicio,
+// más cortos que el nombre completo del módulo.
+const acceso = (modulo, titulo, texto) => ({
+  to: modulo.ruta,
+  icon: modulo.icono,
+  titulo,
+  texto,
+  color: modulo.color.texto,
+  fondo: `${modulo.color.fondo} ${modulo.color.borde}`,
+});
+
+const MATCH = acceso(MODULOS.match, 'Match de proyectos', 'Encuentra equipo');
+const CREATIVO = acceso(MODULOS.creativo, 'Espacio creativo', 'Muestra tu arte');
+const MARKETPLACE = acceso(MODULOS.marketplace, 'Marketplace', 'Compra y vende');
 
 export const ACCESOS_ESTUDIANTE = [
-  {
-    to: '/foro-por-ramos',
-    icon: 'ti-messages',
-    titulo: 'Foro por ramos',
-    texto: 'Pregunta y responde',
-    color: 'text-emerald-400',
-    fondo: 'bg-emerald-400/10 border-emerald-400/25',
-  },
-  {
-    to: '/repositorio-materiales',
-    icon: 'ti-books',
-    titulo: 'Materiales',
-    texto: 'Apuntes por ramo',
-    color: 'text-blue-400',
-    fondo: 'bg-blue-400/10 border-blue-400/25',
-  },
-  {
-    to: '/anuncios-oficiales',
-    icon: 'ti-speakerphone',
-    titulo: 'Anuncios',
-    texto: 'Avisos de tu carrera',
-    color: 'text-amber-400',
-    fondo: 'bg-amber-400/10 border-amber-400/25',
-  },
+  acceso(MODULOS.foro, 'Foro por ramos', 'Pregunta y responde'),
+  acceso(MODULOS.materiales, 'Materiales', 'Apuntes por ramo'),
+  acceso(MODULOS.anuncios, 'Anuncios', 'Avisos de tu carrera'),
   MATCH,
   CREATIVO,
   MARKETPLACE,

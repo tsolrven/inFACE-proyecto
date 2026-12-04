@@ -16,6 +16,7 @@ import TagsPopularesCard from '@/shared/statistics/TagsPopularesCard';
 import { puedeEscribir } from '@/shared/auth/roles';
 import { useBusqueda } from '@/shared/hooks/useBusqueda';
 import { BUSQUEDA_MAX } from '@/shared/lib/busqueda';
+import { MODULOS, bannerDeModulo } from '@/shared/config/modulos';
 
 const rules = [
   'Sube solo materiales propios o con autorización del autor original.',
@@ -60,10 +61,7 @@ export default function RepositorioMateriales() {
   return (
     <div className='flex h-full flex-1 flex-col overflow-hidden'>
       <PageBanner
-        icon='ti-books'
-        iconColor='text-blue-400'
-        iconBg='bg-blue-400/10 border-blue-400/30'
-        gradient='linear-gradient(135deg, rgba(96,165,250,0.07) 0%, rgba(129,140,248,0.05) 100%)'
+        {...bannerDeModulo('materiales')}
         title={banner.title}
         subtitle={banner.subtitle}
         searchPlaceholder={
@@ -79,7 +77,7 @@ export default function RepositorioMateriales() {
           <BotonVerGuardados
             activo={vista === 'guardados'}
             onCambiar={(ver) => setVista(ver ? 'guardados' : 'publicaciones')}
-            color='blue'
+            modulo='materiales'
           />
         }
       />
@@ -117,23 +115,23 @@ export default function RepositorioMateriales() {
               <TopColaboradoresCard
                 tipo='apunte'
                 carreraId={carreraId}
-                color='blue'
+                modulo='materiales'
               />
 
               <TagsPopularesCard
                 tipo='apunte'
                 carreraId={carreraId}
-                color='blue'
+                modulo='materiales'
               />
 
               <RpCard
                 title='Normas del repositorio'
                 icon='ti-clipboard-list'
-                iconColor='text-blue-400'
+                iconColor={MODULOS.materiales.color.texto}
               >
                 <RpRules
                   items={rules}
-                  color='blue'
+                  modulo='materiales'
                 />
               </RpCard>
             </RightPanel>

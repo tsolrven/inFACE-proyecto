@@ -14,14 +14,35 @@ import PerfilCreativo from '@/features/profile/components/PerfilCreativo';
 import PerfilMarketplace from '@/features/profile/components/PerfilMarketplace';
 import { useTotalObras } from '@/features/creative-space/hooks/useObras';
 import { useTotalProductos } from '@/features/marketplace/hooks/useProductos';
+import { MODULOS } from '@/shared/config/modulos';
 
 const TABS = {
-  materiales: { id: 'materiales', label: 'Materiales', icon: 'ti-books' },
-  foro: { id: 'foro', label: 'Foro', icon: 'ti-message-circle-2' },
-  anuncios: { id: 'anuncios', label: 'Anuncios', icon: 'ti-speakerphone' },
-  proyectos: { id: 'proyectos', label: 'Proyectos', icon: 'ti-puzzle' },
-  creativo: { id: 'creativo', label: 'Creativo', icon: 'ti-palette' },
-  marketplace: { id: 'marketplace', label: 'Marketplace', icon: 'ti-shopping-bag' },
+  materiales: {
+    id: 'materiales',
+    label: 'Materiales',
+    icon: MODULOS.materiales.icono,
+  },
+  foro: { id: 'foro', label: 'Foro', icon: MODULOS.foro.icono },
+  anuncios: {
+    id: 'anuncios',
+    label: 'Anuncios',
+    icon: MODULOS.anuncios.icono,
+  },
+  proyectos: {
+    id: 'proyectos',
+    label: 'Proyectos',
+    icon: MODULOS.match.icono,
+  },
+  creativo: {
+    id: 'creativo',
+    label: 'Creativo',
+    icon: MODULOS.creativo.icono,
+  },
+  marketplace: {
+    id: 'marketplace',
+    label: 'Marketplace',
+    icon: MODULOS.marketplace.icono,
+  },
   comunidades: { id: 'comunidades', label: 'Comunidades', icon: 'ti-building' },
 };
 

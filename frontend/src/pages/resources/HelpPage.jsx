@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import PageBanner from '@/shared/components/layout/PageBanner';
 import { useAuthStore } from '@/shared/auth/authStore';
-import { CONTACTO_AYUDA, PESTANAS_AYUDA } from './help/ayudaContenido';
+import { PESTANAS_AYUDA } from './help/ayudaContenido';
+import { CONTACTO } from '@/shared/config/contacto';
 import { normalizar, palabrasDeBusqueda } from '@/shared/lib/texto';
 
 const BUSQUEDA_MIN = 2;
@@ -289,7 +290,7 @@ export default function Ayuda() {
               moderación.
             </p>
             <div className='flex flex-col gap-1.5'>
-              {CONTACTO_AYUDA.map((c) => (
+              {CONTACTO.map((c) => (
                 <a
                   key={c.correo}
                   href={`mailto:${c.correo}`}

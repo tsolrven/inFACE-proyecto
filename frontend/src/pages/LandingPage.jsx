@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import armadillo from '@/assets/armadillo.png';
+import { MODULOS } from '@/shared/config/modulos';
+import { CONTACTO } from '@/shared/config/contacto';
 
 function Reveal({ children, className = '' }) {
   const ref = useRef(null);
@@ -205,6 +207,92 @@ function PerfilOrbita() {
   );
 }
 
+// Ilustración de la sección "Comunidad por carrera": un hilo resuelto del
+// foro, un anuncio oficial con "Enterado" y el aviso de un reporte recibido.
+// Colores e íconos desde la identidad de cada módulo (shared/config/modulos.js).
+function ComunidadPorCarrera() {
+  const foro = MODULOS.foro;
+  const anuncios = MODULOS.anuncios;
+
+  return (
+    <div
+      className='relative space-y-4 rounded-2xl border border-white/[0.08] bg-[#121216] p-5 sm:p-6'
+      role='img'
+      aria-label='Ilustración: un hilo resuelto del foro, un anuncio oficial confirmado y un reporte recibido'
+    >
+      <div
+        className='pointer-events-none absolute inset-0 rounded-2xl'
+        style={{
+          background:
+            'radial-gradient(ellipse 60% 60% at 15% 10%, rgba(52,211,153,.10) 0%, transparent 60%), radial-gradient(ellipse 55% 55% at 90% 90%, rgba(251,191,36,.10) 0%, transparent 60%)',
+        }}
+      />
+
+      {/* Hilo resuelto del foro */}
+      <div className='relative rounded-xl border border-white/[0.06] bg-[#1E1E24] p-4'>
+        <div className='mb-2 flex items-center gap-2 text-[10.5px] font-semibold'>
+          <span className={`inline-flex items-center gap-1 ${foro.color.texto}`}>
+            <i className={`ti ${foro.icono} text-[13px]`} /> {foro.label}
+          </span>
+          <span className='text-neutral-600'>· Cálculo II</span>
+        </div>
+        <p className='text-[13px] font-semibold text-neutral-100'>
+          ¿Cómo se calcula la nota de presentación al examen?
+        </p>
+        <div className='mt-3 flex items-center gap-3 text-[11px] text-neutral-500'>
+          <span
+            className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-semibold ${foro.color.fondo} ${foro.color.texto}`}
+          >
+            <i className='ti ti-circle-check text-[11px]' /> Resuelto
+          </span>
+          <span className='inline-flex items-center gap-1'>
+            <i className='ti ti-arrow-big-up text-[12px]' /> 14
+          </span>
+          <span>6 respuestas</span>
+        </div>
+      </div>
+
+      {/* Anuncio oficial */}
+      <div className='relative rounded-xl border border-white/[0.06] bg-[#1E1E24] p-4'>
+        <div className='mb-2 flex items-center gap-2 text-[10.5px] font-semibold'>
+          <span
+            className={`inline-flex items-center gap-1 ${anuncios.color.texto}`}
+          >
+            <i className={`ti ${anuncios.icono} text-[13px]`} /> Centro de
+            Estudiantes
+          </span>
+          <span className='text-neutral-600'>· Ing. Civil en Informática</span>
+        </div>
+        <p className='text-[13px] font-semibold text-neutral-100'>
+          Inscripción de ramos: fechas y horarios de atención
+        </p>
+        <div className='mt-3'>
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold ${anuncios.color.fondo} ${anuncios.color.texto}`}
+          >
+            <i className='ti ti-thumb-up text-[12px]' /> Enterado · 48
+          </span>
+        </div>
+      </div>
+
+      {/* Reporte recibido */}
+      <div className='relative flex items-center gap-3 rounded-xl border border-white/10 bg-[#1E1E24]/95 px-3.5 py-2.5'>
+        <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-pink-500/15 text-pink-400'>
+          <i className='ti ti-shield-check text-[17px]' />
+        </div>
+        <div>
+          <div className='text-[11.5px] font-bold text-neutral-100'>
+            Reporte recibido
+          </div>
+          <div className='text-[10px] text-neutral-500'>
+            Las moderadoras lo revisarán pronto
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // BADGES DE ESTADO DE MÓDULO
 // ─────────────────────────────────────────────────────────────────────────────
@@ -217,129 +305,44 @@ function BadgeBeta() {
   );
 }
 
-function BadgePorImplementar() {
-  return (
-    <span className='inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-wide text-neutral-500'>
-      <i className='ti ti-clock text-[10px]' /> Por implementar
-    </span>
-  );
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// PALETA DE COLORES POR MÓDULO/TECNOLOGÍA
-// ─────────────────────────────────────────────────────────────────────────────
-
-const COLOR_CLASSES = {
-  pink: {
-    bg: 'bg-pink-500/10',
-    text: 'text-pink-400',
-    bar: 'bg-pink-500',
-    border: 'border-white/[0.06] hover:border-white/[0.14]',
-    wash: 'bg-[#1E1E24]',
-    label: 'text-neutral-600',
-  },
-  indigo: {
-    bg: 'bg-indigo-500/10',
-    text: 'text-indigo-400',
-    bar: 'bg-indigo-500',
-    border: 'border-white/[0.06] hover:border-white/[0.14]',
-    wash: 'bg-[#1E1E24]',
-    label: 'text-neutral-600',
-  },
-  cyan: {
-    bg: 'bg-cyan-500/10',
-    text: 'text-cyan-400',
-    bar: 'bg-cyan-500',
-    border: 'border-white/[0.06] hover:border-white/[0.14]',
-    wash: 'bg-[#1E1E24]',
-    label: 'text-neutral-600',
-  },
-  amber: {
-    bg: 'bg-amber-500/10',
-    text: 'text-amber-400',
-    bar: 'bg-amber-500',
-    border: 'border-white/[0.06] hover:border-white/[0.14]',
-    wash: 'bg-[#1E1E24]',
-    label: 'text-neutral-600',
-  },
-  emerald: {
-    bg: 'bg-emerald-500/10',
-    text: 'text-emerald-400',
-    bar: 'bg-emerald-500',
-    border: 'border-white/[0.06] hover:border-white/[0.14]',
-    wash: 'bg-[#1E1E24]',
-    label: 'text-neutral-600',
-  },
-  violet: {
-    bg: 'bg-violet-500/10',
-    text: 'text-violet-400',
-    bar: 'bg-violet-500',
-    border: 'border-white/[0.06] hover:border-white/[0.14]',
-    wash: 'bg-[#1E1E24]',
-    label: 'text-neutral-600',
-  },
-  gray: {
-    bg: 'bg-white/[0.05]',
-    text: 'text-neutral-500',
-    bar: 'bg-white/15',
-    border: 'border-white/[0.06] hover:border-white/[0.14]',
-    wash: 'bg-[#1E1E24]/60',
-    label: 'text-neutral-600',
-  },
-};
-
-const MODULOS = [
+// Tarjetas de la sección "La plataforma". El nombre, el ícono y el color
+// salen de la identidad de cada módulo (shared/config/modulos.js).
+const TARJETAS_MODULOS = [
   {
-    icon: 'ti-notebook',
+    modulo: MODULOS.materiales,
     categoria: 'Por carrera',
-    titulo: 'Apuntes y códigos',
     descripcion:
-      'Repositorio organizado por ramo, con búsqueda semántica para encontrar justo lo que necesitas.',
-    estado: 'beta',
-    color: 'indigo',
+      'Comparte y descarga apuntes, guías y códigos de tus ramos, vota los más útiles y encuentra lo que necesitas con filtros y hashtags.',
   },
   {
-    icon: 'ti-messages',
+    modulo: MODULOS.foro,
     categoria: 'Por carrera',
-    titulo: 'Foro por ramos',
     descripcion:
-      'Preguntas y respuestas con votación, para que el conocimiento quede disponible semestre tras semestre.',
-    estado: 'pendiente',
+      'Pregunta sobre tus ramos, responde a tus compañeros y marca la respuesta que resolvió tu duda para que le sirva a quien venga después.',
   },
   {
-    icon: 'ti-speakerphone',
+    modulo: MODULOS.anuncios,
     categoria: 'Por carrera',
-    titulo: 'Anuncios oficiales',
     descripcion:
-      'Un canal único del Centro de Estudiantes y tutores, sin depender de canales externos.',
-    estado: 'pendiente',
+      'Entérate de los avisos del Centro de Estudiantes y tutores de tu carrera. Si tienes un cargo, solicítalo en la plataforma y publica tus propios anuncios.',
   },
   {
-    icon: 'ti-flame',
+    modulo: MODULOS.match,
     categoria: 'Universal',
-    titulo: 'Match de proyectos',
     descripcion:
       'Encuentra equipo para proyectos académicos o emprendimientos, recomendados según tus intereses.',
-    estado: 'beta',
-    color: 'pink',
   },
   {
-    icon: 'ti-palette',
+    modulo: MODULOS.creativo,
     categoria: 'Universal',
-    titulo: 'Espacio creativo',
     descripcion:
       'Música, teatro y artes visuales con herramientas propias y audiencia solo universitaria.',
-    estado: 'beta',
-    color: 'violet',
   },
   {
-    icon: 'ti-shopping-bag',
+    modulo: MODULOS.marketplace,
     categoria: 'Universal',
-    titulo: 'Marketplace',
     descripcion:
       'Compra y vende entre estudiantes verificados, sin exponerte a un público general.',
-    estado: 'beta',
-    color: 'amber',
   },
 ];
 
@@ -398,10 +401,10 @@ export default function Landing() {
               Módulos
             </a>
             <a
-              href='#tecnologia'
+              href='#recomendaciones'
               className='text-[13px] text-neutral-400 transition hover:text-neutral-100'
             >
-              Tecnología
+              Recomendaciones
             </a>
           </div>
 
@@ -486,8 +489,8 @@ export default function Landing() {
             { valor: '6', label: 'Módulos integrados' },
             { valor: '100%', label: 'Comunidad verificada', pink: true },
             {
-              valor: 'Machine Learning',
-              label: 'Búsqueda y recomendación',
+              valor: 'A tu medida',
+              label: 'Proyectos recomendados según tus intereses',
               largo: true,
             },
           ].map((s) => (
@@ -541,7 +544,7 @@ export default function Landing() {
               n: 3,
               titulo: 'Participa en tu facultad',
               texto:
-                'Sube apuntes, responde dudas, únete a proyectos, comparte tu arte o publica en el marketplace.',
+                'Sube materiales al repositorio, resuelve dudas en el foro de tus ramos, entérate de los anuncios oficiales de tu carrera, únete a proyectos, comparte tu arte o publica en el marketplace.',
             },
           ].map((paso) => (
             <Reveal key={paso.n}>
@@ -574,48 +577,77 @@ export default function Landing() {
         </Reveal>
 
         <div className='grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3'>
-          {MODULOS.map((m) => {
-            const c =
-              COLOR_CLASSES[m.estado === 'pendiente' ? 'gray' : m.color];
+          {TARJETAS_MODULOS.map(({ modulo, categoria, descripcion }) => {
+            const c = modulo.color;
             return (
-              <Reveal key={m.titulo}>
-                <div
-                  className={`relative h-full overflow-hidden rounded-2xl border p-6 pt-[26px] transition ${c.border} ${c.wash} ${m.estado === 'pendiente'
-                      ? 'opacity-70 hover:opacity-100'
-                      : ''
-                    }`}
-                >
-                  <div className={`absolute inset-x-0 top-0 h-1 ${c.bar}`} />
+              <Reveal key={modulo.label}>
+                <div className='relative h-full overflow-hidden rounded-2xl border border-white/[0.06] bg-[#1E1E24] p-6 pt-[26px] transition hover:border-white/[0.14]'>
+                  <div className={`absolute inset-x-0 top-0 h-1 ${c.barra}`} />
 
                   <div className='mb-4 flex items-start justify-between gap-2'>
                     <div
-                      className={`flex h-10 w-10 items-center justify-center rounded-[10px] ${c.bg} ${c.text}`}
+                      className={`flex h-10 w-10 items-center justify-center rounded-[10px] ${c.fondo} ${c.texto}`}
                     >
-                      <i className={`ti ${m.icon} text-[19px]`} />
+                      <i className={`ti ${modulo.icono} text-[19px]`} />
                     </div>
-                    {m.estado === 'beta' ? (
-                      <BadgeBeta />
-                    ) : (
-                      <BadgePorImplementar />
-                    )}
+                    <BadgeBeta />
                   </div>
                   <div
-                    className={`mb-1 text-[10px] font-bold uppercase tracking-wide ${m.estado === 'pendiente' ? c.label : c.text + '/70'}`}
+                    className={`mb-1 text-[10px] font-bold uppercase tracking-wide opacity-70 ${c.texto}`}
                   >
-                    {m.categoria}
+                    {categoria}
                   </div>
-                  <h3
-                    className={`mb-1.5 text-[15px] font-bold ${m.estado === 'pendiente' ? 'text-neutral-300' : 'text-neutral-100'}`}
-                  >
-                    {m.titulo}
+                  <h3 className='mb-1.5 text-[15px] font-bold text-neutral-100'>
+                    {modulo.label}
                   </h3>
                   <p className='text-[13px] leading-relaxed text-neutral-500'>
-                    {m.descripcion}
+                    {descripcion}
                   </p>
                 </div>
               </Reveal>
             );
           })}
+        </div>
+      </section>
+
+      <section className='mx-auto max-w-6xl px-5 py-24'>
+        <div className='grid grid-cols-1 items-center gap-14 lg:grid-cols-2'>
+          <Reveal>
+            <ComunidadPorCarrera />
+          </Reveal>
+
+          <Reveal>
+            <span className='inline-flex items-center gap-2.5 text-[13px] font-semibold tracking-tight text-pink-400'>
+              <span className='h-px w-7 bg-gradient-to-r from-pink-500 to-transparent' />
+              Comunidad por carrera
+            </span>
+            <h2 className='mt-3 text-[28px] font-bold tracking-tight text-neutral-50 md:text-[32px]'>
+              Tu carrera, organizada y bien cuidada.
+            </h2>
+            <p className='mt-3 max-w-md text-[14px] leading-relaxed text-neutral-400'>
+              El foro, el repositorio y los anuncios se ordenan por carrera y
+              ramo, para que encuentres lo tuyo sin depender de grupos
+              externos. Y la comunidad se cuida entre todos.
+            </p>
+            <ul className='mt-5 space-y-2.5 text-[13px] text-neutral-400'>
+              {[
+                'Dudas resueltas que quedan marcadas para quien venga después',
+                'Anuncios oficiales con confirmación de lectura',
+                'Cargos de CEE y tutoría que se solicitan y revisa el equipo de moderación',
+                'Reportes revisados por las moderadoras: lo que reportan varias personas se oculta mientras se revisa',
+              ].map((t) => (
+                <li
+                  key={t}
+                  className='flex items-start gap-3'
+                >
+                  <span className='mt-px flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-pink-500/15 text-pink-400'>
+                    <i className='ti ti-check text-[12px]' />
+                  </span>
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </Reveal>
         </div>
       </section>
 
@@ -655,7 +687,7 @@ export default function Landing() {
                 <span className='flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-pink-500/15 text-pink-400'>
                   <i className='ti ti-check text-[12px]' />
                 </span>
-                Roles diferenciados: estudiante, tutor, CEE, administración
+                Cuentas de estudiante y docente; los estudiantes pueden solicitar cargos de CEE o tutoría desde la plataforma
               </li>
             </ul>
           </Reveal>
@@ -663,7 +695,7 @@ export default function Landing() {
       </section>
 
       <section
-        id='tecnologia'
+        id='recomendaciones'
         className='mx-auto max-w-6xl px-5 py-24'
       >
         <div className='grid items-center gap-12 lg:grid-cols-[1fr_1.15fr]'>
@@ -840,6 +872,21 @@ export default function Landing() {
             >
               Crear cuenta
             </Link>
+          </div>
+          <div className='flex flex-col items-center gap-1.5 text-[12px] md:items-end'>
+            <span className='text-[10.5px] font-bold uppercase tracking-wide text-neutral-600'>
+              Contacto
+            </span>
+            {CONTACTO.map((c) => (
+              <a
+                key={c.correo}
+                href={`mailto:${c.correo}`}
+                className='inline-flex items-center gap-1.5 text-neutral-500 transition hover:text-neutral-200'
+              >
+                <i className='ti ti-mail text-[13px]' />
+                {c.nombre} · {c.correo}
+              </a>
+            ))}
           </div>
         </div>
       </footer>
