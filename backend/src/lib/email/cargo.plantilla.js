@@ -74,4 +74,24 @@ function plantillaCargoRevocado({ etiqueta, carrera }) {
   });
 }
 
-export { plantillaCargoPorVencer, plantillaCargoRevocado };
+// ────────────────────────────────────────────────────────────────────────────────────────
+// Aviso de que una solicitud de cargo fue aprobada. Sirve también para una
+// renovación (la vigencia puede empezar en el futuro): por eso no dice
+// «desde ahora».
+function plantillaCargoAprobado({ etiqueta, carrera, desde, hasta }) {
+  return plantillaCargo({
+    asunto: `Tu cargo de ${etiqueta} en InFACE fue aprobado`,
+    insignia: 'Cargo aprobado',
+    colorInsignia: '#34D399',
+    titulo: `Tu cargo de ${etiqueta} fue aprobado`,
+    intro: `Tu solicitud del cargo de ${etiqueta} en ${carrera} fue aprobada. Vigencia: del ${desde} al ${hasta}.`,
+    cierre:
+      'Durante esa vigencia podrás publicar anuncios y administrar flairs en tu carrera. Antes de que venza recibirás un aviso para renovarlo.',
+  });
+}
+
+export {
+  plantillaCargoAprobado,
+  plantillaCargoPorVencer,
+  plantillaCargoRevocado,
+};

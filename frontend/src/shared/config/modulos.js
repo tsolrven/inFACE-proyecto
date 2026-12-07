@@ -223,3 +223,17 @@ const MODULO_POR_TIPO = {
 export function moduloDeTipo(tipo) {
   return MODULOS[MODULO_POR_TIPO[tipo]] ?? null;
 }
+
+// Clave del módulo al que lleva un enlace interno ('/foro-por-ramos/…' →
+// 'foro'), o null si no lleva a un módulo (p. ej. '/reglas' o sin enlace).
+export function moduloDeEnlace(enlace) {
+  if (!enlace) return null;
+  const ruta = enlace.split(/[?#]/)[0];
+  return (
+    Object.keys(MODULOS).find(
+      (clave) =>
+        ruta === MODULOS[clave].ruta ||
+        ruta.startsWith(`${MODULOS[clave].ruta}/`),
+    ) ?? null
+  );
+}

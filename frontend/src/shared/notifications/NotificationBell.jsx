@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { colorDeModulo, moduloDeEnlace } from '@/shared/config/modulos';
 import { useNotificaciones } from './useNotificaciones';
 
 const ICONOS = {
@@ -12,18 +13,44 @@ const ICONOS = {
   entregables_actualizados: 'ti-trophy',
   proyecto_eliminado: 'ti-trash',
   contenido_eliminado_moderacion: 'ti-shield-x',
+  contenido_en_revision: 'ti-eye-off',
   sancion: 'ti-alert-triangle',
   sancion_revocada: 'ti-circle-check',
   obra_comentada: 'ti-message-circle-2',
   parrafo_comentado: 'ti-message-dots',
   respuesta_recibida: 'ti-corner-down-right',
-  hilo_respuesta: 'ti-messages',
-  apunte_comentario: 'ti-message-circle',
-  anuncio_comentario: 'ti-message-circle',
+  hilo_respuesta: 'ti-message-circle-2',
+  apunte_comentario: 'ti-message-circle-2',
+  anuncio_comentario: 'ti-message-circle-2',
   producto_pregunta: 'ti-message-question',
   vendedor_respondio: 'ti-user-check',
   producto_estado: 'ti-shopping-bag',
+  solicitud_cargo: 'ti-id-badge-2',
+  solicitud_cargo_resuelta: 'ti-id-badge-2',
+  cargo_revocado: 'ti-user-x',
+  cargo_por_vencer: 'ti-calendar-due',
+  flair_eliminado: 'ti-tag-off',
 };
+
+// Solo estos módulos tiñen su aviso con su color; el resto (incluidos match,
+// creativo y marketplace) usa el rosado de la plataforma.
+const MODULOS_CON_COLOR = new Set(['foro', 'materiales', 'anuncios']);
+
+// Avisos de moderación por reportes: siempre rosados, aunque su enlace lleve
+// a una publicación de un módulo.
+const TIPOS_DE_MODERACION = new Set([
+  'contenido_en_revision',
+  'contenido_eliminado_moderacion',
+]);
+
+function colorDeAviso({ tipo, enlace }) {
+  const modulo = moduloDeEnlace(enlace);
+  if (TIPOS_DE_MODERACION.has(tipo) || !MODULOS_CON_COLOR.has(modulo)) {
+    return 'bg-pink-500/10 text-pink-400';
+  }
+  const c = colorDeModulo(modulo);
+  return `${c.fondo} ${c.texto}`;
+}
 
 function hace(fecha) {
   const seg = Math.max(0, (Date.now() - new Date(fecha).getTime()) / 1000);
@@ -114,7 +141,9 @@ export default function NotificationBell() {
                     onClick={() => abrir(n)}
                     className='flex min-w-0 flex-1 items-start gap-3 text-left'
                   >
-                    <span className='mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-pink-500/10 text-pink-400'>
+                    <span
+                      className={`mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full ${colorDeAviso(n)}`}
+                    >
                       <i
                         className={`ti ${ICONOS[n.tipo] ?? 'ti-bell'} text-[15px]`}
                       />
@@ -140,8 +169,9 @@ export default function NotificationBell() {
                     <button
                       type='button'
                       title='Eliminar'
+                      aria-label='Eliminar notificación'
                       onClick={() => eliminar(n.id)}
-                      className='text-neutral-700 opacity-0 transition hover:text-red-400 group-hover:opacity-100'
+                      className='text-neutral-700 opacity-0 transition hover:text-red-400 focus-visible:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100'
                     >
                       <i className='ti ti-x text-[13px]' />
                     </button>

@@ -6,6 +6,7 @@ import ConfirmDialog from '@/shared/components/ui/ConfirmDialog';
 import CharCounter from '@/shared/components/ui/CharCounter';
 import { inputClasses } from '@/shared/components/form/inputClasses';
 import { useAuthStore } from '@/shared/auth/authStore';
+import { esStaff } from '@/shared/auth/roles';
 import { mensajeDeError } from '@/shared/lib/errores';
 import FlairChip from '@/features/announcements/components/FlairChip';
 import {
@@ -62,6 +63,7 @@ function SelectorColor({ valor, onChange }) {
  */
 export default function AdministrarFlairsModal({ carreraId, onClose }) {
   const usuario = useAuthStore((s) => s.usuario);
+  const esModerador = esStaff(usuario?.rol);
   const puedeGestionar = puedeGestionarFlairs(usuario, carreraId);
   const puedeEliminar = puedeEliminarFlair(usuario, carreraId);
   const { propsBloqueo } = useRestriccion();
@@ -290,9 +292,16 @@ export default function AdministrarFlairsModal({ carreraId, onClose }) {
                           title='Eliminar flair'
                           aria-label={`Eliminar flair ${flair.nombre}`}
                           onClick={() => setPorEliminar(flair)}
-                          className='flex h-7 w-7 items-center justify-center rounded-md text-neutral-500 transition-colors hover:bg-red-500/10 hover:text-red-400'
+                          className={`flex h-7 items-center justify-center gap-1.5 rounded-md text-neutral-500 transition-colors hover:bg-red-500/10 hover:text-red-400 ${
+                            esModerador ? 'px-2' : 'w-7'
+                          }`}
                         >
                           <i className='ti ti-trash text-sm' />
+                          {esModerador && (
+                            <span className='text-[12px] font-medium'>
+                              (moderación)
+                            </span>
+                          )}
                         </button>
                       )}
                     </div>

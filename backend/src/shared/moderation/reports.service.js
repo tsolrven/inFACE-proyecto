@@ -11,8 +11,11 @@ import {
   bloquearContenido,
   verificarContenidoExiste,
   obtenerPropietarioContenido,
+  obtenerPreviewsContenido,
   obtenerVistasContenido,
 } from '../content/contentRegistry.js';
+import { UMBRAL_CUARENTENA } from './reportesOcultos.js';
+import { avisarCuarentenaAlAutor } from './moderation.notices.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
 // El objetivo del acoso no tiene columna propia: va como prefijo dentro de
 // Reporte.detalle (así lo lee el panel de moderación). construirDetalle lo
@@ -94,7 +97,7 @@ async function crearReporte({
       );
     }
 
-    return tx.reporte.create({
+    const creado = await tx.reporte.create({
       data: {
         reportado_por: usuario_id,
         tipo_contenido,
@@ -104,6 +107,31 @@ async function crearReporte({
         detalle: construirDetalle({ objetivo, detalle }),
       },
     });
+
+    // Con este reporte el contenido llegó justo al umbral: entra en cuarentena
+    // y se avisa al autor. Mismo conteo que reportesOcultos.js. Si moderación
+    // cierra los reportes y vuelve a llegar al umbral, es una cuarentena nueva
+    // y se avisa de nuevo. bloquearContenido (arriba) evita contar dos veces.
+    const pendientes = await tx.reporte.findMany({
+      where: { tipo_contenido, contenido_id, estado: ESTADOS_REPORTE.PENDIENTE },
+      select: { reportado_por: true },
+      distinct: ['reportado_por'],
+    });
+    if (pendientes.length === UMBRAL_CUARENTENA) {
+      const previews = await obtenerPreviewsContenido(
+        tipo_contenido,
+        [contenido_id],
+        tx,
+      );
+      await avisarCuarentenaAlAutor(tx, {
+        autor_id,
+        tipo_contenido,
+        contenido_id,
+        texto: previews.get(contenido_id),
+      });
+    }
+
+    return creado;
   });
 
   return {

@@ -12,6 +12,9 @@ import {
   registrarAccionAdmin,
 } from '../../shared/moderation/adminActions.js';
 import { notificar } from '../../shared/notifications/notifications.service.js';
+import { enviarCorreo } from '../../lib/email/email.service.js';
+import { plantillaCargoAprobado } from '../../lib/email/cargo.plantilla.js';
+import { formatearFechaCargo } from '../../shared/auth/cargosAvisos.service.js';
 import { ESTADOS_SOLICITUD } from './solicitudes.constants.js';
 import { obtenerSancionesVigentes } from '../../shared/moderation/sanctions.service.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
@@ -250,7 +253,10 @@ async function aprobarSolicitud(id, adminId) {
         },
         include: {
           carrera: CARRERA_SELECT,
-          usuario: { select: SOLICITANTE_SELECT },
+          // correo y estado: solo para el correo de aviso; no se devuelven
+          usuario: {
+            select: { ...SOLICITANTE_SELECT, correo: true, esta_activo: true },
+          },
           resolutor: { select: AUTOR_PUBLICO_SELECT },
         },
       });
@@ -273,7 +279,7 @@ async function aprobarSolicitud(id, adminId) {
     },
   );
 
-  // Después del commit; notificar() no lanza. Sin correo.
+  // Después del commit; tanto notificar() como enviarCorreo() registran fallos.
   const dmy = (f) => aDia(f).split('-').reverse().join('-');
   await notificar({
     usuarioId: solicitud.usuario_id,
@@ -283,6 +289,19 @@ async function aprobarSolicitud(id, adminId) {
     mensaje: `Tu solicitud del cargo de ${ETIQUETA_CARGO[solicitud.tipo]} en ${solicitud.carrera.nombre} fue aprobada. Vigencia: del ${dmy(vigencia.desde)} al ${dmy(vigencia.hasta)}.`,
     enlace: '/solicitar-cargo',
   });
+
+  // enviarCorreo no lanza: si falla, lo registra en el log
+  if (solicitud.usuario.esta_activo) {
+    await enviarCorreo({
+      para: solicitud.usuario.correo,
+      ...plantillaCargoAprobado({
+        etiqueta: ETIQUETA_CARGO[solicitud.tipo],
+        carrera: solicitud.carrera.nombre,
+        desde: formatearFechaCargo(vigencia.desde),
+        hasta: formatearFechaCargo(vigencia.hasta),
+      }),
+    });
+  }
 
   return {
     ...formatearSolicitudAdmin(solicitud, adminId),
