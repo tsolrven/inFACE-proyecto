@@ -4,7 +4,6 @@ import {
   ForbiddenError,
   NotFoundError,
 } from '../../errors/appError.js';
-import logger from '../../lib/logger.js';
 import { hoyEnChile } from '../../shared/auth/cargos.js';
 import { ROLES, esStaff } from '../../shared/auth/permissions.js';
 import {
@@ -12,12 +11,10 @@ import {
   registrarPermisoAdjuntos,
   registrarPermisoLectura,
 } from '../../shared/content/contentRegistry.js';
-import { notificarVarios } from '../../shared/notifications/notifications.service.js';
 import { ESTADOS_SOLICITUD, DIAS_RENOVACION } from './solicitudes.constants.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
 const DIA_MS = 24 * 60 * 60 * 1000;
 const TIPO_CONTENIDO = 'solicitud_rol';
-const ETIQUETA_CARGO = { cee: 'CEE', tutor: 'tutor' };
 const CARRERA_SELECT = { select: { id: true, nombre: true, codigo: true } };
 
 // Lo que ve el solicitante. No incluye quién resolvió ni la asignación creada.
@@ -109,40 +106,7 @@ async function crearSolicitud({ usuario, tipo, carrera_id, mensaje }) {
     });
   });
 
-  await avisarSuperadmins(solicitud, usuario.id);
-
   return formatearSolicitud(solicitud);
-}
-// ────────────────────────────────────────────────────────────────────────────────────────
-// Campana a todos los superadmins activos salvo quien solicita. La solicitud ya
-// está guardada: un fallo aquí se registra y no debe devolver error al usuario.
-async function avisarSuperadmins(solicitud, solicitante_id) {
-  try {
-    const [admins, solicitante] = await Promise.all([
-      prisma.usuario.findMany({
-        where: { rol: ROLES.SUPERADMIN, esta_activo: true },
-        select: { id: true },
-      }),
-      prisma.usuario.findUnique({
-        where: { id: solicitante_id },
-        select: { perfil: { select: { nombre_usuario: true } } },
-      }),
-    ]);
-    const quien = solicitante?.perfil?.nombre_usuario ?? 'Un usuario';
-    await notificarVarios({
-      usuarioIds: admins.map((a) => a.id),
-      actorId: solicitante_id,
-      tipo: 'solicitud_cargo',
-      titulo: 'Nueva solicitud de cargo',
-      mensaje: `${quien} solicita el cargo de ${ETIQUETA_CARGO[solicitud.tipo]} en ${solicitud.carrera.nombre}`,
-      enlace: '/admin/solicitudes',
-    });
-  } catch (err) {
-    logger.error('No se pudo avisar a los superadmins de una solicitud', {
-      solicitud_id: solicitud.id,
-      error: err.message,
-    });
-  }
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
 async function listarMisSolicitudes(usuario_id, { pagina, limite }) {

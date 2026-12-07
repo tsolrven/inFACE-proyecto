@@ -1,4 +1,5 @@
 import Modal, { ModalHeader, ModalBody } from '@/shared/components/ui/Modal';
+import Button from '@/shared/components/ui/Button';
 import { descargarArchivo } from '@/shared/api/archivos.api';
 import { formatearTamanio } from '@/shared/lib/archivos';
 import { mensajeDeError } from '@/shared/lib/errores';
@@ -88,6 +89,20 @@ export default function SolicitudDetalleModal({ id, onClose }) {
                   Tuya
                 </span>
               )}
+              <Button
+                size='sm'
+                icon='ti-external-link'
+                className='ml-auto'
+                onClick={() =>
+                  window.open(
+                    `/admin/usuarios/${s.solicitante.id}`,
+                    '_blank',
+                    'noopener',
+                  )
+                }
+              >
+                Ver ficha
+              </Button>
             </div>
 
             <Seccion titulo='Mensaje'>

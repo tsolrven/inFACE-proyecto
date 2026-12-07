@@ -6,8 +6,8 @@ import { notificar } from '../notifications/notifications.service.js';
 import { hoyEnChile, filtroCargoVigente } from './cargos.js';
 
 const DIA_MS = 24 * 60 * 60 * 1000;
-const DIAS_AVISO = 7;
-const ETIQUETA_CARGO = { cee: 'CEE', tutor: 'Tutor' };
+const DIAS_AVISO = 7; // días antes del vencimiento para avisar
+const ETIQUETA_CARGO = { cee: 'CEE', tutor: 'tutor' };
 
 function textoPlazo(dias) {
   if (dias <= 0) return 'hoy';
@@ -60,6 +60,7 @@ async function enviarAvisosVencimiento() {
         tipo: 'cargo_por_vencer',
         titulo: `Tu cargo de ${etiqueta} vence ${plazo}`,
         mensaje: `Tu cargo de ${etiqueta} en ${a.carrera.nombre} vence el ${fecha}. Para continuar, deberás enviar una nueva solicitud.`,
+        enlace: '/solicitar-cargo',
       });
       // si la campana falló no se marca: se reintenta en la próxima revisión
       if (!notificacion) continue;
@@ -89,4 +90,4 @@ async function enviarAvisosVencimiento() {
   return avisados;
 }
 
-export { enviarAvisosVencimiento, DIAS_AVISO };
+export { enviarAvisosVencimiento, formatearFechaCargo, DIAS_AVISO };

@@ -137,6 +137,7 @@ async function avisarFlairEliminado(flair) {
       tipo: 'flair_eliminado',
       titulo: 'Un flair de tu carrera fue eliminado por moderación',
       mensaje: `Se eliminó el flair «${flair.nombre}». Los anuncios que lo usaban quedaron sin flair.`,
+      enlace: '/anuncios-oficiales',
     });
   } catch (error) {
     logger.error('No se pudo avisar la eliminación del flair', {
