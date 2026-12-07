@@ -34,8 +34,9 @@ export function parsearEnlace(enlace) {
     const tipo = partes[idx];
     return {
       plataforma: 'Spotify',
-      src: `https://open.spotify.com/embed/${tipo}/${partes[idx + 1]}`,
-      alto: tipo === 'track' || tipo === 'episode' ? 'h-[152px]' : 'h-[352px]',
+      src: `https://open.spotify.com/embed/${tipo}/${partes[idx + 1]}?theme=0`,
+      //* en una canción Spotify dibuja su reproductor compacto (80 px); con más alto queda un bloque negro vacío
+      alto: tipo === 'track' || tipo === 'episode' ? 'h-[80px]' : 'h-[352px]',
     };
   }
   if (host === 'soundcloud.com' || host.endsWith('.soundcloud.com')) {

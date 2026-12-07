@@ -46,6 +46,7 @@ async function listarController(req, res) {
     modo_etiquetas,
     creador_id,
     integrante_id,
+    busqueda,
     pagina,
     limite,
   } = req.query;
@@ -59,6 +60,7 @@ async function listarController(req, res) {
     etiquetas_todas: modo_etiquetas === 'todas',
     creador_id,
     integrante_id,
+    busqueda: typeof busqueda === 'string' ? busqueda.slice(0, 100) : undefined,
     pagina: Number(pagina) || 1,
     limite: Number(limite) || 10,
     usuario_id: req.usuario?.id,

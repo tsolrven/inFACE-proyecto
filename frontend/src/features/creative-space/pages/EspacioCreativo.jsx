@@ -63,6 +63,8 @@ export default function EspacioCreativo() {
   const [verHashtags, setVerHashtags] = useState(false);
   const [verInfo, setVerInfo] = useState(false);
   const entrarContexto = useCreativeFiltrosStore((s) => s.entrarContexto);
+  const setFiltro = useCreativeFiltrosStore((s) => s.setFiltro);
+  const busqueda = useCreativeFiltrosStore((s) => s.filtros.busqueda);
 
   useEffect(() => {
     entrarContexto(`inicio:${vista}`);
@@ -78,7 +80,10 @@ export default function EspacioCreativo() {
           gradient='linear-gradient(135deg, rgba(244,114,182,0.07) 0%, rgba(167,139,250,0.05) 100%)'
           title='Espacio creativo'
           subtitle='Elige un espacio para explorar y compartir tu arte'
-          searchPlaceholder='Buscar en el espacio creativo...'
+          searchPlaceholder='Buscar obras, usuarios o #hashtags...'
+          searchMaxLength={100}
+          searchValue={busqueda}
+          onSearchChange={(v) => setFiltro('busqueda', v)}
           breadcrumb={[
             { label: 'Inicio', to: '/' },
             { label: 'Cultural' },

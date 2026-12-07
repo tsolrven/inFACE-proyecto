@@ -119,6 +119,10 @@ export const extraRoutes = [
     ),
   },
   {
+    path: '/buscar',
+    component: lazy(() => import('@/features/search/pages/BuscarPage')),
+  },
+  {
     path: '/ajustes',
     component: lazy(() => import('@/features/settings/pages/Ajustes')),
   },

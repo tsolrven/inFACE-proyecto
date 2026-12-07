@@ -1,5 +1,10 @@
 import { prisma } from '../../config/configDb.js';
 import {
+  interpretarBusqueda,
+  aplicarBusqueda,
+} from '../../shared/search/busqueda.helper.js';
+import { idsObrasPorBusqueda } from './creative.busqueda.js';
+import {
   BadRequestError,
   NotFoundError,
   ForbiddenError,
@@ -193,20 +198,13 @@ async function listarObras({
       ],
     });
   }
-  if (busqueda) {
-    where.AND.push({
-      OR: [
-        { titulo: { contains: busqueda, mode: 'insensitive' } },
-        {
-          pistas: {
-            some: { titulo: { contains: busqueda, mode: 'insensitive' } },
-          },
-        },
-      ],
-    });
-  }
+  const hayResultados = await aplicarBusqueda(
+    where,
+    interpretarBusqueda(busqueda),
+    idsObrasPorBusqueda,
+  );
+  if (!hayResultados) return { obras: [], total: 0 };
 
-  // lo que este usuario reportó no le aparece (los demás lo siguen viendo)
   await excluirReportados(where, usuario_id, 'obra');
 
   const orderBy =
@@ -245,7 +243,7 @@ async function obtenerObra(id, usuario_id) {
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
 function validarContenidoPorTipo(tipo, datos, cantidadArchivos) {
-  const { enlace_url, texto, capitulos, es_galeria } = datos; // pistas: ver regla de álbum
+  const { enlace_url, texto, capitulos, es_galeria } = datos;
   const reglas = {
     musica: () =>
       !enlace_url &&
@@ -608,6 +606,7 @@ async function actualizarObra(id, usuario_id, datos) {
   return obtenerObra(id, usuario_id);
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
+// `respuesta`: mensaje del moderador al cerrar los reportes (pantalla de reportes)
 async function eliminarObra(id, usuario_id, rol, { respuesta = null } = {}) {
   const obra = await prisma.obra.findUnique({ where: { id } });
   if (!obra) throw new NotFoundError('Obra');
@@ -632,11 +631,12 @@ async function eliminarObra(id, usuario_id, rol, { respuesta = null } = {}) {
         revisor_id: usuario_id,
         respuesta,
       });
-      await tx.obra.delete({ where: { id } });
+      await tx.obra.delete({ where: { id } }); // hashtags, capítulos y personajes caen por cascade
       return resultado;
     },
   );
 
+  // después del commit: ni el correo ni el disco pueden revertir el borrado
   notificarReportesCerrados(reportes_a_notificar);
   await borrarArchivosFisicos(archivos);
   logger.info('Obra eliminada', { obra_id: id, eliminado_por: usuario_id });
@@ -889,7 +889,6 @@ async function listarComentariosDeParrafos(obra_id, usuario_id, rol) {
   }
   if (porParrafo.size === 0) return [];
 
-
   const [reportados, cuarentena] = await Promise.all([
     idsReportadosPor(usuario_id, 'comentario'),
     esStaff(rol) ? [] : idsEnCuarentena('comentario'),
@@ -953,7 +952,6 @@ async function hidratarObrasGuardadas(ids, usuario_id) {
 
 registrarHidratadorGuardados('obra', hidratarObrasGuardadas);
 
-// Eliminar desde la pantalla de reportes (moderación)
 registrarEliminadorModeracion('obra', (id, usuario, respuesta) =>
   eliminarObra(id, usuario.id, usuario.rol, { respuesta }),
 );

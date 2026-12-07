@@ -18,7 +18,7 @@ export function EmbedEnlace({ enlace, autoplay = false }) {
   }
   return (
     <div
-      className={`w-full overflow-hidden rounded-[10px] border border-white/[0.07] bg-black ${embed.alto}`}
+      className={`w-full overflow-hidden rounded-[12px] ${embed.plataforma === 'Spotify' ? '' : 'border border-white/[0.07] bg-black'} ${embed.alto}`}
     >
       <iframe
         src={

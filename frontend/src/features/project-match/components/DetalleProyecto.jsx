@@ -16,7 +16,8 @@ import {
   useValoresProyecto,
 } from '@/features/project-match/store/interaccionesStore';
 import ConDescripcion from '@/shared/components/ConDescripcion';
-import ShareButton from '@/shared/post/share/ShareButton';
+import BotonCompartir from '@/shared/post/share/BotonCompartir';
+import { compartirProyecto } from '@/features/project-match/utils/compartir';
 import ReportModal from '@/shared/moderation/ReportModal';
 import AvisoCuarentena from '@/shared/moderation/AvisoCuarentena';
 import { useAuthStore } from '@/shared/auth/authStore';
@@ -77,7 +78,11 @@ export default function DetalleProyecto({
 }) {
   const [mostrarForm, setMostrarForm] = useState(false);
   const { restringida, propsBloqueo } = useRestriccion();
+  // moderación: el administrador elimina proyectos ajenos (el backend lo permite
+  // a esStaff en eliminarProyecto)
   const esModerador = useAuthStore((s) => esStaff(s.usuario?.rol));
+  // Reportar: no al propio proyecto ni el moderador (mismo criterio que
+  // usePostMenuItems en el resto de la plataforma)
   const puedeReportar = !esCreador && !esModerador;
   const [reportando, setReportando] = useState(false);
   const [mensaje, setMensaje] = useState('');
@@ -137,9 +142,8 @@ export default function DetalleProyecto({
               {proyecto.titulo}
             </h1>
             <div className='flex flex-wrap items-center gap-2'>
-              <ShareButton
-                path={`/match-proyectos?proyecto=${proyecto.id}`}
-                titulo={proyecto.titulo}
+              <BotonCompartir
+                {...compartirProyecto(proyecto)}
                 className='inline-flex items-center gap-1.5 rounded-[10px] border border-white/[0.07] px-3 py-1.5 text-[12px] font-medium text-neutral-400 transition hover:text-neutral-100'
               />
               {puedeReportar && (

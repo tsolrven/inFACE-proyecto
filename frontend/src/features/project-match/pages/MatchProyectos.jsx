@@ -41,8 +41,10 @@ import PostulacionesModal from '@/features/project-match/components/Postulacione
 import IntegrantesModal from '@/features/project-match/components/IntegrantesModal';
 import DescubrirTab from '@/features/project-match/components/DescubrirTab';
 import ConfirmDialog from '@/shared/components/ui/ConfirmDialog';
-import ShareButton from '@/shared/post/share/ShareButton';
+import BotonCompartir from '@/shared/post/share/BotonCompartir';
+import { compartirProyecto } from '@/features/project-match/utils/compartir';
 import ConDescripcion from '@/shared/components/ConDescripcion';
+import { coincideProyecto } from '@/features/project-match/utils/busqueda';
 import RightPanel from '@/shared/components/layout/RightPanel';
 import RpCard from '@/shared/components/layout/RpCard';
 import RpRules from '@/shared/components/layout/RpRules';
@@ -63,6 +65,7 @@ const REGLAS_MATCH = [
   'Respeta a todos: las faltas de respeto se pueden reportar.',
 ];
 
+// Panel derecho explicativo (se despliega/oculta como en los demás módulos)
 function InfoMatch() {
   return (
     <>
@@ -198,6 +201,9 @@ export default function MatchProyectos() {
     recargarMisPostulaciones();
   }
 
+  // abre el detalle de un proyecto como una navegación real (queda en el historial de
+  // verdad), así "Volver" y el botón "atrás" del navegador siempre funcionan como se
+  // espera, incluso después de salir a ver el perfil de alguien y regresar.
   function abrirDetalle(proyectoId, { conIntegrantes = false } = {}) {
     const params = new URLSearchParams();
     params.set('proyecto', proyectoId);
@@ -206,7 +212,7 @@ export default function MatchProyectos() {
   }
 
   function handleVerDetalle(proyecto) {
-    setProyectoDetalle(proyecto);
+    setProyectoDetalle(proyecto); // optimista: se muestra al toque, sin esperar el fetch
     abrirDetalle(proyecto.id);
   }
 
@@ -266,7 +272,9 @@ export default function MatchProyectos() {
     }
   }
 
-
+  // vuelve a pedir el proyecto y refresca lo que esté mostrando ahora mismo (detalle
+  // y/o modal de integrantes), sin navegar a ningún lado — para usar después de editar,
+  // aceptar/rechazar postulaciones, o expulsar/agregar integrantes.
   async function refrescarDetalle(proyectoId) {
     try {
       const p = await obtenerProyecto(proyectoId);
@@ -278,6 +286,8 @@ export default function MatchProyectos() {
     }
   }
 
+  // abre el formulario de entregables finales. Se pide el proyecto completo antes,
+  // porque las listas no traen el informe (PDF) que ya pudo haberse subido.
   async function abrirEntregables(proyecto) {
     try {
       const completo = await obtenerProyecto(proyecto.id);
@@ -288,6 +298,9 @@ export default function MatchProyectos() {
     }
   }
 
+  // el estado de la vista (qué detalle está abierto, si el modal de integrantes está
+  // abierto encima) vive en la URL en vez de solo en memoria, así sobrevive a salir a
+  // ver el perfil de alguien y volver con "atrás" (o remontar el componente).
   useEffect(() => {
     const proyectoId = searchParams.get('proyecto');
     const panel = searchParams.get('panel');
@@ -359,8 +372,8 @@ export default function MatchProyectos() {
                     type='text'
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder='Buscar en Match de proyectos...'
-                    className='w-full rounded-[10px] border border-white/[0.07] bg-[#1E1E24] py-2 pl-9 pr-3 text-[12.5px] text-neutral-100 outline-none transition placeholder:text-neutral-600 focus:border-pink-500/50 sm:w-64'
+                    placeholder='Buscar proyectos por título, descripción, usuario o categoría...'
+                    className='w-full rounded-[10px] border border-white/[0.07] bg-[#1E1E24] py-2 pl-9 pr-3 text-[12.5px] text-neutral-100 outline-none transition placeholder:text-neutral-600 focus:border-pink-500/50 sm:w-80'
                   />
                 </div>
               </div>
@@ -425,6 +438,10 @@ export default function MatchProyectos() {
             />
           )}
 
+          {/* las 5 pestañas quedan SIEMPRE montadas (solo se ocultan con CSS) para que su estado
+            y sus datos ya cargados no se pierdan/reinicien al cambiar de pestaña, ver el detalle
+            de un proyecto, o volver a Descubrir — antes esta sección se desmontaba por completo
+            cada vez que se abría un detalle, reiniciando la cola de swipes de Descubrir */}
           <div
             style={{
               display:
@@ -642,8 +659,12 @@ function FilterDropdown({
 
   function calcularPosicion() {
     const rect = btnRef.current.getBoundingClientRect();
+    // por defecto se alinea a la derecha del botón, pero si el botón está muy cerca
+    // del borde izquierdo (ej. con el sidebar colapsado) eso deja el menú con
+    // coordenada negativa y se corta; en ese caso se alinea a la izquierda del botón.
     let left = rect.right - MENU_WIDTH;
     if (left < 8) left = rect.left;
+    // tampoco debe salirse por la derecha de la ventana
     if (left + MENU_WIDTH > window.innerWidth - 8)
       left = window.innerWidth - MENU_WIDTH - 8;
     return { top: rect.bottom + 6, left };
@@ -1025,13 +1046,7 @@ function ExplorarTab({
   const proyectosFiltrados = useMemo(() => {
     let lista = proyectos;
     if (search.trim()) {
-      const q = search.trim().toLowerCase();
-      lista = lista.filter(
-        (p) =>
-          p.titulo.toLowerCase().includes(q) ||
-          p.descripcion?.toLowerCase().includes(q) ||
-          p.etiquetas?.some((e) => e.nombre.toLowerCase().includes(q)),
-      );
+      lista = lista.filter((p) => coincideProyecto(p, search));
     }
     lista = [...lista];
     if (orden === 'integrantes') {
@@ -1337,9 +1352,8 @@ function ProyectoCard({
             <i className='ti ti-bookmark text-[13px]' />
             {esFavorito ? 'Guardado' : 'Guardar'}
           </button>
-          <ShareButton
-            path={`/match-proyectos?proyecto=${p.id}`}
-            titulo={p.titulo}
+          <BotonCompartir
+            {...compartirProyecto(p)}
             className='inline-flex items-center gap-1.5 rounded-[10px] border border-white/[0.07] px-3.5 py-1.5 text-[12px] font-medium text-neutral-400 transition hover:text-neutral-100'
           />
           <button
@@ -1370,8 +1384,7 @@ function GuardadosTab({
 }) {
   const filtrados = useMemo(() => {
     if (!search.trim()) return favoritos;
-    const q = search.trim().toLowerCase();
-    return favoritos.filter((p) => p.titulo.toLowerCase().includes(q));
+    return favoritos.filter((p) => coincideProyecto(p, search));
   }, [favoritos, search]);
 
   return (
@@ -1489,8 +1502,7 @@ function MisProyectosTab({
 
   const filtrados = useMemo(() => {
     if (!search.trim()) return lista;
-    const q = search.trim().toLowerCase();
-    return lista.filter((p) => p.titulo.toLowerCase().includes(q));
+    return lista.filter((p) => coincideProyecto(p, search));
   }, [lista, search]);
 
   return (

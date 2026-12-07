@@ -1,4 +1,9 @@
 import { prisma } from '../../config/configDb.js';
+import {
+  interpretarBusqueda,
+  restringirIds,
+} from '../../shared/search/busqueda.helper.js';
+import { idsProyectosPorBusqueda } from './matchingProyecto.busqueda.js';
 import logger from '../../lib/logger.js';
 import { obtenerEnriquecimiento } from '../../shared/content/contentEnrichment.js';
 import { eliminarContenido } from '../../shared/content/contentCleanup.js';
@@ -155,6 +160,7 @@ async function obtenerProyectos({
   etiquetas_todas = false,
   creador_id,
   integrante_id,
+  busqueda,
   pagina = 1,
   limite = 10,
   usuario_id,
@@ -213,6 +219,16 @@ async function obtenerProyectos({
 
   // lo que este usuario reportó no le aparece (los demás lo siguen viendo)
   await excluirReportados(where, usuario_id, 'proyecto');
+
+  //* búsqueda por título, descripción, usuario o categoría (se suma al resto de filtros)
+  const consulta = interpretarBusqueda(busqueda);
+  if (consulta?.tipo === 'texto') {
+    const ids = await idsProyectosPorBusqueda(consulta.texto);
+    if (ids.length === 0) {
+      return { datos: [], total: 0, pagina, total_paginas: 0 };
+    }
+    restringirIds(where, ids);
+  }
 
   const [proyectos, total] = await Promise.all([
     prisma.proyecto.findMany({

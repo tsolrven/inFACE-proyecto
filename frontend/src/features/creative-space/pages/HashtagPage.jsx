@@ -25,7 +25,8 @@ export default function HashtagPage() {
         gradient='linear-gradient(135deg, rgba(96,165,250,0.08) 0%, rgba(167,139,250,0.04) 100%)'
         title={`#${nombre}`}
         subtitle='Obras del espacio creativo con este hashtag'
-        searchPlaceholder='Buscar en el espacio creativo...'
+        searchPlaceholder='Buscar obras, usuarios o #hashtags...'
+        searchMaxLength={100}
         searchValue={busqueda}
         onSearchChange={(v) => setFiltro('busqueda', v)}
         breadcrumb={[

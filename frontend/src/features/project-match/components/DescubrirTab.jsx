@@ -20,6 +20,7 @@ import ConDescripcion from '@/shared/components/ConDescripcion';
 import Mascota from '@/shared/mascota/Mascota';
 import Modal, { ModalHeader, ModalBody } from '@/shared/components/ui/Modal';
 import armadilloArma from '@/assets/armadillo.png';
+import { coincideProyecto } from '@/features/project-match/utils/busqueda';
 
 const UMBRAL_SWIPE = 110; // px de arrastre necesarios para confirmar un swipe
 
@@ -152,13 +153,7 @@ export default function DescubrirTab({
 
   const colaVisible = useMemo(() => {
     if (!search.trim()) return cola;
-    const q = search.trim().toLowerCase();
-    return cola.filter(
-      (p) =>
-        p.titulo.toLowerCase().includes(q) ||
-        p.descripcion?.toLowerCase().includes(q) ||
-        p.etiquetas?.some((e) => e.nombre.toLowerCase().includes(q)),
-    );
+    return cola.filter((p) => coincideProyecto(p, search));
   }, [cola, search]);
 
   const actual = colaVisible[0];

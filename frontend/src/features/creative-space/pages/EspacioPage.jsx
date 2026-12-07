@@ -37,7 +37,8 @@ export default function EspacioPage() {
         gradient={`linear-gradient(135deg, ${espacio.color}14 0%, rgba(167,139,250,0.04) 100%)`}
         title={espacio.label}
         subtitle={espacio.descripcion}
-        searchPlaceholder={`Buscar en ${espacio.label}...`}
+        searchPlaceholder='Buscar obras, usuarios o #hashtags...'
+        searchMaxLength={100}
         searchValue={busqueda}
         onSearchChange={(v) => setFiltro('busqueda', v)}
         breadcrumb={[
