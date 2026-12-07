@@ -152,6 +152,7 @@ async function obtenerProyectos({
   modalidad,
   estado,
   etiqueta_ids = [],
+  etiquetas_todas = false,
   creador_id,
   integrante_id,
   pagina = 1,
@@ -195,11 +196,19 @@ async function obtenerProyectos({
         some: { usuario_id: integrante_id, fue_expulsado: false },
       },
     }),
-    ...(etiqueta_ids.length > 0 && {
-      etiquetas: {
-        some: { etiqueta_id: { in: etiqueta_ids } },
-      },
-    }),
+    ...(etiqueta_ids.length > 0 &&
+      (etiquetas_todas
+        ? {
+          //* cada etiqueta elegida debe estar en el proyecto (Prisma combina los AND de los filtros de estado)
+          AND: etiqueta_ids.map((id) => ({
+            etiquetas: { some: { etiqueta_id: id } },
+          })),
+        }
+        : {
+          etiquetas: {
+            some: { etiqueta_id: { in: etiqueta_ids } },
+          },
+        })),
   };
 
   // lo que este usuario reportó no le aparece (los demás lo siguen viendo)
@@ -969,35 +978,35 @@ async function obtenerProyectosRecomendados(
     votados,
     reportados,
   ] = await Promise.all([
-      prisma.postulacionProyecto.findMany({
-        where: {
-          postulante_id: usuario_id,
-          estado_postulacion: { in: ['pendiente', 'aceptada'] },
-        },
-        select: { proyecto_id: true },
-      }),
-      prisma.integranteProyecto.findMany({
-        where: { usuario_id, fue_expulsado: false },
-        select: { proyecto_id: true },
-      }),
-      prisma.descarteProyecto.findMany({
-        where: { usuario_id },
-        select: { proyecto_id: true },
-      }),
-      //* si ya se marcó "me interesa" (favorito), tampoco debe seguir apareciendo en el mazo
-      prisma.favoritoProyecto.findMany({
-        where: { usuario_id },
-        select: { proyecto_id: true },
-      }),
-      //* "me gusta" en Descubrir (o cualquier voto, a favor o en contra, en otro lugar):
-      //* ya se pronunció sobre este proyecto, no se le vuelve a mostrar en el mazo
-      prisma.voto.findMany({
-        where: { usuario_id, tipo_contenido: 'proyecto' },
-        select: { contenido_id: true },
-      }),
-      //* lo que reportó, o lo que está en cuarentena, no aparece en el mazo
-      idsOcultosPara(usuario_id, 'proyecto'),
-    ]);
+    prisma.postulacionProyecto.findMany({
+      where: {
+        postulante_id: usuario_id,
+        estado_postulacion: { in: ['pendiente', 'aceptada'] },
+      },
+      select: { proyecto_id: true },
+    }),
+    prisma.integranteProyecto.findMany({
+      where: { usuario_id, fue_expulsado: false },
+      select: { proyecto_id: true },
+    }),
+    prisma.descarteProyecto.findMany({
+      where: { usuario_id },
+      select: { proyecto_id: true },
+    }),
+    //* si ya se marcó "me interesa" (favorito), tampoco debe seguir apareciendo en el mazo
+    prisma.favoritoProyecto.findMany({
+      where: { usuario_id },
+      select: { proyecto_id: true },
+    }),
+    //* "me gusta" en Descubrir (o cualquier voto, a favor o en contra, en otro lugar):
+    //* ya se pronunció sobre este proyecto, no se le vuelve a mostrar en el mazo
+    prisma.voto.findMany({
+      where: { usuario_id, tipo_contenido: 'proyecto' },
+      select: { contenido_id: true },
+    }),
+    //* lo que reportó, o lo que está en cuarentena, no aparece en el mazo
+    idsOcultosPara(usuario_id, 'proyecto'),
+  ]);
 
   const idsExcluidos = [
     ...postulacionesActivas.map((p) => p.proyecto_id),
@@ -1164,7 +1173,10 @@ async function obtenerUsuariosSimilares(usuario_id, { limite = 6 } = {}) {
   const [usuarios, etiquetasCandidatos] = await Promise.all([
     prisma.usuario.findMany({
       where: { id: { in: candidatoIds }, esta_activo: true },
-      include: { perfil: true },
+      include: {
+        perfil: true,
+        usuario_carrera: { include: { carrera: true }, take: 1 },
+      },
     }),
     prisma.usuarioEtiqueta.findMany({
       where: { usuario_id: { in: candidatoIds } },

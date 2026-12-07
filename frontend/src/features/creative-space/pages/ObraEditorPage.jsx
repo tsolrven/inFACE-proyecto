@@ -34,8 +34,12 @@ export default function ObraEditorPage() {
     if (window.history.state?.idx > 0) navigate(-1);
     else navigate(id ? rutas.obra(id) : rutas.inicio, { replace: true });
   };
-  const alGuardar = (guardada) =>
-    navigate(rutas.obra(guardada?.id ?? id), { replace: true });
+  //* Al editar se viene desde la obra: se vuelve a ella en vez de apilar otra copia en el historial,
+  //* así "atrás" no repite la misma obra. Al crear, la obra nueva reemplaza al formulario.
+  const alGuardar = (guardada) => {
+    if (id && window.history.state?.idx > 0) navigate(-1);
+    else navigate(rutas.obra(guardada?.id ?? id), { replace: true });
+  };
 
   let contenido;
   if (id) {

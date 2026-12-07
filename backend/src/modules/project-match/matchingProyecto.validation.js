@@ -1,4 +1,6 @@
 import { validar } from './matchingProyecto.helper.js';
+
+const MAXIMO_INTEGRANTES = 50;
 //──────────────────────────────────────────────────────────────────────────────
 // ESQUEMAS
 //──────────────────────────────────────────────────────────────────────────────
@@ -41,6 +43,10 @@ function esquemaCrearProyecto(body) {
       errores.push(
         'El máximo de integrantes debe ser un número entero mayor o igual a 2',
       );
+    else if (Number(maximo_integrantes) > MAXIMO_INTEGRANTES)
+      errores.push(
+        `El máximo de integrantes no puede superar ${MAXIMO_INTEGRANTES}`,
+      );
   }
 
   if (fecha_inicio && isNaN(Date.parse(fecha_inicio)))
@@ -67,12 +73,11 @@ function esquemaCrearProyecto(body) {
   )
     errores.push('La fecha de inicio debe ser anterior a la fecha de fin');
 
-  if (etiqueta_ids !== undefined) {
-    if (!Array.isArray(etiqueta_ids))
-      errores.push('Las etiquetas deben ser un arreglo');
-    else if (etiqueta_ids.length > 10)
-      errores.push('No puedes agregar más de 10 etiquetas');
-  }
+  //* un proyecto necesita al menos una etiqueta: es lo que permite recomendarlo
+  if (!Array.isArray(etiqueta_ids) || etiqueta_ids.length === 0)
+    errores.push('Debes elegir al menos una etiqueta para el proyecto');
+  else if (etiqueta_ids.length > 10)
+    errores.push('No puedes agregar más de 10 etiquetas');
 
   return errores;
 }
@@ -127,6 +132,10 @@ function esquemaActualizarProyecto(body) {
       errores.push(
         'El máximo de integrantes debe ser un número entero mayor o igual a 2',
       );
+    else if (Number(maximo_integrantes) > MAXIMO_INTEGRANTES)
+      errores.push(
+        `El máximo de integrantes no puede superar ${MAXIMO_INTEGRANTES}`,
+      );
   }
 
   if (fecha_inicio && isNaN(Date.parse(fecha_inicio)))
@@ -145,6 +154,8 @@ function esquemaActualizarProyecto(body) {
   if (etiqueta_ids !== undefined) {
     if (!Array.isArray(etiqueta_ids))
       errores.push('Las etiquetas deben ser un arreglo');
+    else if (etiqueta_ids.length === 0)
+      errores.push('El proyecto debe tener al menos una etiqueta');
     else if (etiqueta_ids.length > 10)
       errores.push('No puedes agregar más de 10 etiquetas');
   }

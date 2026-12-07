@@ -23,7 +23,10 @@ import {
 } from './creative.validation.js';
 import { z } from 'zod';
 import { idParamSchema } from '../../shared/validation/common.schemas.js';
-import { publicacionLimiter } from '../../middlewares/rateLimiter.js';
+import {
+  publicacionLimiter,
+  subidaMediosLimiter,
+} from '../../middlewares/rateLimiter.js';
 import { upload } from '../../shared/files/multer.helper.js';
 import { validarContenidoReal } from '../../shared/files/fileSignature.helper.js';
 import {
@@ -38,7 +41,7 @@ const router = express.Router();
 const MAX_ARCHIVOS = obtenerConfigAdjuntos('obra').max;
 
 const comoObra = (req, _res, next) => {
-  req.tipoContenido = 'obra'; 
+  req.tipoContenido = 'obra';
   next();
 };
 // ────────────────────────────────────────────────────────────────────────────────────────
@@ -87,7 +90,7 @@ const imagenParams = z.object({
 const subirUnaImagen = [
   autenticar,
   exigirSinRestriccion,
-  publicacionLimiter,
+  subidaMediosLimiter,
   comoObra,
   limpiarArchivosSiFalla,
   upload.array('archivos', 1),

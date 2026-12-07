@@ -15,6 +15,7 @@ export async function listarProyectos({
   modalidad,
   estado,
   etiquetas,
+  modoEtiquetas,
   creador_id,
   integrante_id,
   mias,
@@ -25,6 +26,8 @@ export async function listarProyectos({
   if (modalidad) params.set('modalidad', modalidad);
   if (estado) params.set('estado', estado);
   if (etiquetas?.length) params.set('etiquetas', etiquetas.join(','));
+  if (etiquetas?.length > 1 && modoEtiquetas === 'todas')
+    params.set('modo_etiquetas', 'todas');
   if (creador_id) params.set('creador_id', creador_id);
   if (integrante_id) params.set('integrante_id', integrante_id);
   if (mias) params.set('mias', 'true');

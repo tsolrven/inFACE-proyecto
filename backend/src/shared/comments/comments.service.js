@@ -52,8 +52,18 @@ import {
   motivosOcultos,
 } from '../moderation/reportesOcultos.js';
 
+//* el comentario también muestra el personaje (avatar) de quien lo escribió
+const AUTOR_COMENTARIO_SELECT = {
+  ...AUTOR_PUBLICO_SELECT,
+  perfil: { select: { nombre_usuario: true, avatar: true } },
+  usuario_carrera: {
+    take: 1,
+    select: { carrera: { select: { codigo: true } } },
+  },
+};
+
 const INCLUDE_COMENTARIO = {
-  autor: { select: AUTOR_PUBLICO_SELECT },
+  autor: { select: AUTOR_COMENTARIO_SELECT },
   _count: { select: { respuestas: true } },
 };
 
@@ -592,7 +602,7 @@ async function eliminarComentario(
       obtenerEntradaRegistro('comentario'),
       comentario.contenido ?? '',
     );
-    
+
     if (!esAutor) {
       await registrarAccionAdmin(tx, {
         admin_id: usuario_id,
@@ -899,6 +909,8 @@ function formatearComentario(
     autor: {
       id: comentario.autor.id,
       nombre_usuario: comentario.autor.perfil?.nombre_usuario,
+      avatar: comentario.autor.perfil?.avatar ?? null,
+      carrera: comentario.autor.usuario_carrera?.[0]?.carrera ?? null,
     },
   };
 }

@@ -1,5 +1,6 @@
 import LegalDocument, { Seccion } from '@/shared/components/LegalDocument';
 import { RESPONSABLE } from '@/shared/legal/terminos';
+import CorreosContacto from '@/shared/legal/CorreosContacto';
 
 export default function PrivacyPolicyPage() {
   return (
@@ -7,7 +8,7 @@ export default function PrivacyPolicyPage() {
       <Seccion titulo='1. Responsables del tratamiento'>
         <p>
           {RESPONSABLE.nombres}, estudiantes de la Universidad del Bío-Bío, en
-          el marco de su proyecto de título. Contacto: {RESPONSABLE.contacto}.
+          el marco de su proyecto de título. Contacto: <CorreosContacto />.
         </p>
       </Seccion>
       <Seccion titulo='2. Qué datos tratamos'>
@@ -41,7 +42,13 @@ export default function PrivacyPolicyPage() {
         </ul>
         <p>No usamos cookies de publicidad ni de seguimiento de terceros.</p>
       </Seccion>
-      <Seccion titulo='3. Para qué los usamos'>
+      <Seccion titulo='3. Para qué los usamos y con qué base'>
+        <p>
+          Tratamos tus datos con tu consentimiento al registrarte y aceptar
+          estos documentos, y porque son necesarios para entregarte el servicio.
+          La investigación de la tesis se basa en un consentimiento aparte, que
+          puedes dar o negar.
+        </p>
         <ul className='list-disc space-y-1 pl-5'>
           <li>
             Prestar el servicio y mantener la seguridad y moderación de la
@@ -103,12 +110,23 @@ export default function PrivacyPolicyPage() {
           Puedes solicitar acceso, rectificación, supresión, oposición,
           portabilidad y bloqueo de tus datos, y retirar tu consentimiento en
           cualquier momento (por ejemplo, el de investigación) sin que afecte tu
-          uso de la plataforma. Escríbenos a {RESPONSABLE.contacto}. Si no
-          quedas conforme, puedes reclamar ante la autoridad de protección de
-          datos personales.
+          uso de la plataforma. También puedes oponerte al perfilado que usamos
+          para recomendarte proyectos y personas, y pedir que no se use contigo.
+        </p>
+        <p>
+          Para ejercer estos derechos escríbenos a <CorreosContacto />.
+          Responderemos dentro de 30 días. Si no quedas conforme, puedes
+          reclamar ante la Agencia de Protección de Datos Personales.
         </p>
       </Seccion>
-      <Seccion titulo='7. Seguridad'>
+      <Seccion titulo='7. Dónde se almacenan'>
+        <p>
+          Los datos se guardan en el servidor de la plataforma, que usa el
+          equipo de este proyecto. No los enviamos a otros países ni a
+          empresas externas de publicidad o análisis.
+        </p>
+      </Seccion>
+      <Seccion titulo='8. Seguridad'>
         <p>
           Contraseñas cifradas, sesiones con tokens de corta duración y acceso
           restringido a la base de datos. Ningún sistema es infalible; si ocurre

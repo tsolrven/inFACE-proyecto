@@ -52,6 +52,8 @@ export default function MediaObra({ obra, llenar = false }) {
         <AudioAutenticado
           key={a.id}
           archivo={a}
+          obra={obra}
+          titulo={obra.tipo === 'musica' && audios.length === 1 ? obra.titulo : undefined}
           className={llenar ? 'flex flex-1 flex-col justify-center' : ''}
         />
       ))}

@@ -7,8 +7,13 @@ const FILTROS_INICIALES = {
   busqueda: '',
 };
 
-export const useCreativeFiltrosStore = create((set) => ({
+export const useCreativeFiltrosStore = create((set, get) => ({
   filtros: { ...FILTROS_INICIALES },
+  contexto: null,
+  entrarContexto: (contexto) => {
+    if (get().contexto === contexto) return;
+    set({ contexto, filtros: { ...FILTROS_INICIALES } });
+  },
   setFiltro: (key, value) =>
     set((state) => ({ filtros: { ...state.filtros, [key]: value } })),
   resetFiltros: () => set({ filtros: { ...FILTROS_INICIALES } }),

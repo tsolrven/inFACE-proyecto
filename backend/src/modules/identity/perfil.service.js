@@ -7,11 +7,14 @@ import {
   BadRequestError,
   ForbiddenError,
 } from '../../errors/appError.js';
-import { validarEtiquetasExisten } from './etiqueta.service.js';
+import {
+  validarEtiquetasExisten,
+  validarMaximoPorTipo,
+} from './etiqueta.service.js';
 import { generacionDesdeCorreo } from './generacion.helper.js';
 import { ROLES, rolBase } from '../../shared/auth/permissions.js';
 
-const MAX_INTERESES = 15;
+const MAX_INTERESES = 100; // tope de seguridad: el límite real es por categoría
 
 //──────────────────────────────────────────────────────────────────────────────
 // HELPERS
@@ -182,6 +185,7 @@ async function actualizarMisEtiquetas(usuario_id, etiqueta_ids = []) {
     );
 
   await validarEtiquetasExisten(etiqueta_ids);
+  await validarMaximoPorTipo(etiqueta_ids);
 
   const unicos = [...new Set(etiqueta_ids)];
 

@@ -1,9 +1,8 @@
+import AvatarUsuario from '@/shared/mascota/AvatarUsuario';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Modal, { ModalHeader, ModalBody } from '@/shared/components/ui/Modal';
 import {
-  getInitials,
-  avatarColor,
   carreraColor,
   tiempoRelativo,
 } from '@/shared/lib/matchHelpers';
@@ -108,7 +107,6 @@ export default function PostulacionesModal({
 
         <div className='flex flex-col gap-3'>
           {postulaciones.map((p) => {
-            const av = avatarColor(p.postulante?.id);
             return (
               <div
                 key={p.id}
@@ -119,11 +117,7 @@ export default function PostulacionesModal({
                     to={`/perfil/usuario/${p.postulante?.nombre_usuario}`}
                     className='flex items-center gap-2.5 transition hover:opacity-80'
                   >
-                    <div
-                      className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${av.bg} ${av.text}`}
-                    >
-                      {getInitials(p.postulante?.nombre_usuario)}
-                    </div>
+                    <AvatarUsuario usuario={p.postulante} className='h-8 w-8 border border-pink-500/30' />
                     <div>
                       <div className='flex items-center gap-1.5 text-[13px] font-semibold text-neutral-100'>
                         {p.postulante?.nombre_usuario}

@@ -8,6 +8,7 @@ import CommentComposer from '@/shared/post/comments/CommentComposer';
 import { useAutorDestacado } from '@/shared/post/comments/autorDestacado';
 import { COMENTARIO_MAX_NIVEL } from '@/shared/post/comments/constants';
 import GaleriaImagenes from '@/shared/post/images/GaleriaImagenes';
+import Mascota from '@/shared/mascota/Mascota';
 
 // Desde esta profundidad (0 = raíz) las respuestas arrancan tras "Ver N respuestas".
 const PROFUNDIDAD_RESPUESTAS_OCULTAS = 2;
@@ -88,8 +89,8 @@ export default function CommentItem({
     <div
       data-comentario-id={comentario.id}
       className={`-m-1.5 flex gap-2.5 rounded-lg p-1.5 transition-[background-color,box-shadow] duration-700 ${comentario.id === resaltadoId
-          ? 'bg-pink-500/[0.08] ring-1 ring-pink-500/40'
-          : ''
+        ? 'bg-pink-500/[0.08] ring-1 ring-pink-500/40'
+        : ''
         }`}
     >
       <div className='flex w-[26px] flex-shrink-0 flex-col items-center'>
@@ -101,9 +102,14 @@ export default function CommentItem({
           <Link
             to={`/perfil/usuario/${nombre}`}
             aria-label={`Perfil de u/${nombre}`}
-            className='flex h-[26px] w-[26px] items-center justify-center rounded-full bg-[#2A2A32] text-[10px] font-semibold text-neutral-400 transition hover:opacity-80'
+            className='flex h-[26px] w-[26px] items-center justify-center overflow-hidden rounded-full border border-pink-500/30 bg-pink-500/10 transition hover:opacity-80'
           >
-            {nombre?.slice(0, 2).toUpperCase() ?? '??'}
+            <Mascota
+              cara
+              avatar={comentario.autor?.avatar}
+              carrera={comentario.autor?.carrera}
+              className='h-full w-full'
+            />
           </Link>
         )}
 
@@ -174,11 +180,11 @@ export default function CommentItem({
           <>
             {eliminado && (
               <p className='mb-1.5 text-[13px] italic leading-relaxed text-neutral-600'>
-                  {oculto
-                    ? 'Reportaste este comentario, así que lo ocultamos para ti.'
-                    : enCuarentena
-                      ? 'Comentario oculto mientras moderación lo revisa.'
-                      : comentario.eliminado_por === 'moderacion'
+                {oculto
+                  ? 'Reportaste este comentario, así que lo ocultamos para ti.'
+                  : enCuarentena
+                    ? 'Comentario oculto mientras moderación lo revisa.'
+                    : comentario.eliminado_por === 'moderacion'
                       ? 'Comentario eliminado por moderación'
                       : 'Comentario eliminado por el usuario'}
               </p>
@@ -186,11 +192,11 @@ export default function CommentItem({
 
             {!eliminado && editando && (
               <div className='mb-1.5'>
-                  <CommentComposer
-                    initialValue={comentario.contenido}
-                    imagenInicial={comentario.imagen ?? null}
-                    edicion
-                    submitLabel='Guardar'
+                <CommentComposer
+                  initialValue={comentario.contenido}
+                  imagenInicial={comentario.imagen ?? null}
+                  edicion
+                  submitLabel='Guardar'
                   rows={2}
                   autoFocus
                   pending={acciones.editar.isPending}
@@ -202,16 +208,16 @@ export default function CommentItem({
 
             {!eliminado && !editando && (
               <>
-                  {comentario.contenido && (
-                    <p className='mb-1.5 whitespace-pre-wrap break-words text-[13px] leading-relaxed text-neutral-100'>
-                      {comentario.contenido}
-                    </p>
-                  )}
-                  {comentario.imagen && (
-                    <div className='mb-1.5 w-[200px]'>
-                      <GaleriaImagenes archivos={[comentario.imagen]} />
-                    </div>
-                  )}
+                {comentario.contenido && (
+                  <p className='mb-1.5 whitespace-pre-wrap break-words text-[13px] leading-relaxed text-neutral-100'>
+                    {comentario.contenido}
+                  </p>
+                )}
+                {comentario.imagen && (
+                  <div className='mb-1.5 w-[200px]'>
+                    <GaleriaImagenes archivos={[comentario.imagen]} />
+                  </div>
+                )}
                 {comentario.oculto_para_otros && (
                   <p className='mb-1.5 flex items-center gap-1 text-[11.5px] text-orange-400'>
                     <i className='ti ti-eye-off' />

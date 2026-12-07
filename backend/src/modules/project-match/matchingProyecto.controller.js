@@ -43,6 +43,7 @@ async function listarController(req, res) {
     modalidad,
     estado,
     etiquetas,
+    modo_etiquetas,
     creador_id,
     integrante_id,
     pagina,
@@ -54,6 +55,8 @@ async function listarController(req, res) {
     modalidad,
     estado,
     etiqueta_ids,
+    //* 'todas': el proyecto debe tener todas las etiquetas elegidas (por defecto, alguna de ellas)
+    etiquetas_todas: modo_etiquetas === 'todas',
     creador_id,
     integrante_id,
     pagina: Number(pagina) || 1,

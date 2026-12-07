@@ -62,11 +62,11 @@ export default function EspacioCreativo() {
   const [vista, setVista] = useState('explorar');
   const [verHashtags, setVerHashtags] = useState(false);
   const [verInfo, setVerInfo] = useState(false);
-  const resetFiltros = useCreativeFiltrosStore((s) => s.resetFiltros);
+  const entrarContexto = useCreativeFiltrosStore((s) => s.entrarContexto);
 
   useEffect(() => {
-    resetFiltros();
-  }, [vista, resetFiltros]);
+    entrarContexto(`inicio:${vista}`);
+  }, [vista, entrarContexto]);
 
   return (
     <div className='flex h-full flex-1 overflow-hidden'>

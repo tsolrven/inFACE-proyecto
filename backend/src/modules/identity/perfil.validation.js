@@ -43,7 +43,7 @@ const actualizarPerfilSchema = z.object({
 const actualizarEtiquetasSchema = z.object({
   etiqueta_ids: z
     .array(z.string().uuid('Etiqueta inválida'))
-    .max(15, 'Puedes seleccionar como máximo 15 intereses'),
+    .max(100, 'Seleccionaste demasiados intereses'),
 });
 
 // ─────────────────────────────────────────────────────────────────────────────

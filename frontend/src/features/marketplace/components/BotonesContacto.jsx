@@ -1,4 +1,5 @@
 import { mostrarToast } from '@/shared/stores/toastStore';
+import { copiarTexto } from '@/shared/lib/portapapeles';
 import {
   enlaceInstagram,
   enlaceWhatsapp,
@@ -8,7 +9,7 @@ import {
 export default function BotonesContacto({ producto }) {
   async function copiarDiscord() {
     try {
-      await navigator.clipboard.writeText(producto.contacto_discord);
+      await copiarTexto(producto.contacto_discord);
       mostrarToast('Usuario de Discord copiado');
     } catch {
       mostrarToast('No se pudo copiar');

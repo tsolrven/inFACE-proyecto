@@ -12,13 +12,13 @@ import {
 export default function EspacioPage() {
   const { espacio: id } = useParams();
   const espacio = ESPACIO_POR_ID[id];
-  const resetFiltros = useCreativeFiltrosStore((s) => s.resetFiltros);
+  const entrarContexto = useCreativeFiltrosStore((s) => s.entrarContexto);
   const setFiltro = useCreativeFiltrosStore((s) => s.setFiltro);
   const busqueda = useCreativeFiltrosStore((s) => s.filtros.busqueda);
 
   useEffect(() => {
-    resetFiltros();
-  }, [id, resetFiltros]);
+    entrarContexto(`espacio:${id}`);
+  }, [id, entrarContexto]);
 
   if (!espacio)
     return (

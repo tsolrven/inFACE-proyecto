@@ -67,4 +67,32 @@ async function validarEtiquetasExisten(ids = []) {
   }
 }
 
-export { obtenerEtiquetas, validarEtiquetasExisten };
+//* Máximo de intereses que una persona puede elegir dentro de cada categoría (tipo de etiqueta)
+const MAX_INTERESES_POR_TIPO = 5;
+
+async function validarMaximoPorTipo(ids = [], max = MAX_INTERESES_POR_TIPO) {
+  if (!ids?.length) return;
+  const etiquetas = await prisma.etiqueta.findMany({
+    where: { id: { in: [...new Set(ids)] } },
+    select: { tipo_etiqueta: { select: { nombre_tipo_etiqueta: true } } },
+  });
+  const conteo = new Map();
+  for (const e of etiquetas) {
+    const tipo = e.tipo_etiqueta?.nombre_tipo_etiqueta ?? 'Otras';
+    conteo.set(tipo, (conteo.get(tipo) ?? 0) + 1);
+  }
+  for (const [tipo, n] of conteo) {
+    if (n > max) {
+      throw new BadRequestError(
+        `Puedes elegir como máximo ${max} intereses en la categoría ${tipo}`,
+      );
+    }
+  }
+}
+
+export {
+  obtenerEtiquetas,
+  validarEtiquetasExisten,
+  validarMaximoPorTipo,
+  MAX_INTERESES_POR_TIPO,
+};

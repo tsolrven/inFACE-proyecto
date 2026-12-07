@@ -530,7 +530,7 @@ function EditarInteresesModal({ perfil, onClose, onGuardado }) {
           <EtiquetasPicker
             selectedIds={etiquetaIds}
             onChange={setEtiquetaIds}
-            max={15}
+            maxPorTipo={5}
             emptyHint='Aún no seleccionas intereses.'
           />
 
@@ -555,4 +555,4 @@ function EditarInteresesModal({ perfil, onClose, onGuardado }) {
       </ModalBody>
     </Modal>
   );
-}
+} 

@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import BarraDialogos from '@/features/creative-space/components/BarraDialogos';
 import GuionSelector from '@/features/creative-space/components/GuionSelector';
 import ImagenUnicaInput from '@/features/creative-space/components/ImagenUnicaInput';
+import RecortadorImagen from '@/features/creative-space/components/RecortadorImagen';
 import {
   subirPortada,
   quitarPortada,
@@ -18,7 +19,7 @@ import {
   cargarFuente,
   familiaDe,
 } from '@/features/creative-space/utils/fuentes';
-import { extensionDe } from '@/shared/lib/archivos';
+import { extensionDe, tituloDesdeNombreArchivo } from '@/shared/lib/archivos';
 import { renombrarEnCapitulo } from '@/features/creative-space/utils/parrafos';
 import Campo from '@/shared/components/form/Campo';
 import HashtagsInput from '@/shared/components/form/HashtagsInput';
@@ -135,7 +136,7 @@ export default function ObraForm({
 
   const [tipoSel, setTipoSel] = useState(tipoInicial);
   const tipo = obra?.tipo ?? tipoSel;
-  const [paso, setPaso] = useState('datos'); 
+  const [paso, setPaso] = useState('datos');
   const [esGaleria, setEsGaleria] = useState(obra?.es_galeria ?? false);
   const [guionId, setGuionId] = useState(obra?.guion?.id ?? null);
   const [titulo, setTitulo] = useState(original.titulo);
@@ -152,7 +153,7 @@ export default function ObraForm({
     original.personajes.map((p) => ({
       ...p,
       key: nuevaClave(),
-      nombreBase: p.nombre, 
+      nombreBase: p.nombre,
       imagenFile: null,
       imagenQuitada: false,
     })),
@@ -160,6 +161,7 @@ export default function ObraForm({
   const [firma, setFirma] = useState(original.firma);
   const [estilo, setEstilo] = useState(original.estilo);
   const [portada, setPortada] = useState({ file: null, quitada: false });
+  const [recortandoFoto, setRecortandoFoto] = useState(null); // índice de la foto que se está cortando
   const [pistas, setPistas] = useState(() =>
     (obra?.pistas ?? []).map((p) => ({
       key: nuevaClave(),
@@ -171,7 +173,7 @@ export default function ObraForm({
       audioQuitada: false,
     })),
   );
-  const editoresRef = useRef({}); 
+  const editoresRef = useRef({});
   const [capAbierto, setCapAbierto] = useState(null);
   const [error, setError] = useState(null);
   const [confirmandoSalir, setConfirmandoSalir] = useState(false);
@@ -179,10 +181,10 @@ export default function ObraForm({
   const cfgBase = ARCHIVOS_POR_TIPO[tipo];
   const cfgArchivos = (tipo === 'visual'
     ? {
-        ...cfgBase,
-        max: esGaleria ? 40 : 1,
-        label: esGaleria ? 'Fotos de la galería' : 'Tu imagen',
-      }
+      ...cfgBase,
+      max: esGaleria ? 40 : 1,
+      label: esGaleria ? 'Fotos de la galería' : 'Tu imagen',
+    }
     : cfgBase) ?? {
     max: 1,
     extensiones: EXT_IMAGENES,
@@ -286,14 +288,14 @@ export default function ObraForm({
   const hayCambios = editando
     ? Object.values(cambios).some(Boolean)
     : titulo.trim() !== '' ||
-      descripcion !== '' ||
-      texto !== '' ||
-      enlace.trim() !== '' ||
-      capitulos.length > 0 ||
-      pistas.length > 0 ||
-      !!portada.file ||
-      imagenesPersonajesCambiaron ||
-      archivos.hayCambios;
+    descripcion !== '' ||
+    texto !== '' ||
+    enlace.trim() !== '' ||
+    capitulos.length > 0 ||
+    pistas.length > 0 ||
+    !!portada.file ||
+    imagenesPersonajesCambiaron ||
+    archivos.hayCambios;
 
   function intentarCerrar() {
     if (enviando) return;
@@ -375,6 +377,46 @@ export default function ObraForm({
       return;
     }
     actualizarPista(key, { audioFile: f, audioQuitada: false });
+  }
+  //* sube varias canciones de una vez: cada archivo crea una pista con su título propuesto
+  //* (el nombre del archivo, que se puede cambiar), en orden por nombre (01, 02, 03...)
+  function elegirVariasCanciones(e) {
+    const elegidos = Array.from(e.target.files ?? []);
+    e.target.value = '';
+    if (elegidos.length === 0) return;
+    const avisos = [];
+    const validos = [];
+    for (const f of elegidos) {
+      if (!EXT_AUDIO.includes(extensionDe(f.name))) {
+        avisos.push(`"${f.name}" no es un audio permitido (MP3, WAV, OGG o M4A)`);
+      } else if (f.size > ADJUNTO_MAX_BYTES) {
+        avisos.push(`"${f.name}" supera ${ADJUNTO_MAX_MB} MB`);
+      } else {
+        validos.push(f);
+      }
+    }
+    validos.sort((a, b) =>
+      a.name.localeCompare(b.name, undefined, { numeric: true }),
+    );
+    const cupo = Math.max(PISTAS_MAX - pistas.length, 0);
+    if (validos.length > cupo) {
+      avisos.push(
+        `Un álbum admite hasta ${PISTAS_MAX} pistas: se descartaron ${validos.length - cupo}`,
+      );
+    }
+    setPistas((prev) => [
+      ...prev,
+      ...validos.slice(0, cupo).map((f) => ({
+        key: nuevaClave(),
+        id: undefined,
+        titulo: tituloDesdeNombreArchivo(f.name),
+        enlace: '',
+        archivo_id: null,
+        audioFile: f,
+        audioQuitada: false,
+      })),
+    ]);
+    setError(avisos.length > 0 ? avisos.join('. ') : null);
   }
   const quitarCapitulo = (key) => {
     setCapitulos((prev) => prev.filter((c) => c.key !== key));
@@ -545,7 +587,7 @@ export default function ObraForm({
 
   async function terminar(base) {
     const hayImagenes =
-      !!portada.file || portada.quitada || imagenesPersonajesCambiaron; 
+      !!portada.file || portada.quitada || imagenesPersonajesCambiaron;
     if (!hayImagenes) {
       onGuardado(base);
       return;
@@ -683,6 +725,63 @@ export default function ObraForm({
     }
   }
 
+  //* proporciones que ofrece el recortador según dónde se verá la imagen
+  const aspectosPortada =
+    tipo === 'musica' || tipo === 'album'
+      ? [['Cuadrada', 1]]
+      : tipo === 'poema'
+        ? [['Horizontal', 4 / 3], ['Cuadrada', 1], ['Vertical', 3 / 4]]
+        : [['Vertical', 2 / 3]];
+
+  const portadaCampo = usaPortada ? (
+    <ImagenUnicaInput
+      aspectos={aspectosPortada}
+      label={
+        tipo === 'poema'
+          ? 'Imagen de fondo (opcional)'
+          : tipo === 'musica' || tipo === 'album'
+            ? (tipo === 'album'
+              ? 'Portada del álbum'
+              : 'Portada de la canción') + ' (opcional)'
+            : 'Portada (opcional)'
+      }
+      ayuda={`JPG, PNG, WEBP o GIF · hasta ${ADJUNTO_MAX_MB} MB.${tipo === 'poema'
+        ? ' Se ve detrás del poema; sin imagen se ve solo el texto.'
+        : tipo === 'musica' || tipo === 'album'
+          ? ' Se ve cuadrada, como la carátula de un disco.'
+          : ' Se ve vertical, como la portada de un libro.'
+        }`}
+      existenteId={original.portadaId}
+      file={portada.file}
+      quitada={portada.quitada}
+      onFile={(file) =>
+        setPortada({ file, quitada: !file && portada.quitada })
+      }
+      onQuitarExistente={() =>
+        setPortada({ file: null, quitada: true })
+      }
+      onError={setError}
+    />
+  ) : null;
+
+  const campoEnlace = (
+    <Campo
+      label={
+        tipo === 'musica'
+          ? 'Enlace (Spotify, SoundCloud o YouTube)'
+          : 'Enlace del video (YouTube o Vimeo)'
+      }
+    >
+      <input
+        value={enlace}
+        onChange={(e) => setEnlace(e.target.value)}
+        maxLength={300}
+        placeholder='https://...'
+        className={inputClasses}
+      />
+    </Campo>
+  );
+
   function handleSubmit(e) {
     e.preventDefault();
     if (conCapitulos && paso === 'datos') irAPaso('escribir');
@@ -691,6 +790,22 @@ export default function ObraForm({
 
   return (
     <>
+      {recortandoFoto !== null && archivos.nuevos[recortandoFoto] && (
+        <RecortadorImagen
+          file={archivos.nuevos[recortandoFoto]}
+          aspectos={[
+            ['Cuadrada', 1],
+            ['Horizontal 4:3', 4 / 3],
+            ['Vertical 3:4', 3 / 4],
+            ['Panorámica 16:9', 16 / 9],
+          ]}
+          onAplicar={(recortada) => {
+            archivos.reemplazarNuevo(recortandoFoto, recortada);
+            setRecortandoFoto(null);
+          }}
+          onCancelar={() => setRecortandoFoto(null)}
+        />
+      )}
       <div
         className={`mx-auto w-full ${mostrarEscribir ? 'max-w-[1400px]' : conCapitulos ? 'max-w-[980px]' : 'max-w-[760px]'}`}
       >
@@ -736,11 +851,10 @@ export default function ObraForm({
                   key={id}
                   type='button'
                   onClick={() => irAPaso(id)}
-                  className={`flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors ${
-                    paso === id
-                      ? 'border-white/[0.25] bg-white/[0.08] text-neutral-100'
-                      : 'border-white/[0.07] text-neutral-500 hover:text-neutral-200'
-                  }`}
+                  className={`flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors ${paso === id
+                    ? 'border-white/[0.25] bg-white/[0.08] text-neutral-100'
+                    : 'border-white/[0.07] text-neutral-500 hover:text-neutral-200'
+                    }`}
                 >
                   <span
                     className='flex h-5 w-5 items-center justify-center rounded-full text-[11px]'
@@ -764,11 +878,10 @@ export default function ObraForm({
                   key={id}
                   type='button'
                   onClick={() => setTipoSel(id)}
-                  className={`flex flex-1 items-center justify-center gap-1.5 rounded-[10px] border px-3 py-2 text-[12.5px] font-semibold transition-colors ${
-                    tipo === id
-                      ? 'border-pink-400/50 bg-pink-400/10 text-pink-300'
-                      : 'border-white/[0.07] text-neutral-400 hover:border-white/[0.18]'
-                  }`}
+                  className={`flex flex-1 items-center justify-center gap-1.5 rounded-[10px] border px-3 py-2 text-[12.5px] font-semibold transition-colors ${tipo === id
+                    ? 'border-pink-400/50 bg-pink-400/10 text-pink-300'
+                    : 'border-white/[0.07] text-neutral-400 hover:border-white/[0.18]'
+                    }`}
                 >
                   <i className={`ti ${icono}`} /> {texto}
                 </button>
@@ -797,23 +910,9 @@ export default function ObraForm({
                 />
               </Campo>
 
-              {(tipo === 'musica' || tipo === 'audiovisual') && (
-                <Campo
-                  label={
-                    tipo === 'musica'
-                      ? 'Enlace (Spotify, SoundCloud o YouTube)'
-                      : 'Enlace del video (YouTube o Vimeo)'
-                  }
-                >
-                  <input
-                    value={enlace}
-                    onChange={(e) => setEnlace(e.target.value)}
-                    maxLength={300}
-                    placeholder='https://...'
-                    className={inputClasses}
-                  />
-                </Campo>
-              )}
+              {tipo === 'musica' && portadaCampo}
+
+              {tipo === 'audiovisual' && campoEnlace}
 
               {tipo === 'visual' && !editando && (
                 <div className='flex gap-2'>
@@ -825,11 +924,10 @@ export default function ObraForm({
                       key={texto}
                       type='button'
                       onClick={() => setEsGaleria(valor)}
-                      className={`flex flex-1 items-center justify-center gap-1.5 rounded-[10px] border px-3 py-2 text-[12.5px] font-semibold transition-colors ${
-                        esGaleria === valor
-                          ? 'border-orange-400/50 bg-orange-400/10 text-orange-300'
-                          : 'border-white/[0.07] text-neutral-400 hover:border-white/[0.18]'
-                      }`}
+                      className={`flex flex-1 items-center justify-center gap-1.5 rounded-[10px] border px-3 py-2 text-[12.5px] font-semibold transition-colors ${esGaleria === valor
+                        ? 'border-orange-400/50 bg-orange-400/10 text-orange-300'
+                        : 'border-white/[0.07] text-neutral-400 hover:border-white/[0.18]'
+                        }`}
                     >
                       <i className={`ti ${icono}`} /> {texto}
                     </button>
@@ -845,16 +943,56 @@ export default function ObraForm({
                 />
               )}
 
-              {usaArchivos && (
+              {tipo === 'musica' && (
+                <div className='rounded-[12px] border border-white/[0.07] p-3'>
+                  <div className='mb-2 text-[12px] font-bold text-neutral-300'>
+                    Canción
+                  </div>
+                  <div className='flex flex-col gap-3'>
+                    <ArchivosInput
+                      control={{
+                        ...archivos,
+                        agregar: (elegidos) => {
+                          archivos.agregar(elegidos);
+                          //* si aún no tiene título, se propone el nombre del archivo
+                          const audio = Array.from(elegidos).find((f) =>
+                            EXT_AUDIO.includes(extensionDe(f.name)),
+                          );
+                          if (audio && !titulo.trim())
+                            setTitulo(tituloDesdeNombreArchivo(audio.name));
+                        },
+                      }}
+                      label={cfgArchivos.label}
+                      ayuda={cfgArchivos.ayuda}
+                      iconoDe={() => 'ti-music'}
+                    />
+                    {campoEnlace}
+                  </div>
+                </div>
+              )}
+
+              {usaArchivos && tipo !== 'musica' && (
                 <ArchivosInput
-                  control={archivos}
+                  control={{
+                    ...archivos,
+                    agregar: (elegidos) => {
+                      archivos.agregar(elegidos);
+                      //* canción suelta: si aún no tiene título, se propone el nombre del archivo
+                      const audio = Array.from(elegidos).find((f) =>
+                        EXT_AUDIO.includes(extensionDe(f.name)),
+                      );
+                      if (tipo === 'musica' && audio && !titulo.trim())
+                        setTitulo(tituloDesdeNombreArchivo(audio.name));
+                    },
+                  }}
                   label={cfgArchivos.label}
                   ayuda={cfgArchivos.ayuda}
+                  onRecortar={tipo === 'visual' ? setRecortandoFoto : null}
                   iconoDe={(a) =>
                     (a.tipo_mime ?? '').startsWith('audio/') ||
-                    /\.(mp3|wav|ogg|m4a)$/i.test(
-                      a.name ?? a.nombre_archivo ?? '',
-                    )
+                      /\.(mp3|wav|ogg|m4a)$/i.test(
+                        a.name ?? a.nombre_archivo ?? '',
+                      )
                       ? 'ti-music'
                       : 'ti-photo'
                   }
@@ -900,11 +1038,10 @@ export default function ObraForm({
                                 alineacion: valor,
                               }))
                             }
-                            className={`flex flex-1 items-center justify-center gap-1.5 rounded-[10px] border px-2 py-2 text-[12px] font-semibold transition-colors ${
-                              estilo.alineacion === valor
-                                ? 'border-blue-400/50 bg-blue-400/10 text-blue-300'
-                                : 'border-white/[0.07] text-neutral-400 hover:border-white/[0.18]'
-                            }`}
+                            className={`flex flex-1 items-center justify-center gap-1.5 rounded-[10px] border px-2 py-2 text-[12px] font-semibold transition-colors ${estilo.alineacion === valor
+                              ? 'border-blue-400/50 bg-blue-400/10 text-blue-300'
+                              : 'border-white/[0.07] text-neutral-400 hover:border-white/[0.18]'
+                              }`}
                           >
                             <i className={`ti ${icono}`} /> {texto}
                           </button>
@@ -948,36 +1085,7 @@ export default function ObraForm({
                 </>
               )}
 
-              {usaPortada && (
-                <ImagenUnicaInput
-                  label={
-                    tipo === 'poema'
-                      ? 'Imagen de fondo (opcional)'
-                      : tipo === 'musica' || tipo === 'album'
-                        ? (tipo === 'album'
-                            ? 'Portada del álbum'
-                            : 'Portada de la canción') + ' (opcional)'
-                        : 'Portada (opcional)'
-                  }
-                  ayuda={`JPG, PNG, WEBP o GIF · hasta ${ADJUNTO_MAX_MB} MB.${
-                    tipo === 'poema'
-                      ? ' Se ve detrás del poema; sin imagen se ve solo el texto.'
-                      : tipo === 'musica' || tipo === 'album'
-                        ? ' Se ve cuadrada, como la carátula de un disco.'
-                        : ' Se ve vertical, como la portada de un libro.'
-                  }`}
-                  existenteId={original.portadaId}
-                  file={portada.file}
-                  quitada={portada.quitada}
-                  onFile={(file) =>
-                    setPortada({ file, quitada: !file && portada.quitada })
-                  }
-                  onQuitarExistente={() =>
-                    setPortada({ file: null, quitada: true })
-                  }
-                  onError={setError}
-                />
-              )}
+              {usaPortada && tipo !== 'musica' && portadaCampo}
 
               {conPistas && (
                 <div className='rounded-[12px] border border-white/[0.07] p-3'>
@@ -985,19 +1093,39 @@ export default function ObraForm({
                     <span className='text-[12px] font-bold text-neutral-300'>
                       Pistas ({pistas.length}/{PISTAS_MAX})
                     </span>
-                    <Button
-                      size='sm'
-                      icon='ti-plus'
-                      onClick={agregarPista}
-                      disabled={pistas.length >= PISTAS_MAX}
-                    >
-                      Pista
-                    </Button>
+                    <div className='flex items-center gap-1.5'>
+                      <label
+                        className={`inline-flex items-center gap-1.5 rounded-lg border border-white/[0.09] px-2.5 py-1 text-[12px] font-semibold text-neutral-200 transition-colors ${pistas.length >= PISTAS_MAX
+                          ? 'cursor-not-allowed opacity-40'
+                          : 'cursor-pointer hover:bg-white/[0.08]'
+                          }`}
+                      >
+                        <i className='ti ti-upload' /> Varias canciones
+                        <input
+                          type='file'
+                          multiple
+                          accept={EXT_AUDIO.join(',')}
+                          disabled={pistas.length >= PISTAS_MAX}
+                          onChange={elegirVariasCanciones}
+                          className='hidden'
+                        />
+                      </label>
+                      <Button
+                        size='sm'
+                        icon='ti-plus'
+                        onClick={agregarPista}
+                        disabled={pistas.length >= PISTAS_MAX}
+                      >
+                        Pista
+                      </Button>
+                    </div>
                   </div>
                   {pistas.length === 0 && (
                     <p className='text-[11.5px] text-neutral-600'>
-                      Agrega las canciones del álbum. Cada pista lleva un audio
-                      (MP3, WAV, OGG o M4A) o un enlace.
+                      Agrega las canciones del álbum. Con «Varias canciones»
+                      eliges todos los audios a la vez (MP3, WAV, OGG o M4A) y
+                      cada uno crea una pista, con un título que puedes cambiar.
+                      También puedes agregar una pista con un enlace.
                     </p>
                   )}
                   <div className='flex flex-col gap-2'>
@@ -1087,11 +1215,11 @@ export default function ObraForm({
                                   onClick={() =>
                                     p.audioFile
                                       ? actualizarPista(p.key, {
-                                          audioFile: null,
-                                        })
+                                        audioFile: null,
+                                      })
                                       : actualizarPista(p.key, {
-                                          audioQuitada: true,
-                                        })
+                                        audioQuitada: true,
+                                      })
                                   }
                                   className='text-neutral-500 hover:text-red-400'
                                 >
@@ -1141,6 +1269,7 @@ export default function ObraForm({
                         {(tipo === 'guion' || tipo === 'historia') && (
                           <ImagenUnicaInput
                             compacta
+                            aspectos={[['Cuadrada', 1]]}
                             existenteId={p.imagen_id}
                             file={p.imagenFile}
                             quitada={p.imagenQuitada}
@@ -1231,11 +1360,10 @@ export default function ObraForm({
                         key={c.key}
                         type='button'
                         onClick={() => setCapAbierto(c.key)}
-                        className={`flex min-w-[190px] flex-shrink-0 items-center gap-2 rounded-lg border px-2.5 py-2 text-left md:min-w-0 text-[12.5px] transition-colors ${
-                          capSel?.key === c.key
-                            ? 'border-white/[0.25] bg-white/[0.07] text-neutral-100'
-                            : 'border-white/[0.07] text-neutral-400 hover:border-white/[0.15]'
-                        }`}
+                        className={`flex min-w-[190px] flex-shrink-0 items-center gap-2 rounded-lg border px-2.5 py-2 text-left md:min-w-0 text-[12.5px] transition-colors ${capSel?.key === c.key
+                          ? 'border-white/[0.25] bg-white/[0.07] text-neutral-100'
+                          : 'border-white/[0.07] text-neutral-400 hover:border-white/[0.15]'
+                          }`}
                       >
                         <span className='w-4 text-center text-[11px] font-bold text-neutral-500'>
                           {i + 1}
@@ -1244,11 +1372,10 @@ export default function ObraForm({
                           {c.titulo || 'Sin título'}
                         </span>
                         <span
-                          className={`flex-shrink-0 rounded-full px-1.5 py-0.5 text-[9.5px] font-bold uppercase ${
-                            c.borrador
-                              ? 'bg-amber-400/15 text-amber-300'
-                              : 'bg-emerald-400/15 text-emerald-300'
-                          }`}
+                          className={`flex-shrink-0 rounded-full px-1.5 py-0.5 text-[9.5px] font-bold uppercase ${c.borrador
+                            ? 'bg-amber-400/15 text-amber-300'
+                            : 'bg-emerald-400/15 text-emerald-300'
+                            }`}
                         >
                           {c.borrador ? 'Borrador' : 'Publicado'}
                         </span>
@@ -1337,13 +1464,12 @@ export default function ObraForm({
                           onClick={() =>
                             actualizarCapitulo(capSel.key, { borrador: valor })
                           }
-                          className={`flex items-center gap-1 rounded-full border px-3 py-1 text-[11.5px] font-semibold transition-colors ${
-                            capSel.borrador === valor
-                              ? valor
-                                ? 'border-amber-400/40 bg-amber-400/10 text-amber-300'
-                                : 'border-emerald-400/40 bg-emerald-400/10 text-emerald-300'
-                              : 'border-white/[0.07] text-neutral-500 hover:text-neutral-200'
-                          }`}
+                          className={`flex items-center gap-1 rounded-full border px-3 py-1 text-[11.5px] font-semibold transition-colors ${capSel.borrador === valor
+                            ? valor
+                              ? 'border-amber-400/40 bg-amber-400/10 text-amber-300'
+                              : 'border-emerald-400/40 bg-emerald-400/10 text-emerald-300'
+                            : 'border-white/[0.07] text-neutral-500 hover:text-neutral-200'
+                            }`}
                         >
                           <i className={`ti ${icono}`} /> {texto}
                         </button>

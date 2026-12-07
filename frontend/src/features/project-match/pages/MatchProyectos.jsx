@@ -1,3 +1,4 @@
+import AvatarUsuario from '@/shared/mascota/AvatarUsuario';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -24,8 +25,6 @@ import {
 } from '@/features/project-match/api/matchingProyecto.api';
 import { listarEtiquetas } from '@/shared/api/etiqueta.api';
 import {
-  getInitials,
-  avatarColor,
   etiquetaColor,
   ModalidadChip,
   EstadoPostulacionChip,
@@ -64,7 +63,6 @@ const REGLAS_MATCH = [
   'Respeta a todos: las faltas de respeto se pueden reportar.',
 ];
 
-// Panel derecho explicativo (se despliega/oculta como en los demás módulos)
 function InfoMatch() {
   return (
     <>
@@ -200,9 +198,6 @@ export default function MatchProyectos() {
     recargarMisPostulaciones();
   }
 
-  // abre el detalle de un proyecto como una navegación real (queda en el historial de
-  // verdad), así "Volver" y el botón "atrás" del navegador siempre funcionan como se
-  // espera, incluso después de salir a ver el perfil de alguien y regresar.
   function abrirDetalle(proyectoId, { conIntegrantes = false } = {}) {
     const params = new URLSearchParams();
     params.set('proyecto', proyectoId);
@@ -211,7 +206,7 @@ export default function MatchProyectos() {
   }
 
   function handleVerDetalle(proyecto) {
-    setProyectoDetalle(proyecto); // optimista: se muestra al toque, sin esperar el fetch
+    setProyectoDetalle(proyecto);
     abrirDetalle(proyecto.id);
   }
 
@@ -271,9 +266,7 @@ export default function MatchProyectos() {
     }
   }
 
-  // vuelve a pedir el proyecto y refresca lo que esté mostrando ahora mismo (detalle
-  // y/o modal de integrantes), sin navegar a ningún lado — para usar después de editar,
-  // aceptar/rechazar postulaciones, o expulsar/agregar integrantes.
+
   async function refrescarDetalle(proyectoId) {
     try {
       const p = await obtenerProyecto(proyectoId);
@@ -285,8 +278,6 @@ export default function MatchProyectos() {
     }
   }
 
-  // abre el formulario de entregables finales. Se pide el proyecto completo antes,
-  // porque las listas no traen el informe (PDF) que ya pudo haberse subido.
   async function abrirEntregables(proyecto) {
     try {
       const completo = await obtenerProyecto(proyecto.id);
@@ -297,9 +288,6 @@ export default function MatchProyectos() {
     }
   }
 
-  // el estado de la vista (qué detalle está abierto, si el modal de integrantes está
-  // abierto encima) vive en la URL en vez de solo en memoria, así sobrevive a salir a
-  // ver el perfil de alguien y volver con "atrás" (o remontar el componente).
   useEffect(() => {
     const proyectoId = searchParams.get('proyecto');
     const panel = searchParams.get('panel');
@@ -388,8 +376,8 @@ export default function MatchProyectos() {
                 key={t.id}
                 onClick={() => setTab(t.id)}
                 className={`-mb-px flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2.5 text-[12.5px] font-medium transition sm:px-4 sm:py-3 sm:text-[13px] ${tab === t.id
-                    ? 'border-pink-500 font-semibold text-pink-500'
-                    : 'border-transparent text-neutral-500 hover:text-neutral-300'
+                  ? 'border-pink-500 font-semibold text-pink-500'
+                  : 'border-transparent text-neutral-500 hover:text-neutral-300'
                   }`}
               >
                 <i className={`ti ${t.icon} text-[15px]`} />
@@ -437,10 +425,6 @@ export default function MatchProyectos() {
             />
           )}
 
-          {/* las 5 pestañas quedan SIEMPRE montadas (solo se ocultan con CSS) para que su estado
-            y sus datos ya cargados no se pierdan/reinicien al cambiar de pestaña, ver el detalle
-            de un proyecto, o volver a Descubrir — antes esta sección se desmontaba por completo
-            cada vez que se abría un detalle, reiniciando la cola de swipes de Descubrir */}
           <div
             style={{
               display:
@@ -658,12 +642,8 @@ function FilterDropdown({
 
   function calcularPosicion() {
     const rect = btnRef.current.getBoundingClientRect();
-    // por defecto se alinea a la derecha del botón, pero si el botón está muy cerca
-    // del borde izquierdo (ej. con el sidebar colapsado) eso deja el menú con
-    // coordenada negativa y se corta; en ese caso se alinea a la izquierda del botón.
     let left = rect.right - MENU_WIDTH;
     if (left < 8) left = rect.left;
-    // tampoco debe salirse por la derecha de la ventana
     if (left + MENU_WIDTH > window.innerWidth - 8)
       left = window.innerWidth - MENU_WIDTH - 8;
     return { top: rect.bottom + 6, left };
@@ -733,8 +713,8 @@ function FilterDropdown({
                       setOpen(false);
                     }}
                     className={`flex cursor-pointer items-center gap-2 px-3.5 py-2 text-[13px] transition hover:bg-white/[0.04] ${sec.selected === opt.value
-                        ? 'text-pink-500'
-                        : 'text-neutral-400'
+                      ? 'text-pink-500'
+                      : 'text-neutral-400'
                       }`}
                   >
                     {opt.label}
@@ -755,7 +735,20 @@ function FilterDropdown({
   );
 }
 
-function EtiquetaFilterDropdown({ selectedIds, onChange }) {
+//* quita tildes y mayúsculas para que "analisis" encuentre "Análisis de Datos"
+const normalizarTexto = (t) =>
+  (t || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+
+function EtiquetaFilterDropdown({
+  selectedIds,
+  onChange,
+  modo = 'alguna',
+  onModoChange,
+}) {
   const [open, setOpen] = useState(false);
   const [coords, setCoords] = useState({ top: 0, left: 0 });
   const [etiquetas, setEtiquetas] = useState([]);
@@ -815,14 +808,32 @@ function EtiquetaFilterDropdown({ selectedIds, onChange }) {
     else onChange([...selectedIds, id]);
   }
 
+  const consulta = normalizarTexto(busqueda);
   const filtradas = etiquetas.filter((et) =>
-    et.nombre.toLowerCase().includes(busqueda.trim().toLowerCase()),
+    normalizarTexto(et.nombre).includes(consulta),
+  );
+  //* las etiquetas ya elegidas van primero, para verlas y quitarlas sin buscar
+  const seleccionadasLista = etiquetas.filter((et) =>
+    selectedIds.includes(et.id),
   );
   const porTipo = filtradas.reduce((acc, et) => {
     const tipo = et.tipo || 'Otras';
     (acc[tipo] ||= []).push(et);
     return acc;
   }, {});
+  if (!consulta && seleccionadasLista.length > 0) {
+    //* se muestran arriba como grupo propio, y se quitan de su grupo para no repetirlas
+    for (const tipo of Object.keys(porTipo)) {
+      porTipo[tipo] = porTipo[tipo].filter((et) => !selectedIds.includes(et.id));
+      if (porTipo[tipo].length === 0) delete porTipo[tipo];
+    }
+  }
+  const grupos = [
+    ...(!consulta && seleccionadasLista.length > 0
+      ? [['Seleccionadas', seleccionadasLista]]
+      : []),
+    ...Object.entries(porTipo),
+  ];
 
   return (
     <div className='flex-shrink-0'>
@@ -861,13 +872,41 @@ function EtiquetaFilterDropdown({ selectedIds, onChange }) {
               </div>
             </div>
 
+            {selectedIds.length > 1 && onModoChange && (
+              <div className='px-3 pb-2'>
+                <div className='flex rounded-[8px] border border-white/[0.07] bg-[#232329] p-0.5 text-[11px] font-medium'>
+                  {[
+                    { value: 'alguna', label: 'Alguna' },
+                    { value: 'todas', label: 'Todas' },
+                  ].map((op) => (
+                    <button
+                      key={op.value}
+                      type='button'
+                      onClick={() => onModoChange(op.value)}
+                      className={`flex-1 rounded-[6px] py-1 transition ${modo === op.value
+                        ? 'bg-pink-500/20 text-pink-300'
+                        : 'text-neutral-500 hover:text-neutral-200'
+                        }`}
+                    >
+                      {op.label}
+                    </button>
+                  ))}
+                </div>
+                <p className='mt-1 px-0.5 text-[10.5px] text-neutral-600'>
+                  {modo === 'todas'
+                    ? 'Proyectos que tengan todas las etiquetas elegidas.'
+                    : 'Proyectos que tengan al menos una de las etiquetas elegidas.'}
+                </p>
+              </div>
+            )}
+
             <div className='flex-1 overflow-y-auto px-3 pb-2'>
               {filtradas.length === 0 && (
                 <p className='py-3 text-center text-[12px] text-neutral-600'>
                   Sin resultados
                 </p>
               )}
-              {Object.entries(porTipo).map(([tipo, ets]) => (
+              {grupos.map(([tipo, ets]) => (
                 <div
                   key={tipo}
                   className='mb-2.5'
@@ -888,8 +927,8 @@ function EtiquetaFilterDropdown({ selectedIds, onChange }) {
                           <button
                             onClick={() => toggle(et.id)}
                             className={`rounded-full border px-2 py-1 text-[11px] font-medium transition ${seleccionada
-                                ? `${c.bg} ${c.text} ${c.border}`
-                                : 'border-white/[0.07] text-neutral-400 hover:border-white/[0.16] hover:text-neutral-100'
+                              ? `${c.bg} ${c.text} ${c.border}`
+                              : 'border-white/[0.07] text-neutral-400 hover:border-white/[0.16] hover:text-neutral-100'
                               }`}
                           >
                             {seleccionada && (
@@ -951,6 +990,7 @@ function ExplorarTab({
   const [filtroEstado, setFiltroEstado] = useState('');
   const [filtroModalidad, setFiltroModalidad] = useState('');
   const [filtroEtiquetas, setFiltroEtiquetas] = useState([]);
+  const [modoEtiquetas, setModoEtiquetas] = useState('alguna');
   const [orden, setOrden] = useState('recientes');
 
   const cargar = useCallback(async () => {
@@ -961,6 +1001,7 @@ function ExplorarTab({
         estado: filtroEstado || undefined,
         modalidad: filtroModalidad || undefined,
         etiquetas: filtroEtiquetas.length ? filtroEtiquetas : undefined,
+        modoEtiquetas,
         limite: 60,
       });
       setProyectos(data.datos);
@@ -969,7 +1010,7 @@ function ExplorarTab({
     } finally {
       setLoading(false);
     }
-  }, [filtroEstado, filtroModalidad, filtroEtiquetas]);
+  }, [filtroEstado, filtroModalidad, filtroEtiquetas, modoEtiquetas]);
 
   useEffect(() => {
     cargar();
@@ -1045,6 +1086,8 @@ function ExplorarTab({
         <EtiquetaFilterDropdown
           selectedIds={filtroEtiquetas}
           onChange={setFiltroEtiquetas}
+          modo={modoEtiquetas}
+          onModoChange={setModoEtiquetas}
         />
       </FilterRow>
 
@@ -1140,7 +1183,7 @@ function TarjetaProyectoBase({
   return (
     <div className='flex overflow-hidden rounded-2xl border border-white/[0.06] bg-[#1E1E24] transition hover:border-white/[0.12]'>
       {/* columna de acento */}
-      <div className='flex w-[54px] flex-shrink-0 flex-col items-center gap-2 border-r border-white/[0.06] bg-white/[0.015] py-4'>
+      <div className='flex w-10 flex-shrink-0 flex-col items-center gap-2 border-r border-white/[0.06] bg-white/[0.015] py-3 sm:w-[54px] sm:py-4'>
         <div
           title={titulo}
           className={`flex h-9 w-9 items-center justify-center rounded-[10px] ${clase}`}
@@ -1149,7 +1192,7 @@ function TarjetaProyectoBase({
         </div>
       </div>
 
-      <div className='min-w-0 flex-1 p-4'>
+      <div className='min-w-0 flex-1 p-3 sm:p-4'>
         {/* meta: modalidad · creador · tiempo */}
         <div className='mb-2.5 flex flex-wrap items-center gap-1.5 text-[11.5px] text-neutral-500'>
           <ModalidadChip modalidad={p.modalidad} />
@@ -1164,7 +1207,7 @@ function TarjetaProyectoBase({
           <span>· {tiempoRelativo(p.fecha_creacion)}</span>
         </div>
 
-        <div className='mb-1 text-[15px] font-bold leading-snug text-neutral-100'>
+        <div className='mb-1 break-words text-[15px] font-bold leading-snug text-neutral-100'>
           {onAbrir ? (
             <button
               type='button'
@@ -1178,7 +1221,7 @@ function TarjetaProyectoBase({
           )}
         </div>
 
-        <p className='mb-2.5 line-clamp-2 text-[12.5px] leading-relaxed text-neutral-400'>
+        <p className='mb-2.5 line-clamp-2 break-words text-[12.5px] leading-relaxed text-neutral-400'>
           {p.descripcion}
         </p>
 
@@ -1206,7 +1249,7 @@ function TarjetaProyectoBase({
         {extra}
 
         <div className='flex flex-wrap items-center justify-between gap-2.5 border-t border-white/[0.06] pt-3'>
-          <div className='flex items-center gap-4 text-[11.5px] text-neutral-600'>
+          <div className='flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11.5px] text-neutral-600'>
             <VotoProyecto proyecto={p} />
             <span
               title='Comentarios'
@@ -1224,25 +1267,20 @@ function TarjetaProyectoBase({
             {p.integrantes?.length > 0 && (
               <div className='flex items-center'>
                 {p.integrantes.slice(0, 4).map((i, idx) => {
-                  const iav = avatarColor(i.usuario_id);
                   return (
-                    <div
+                    <AvatarUsuario
                       key={i.usuario_id}
                       title={i.nombre_usuario}
                       style={{
                         marginLeft: idx === 0 ? 0 : -6,
                         zIndex: 5 - idx,
-                      }}
-                      className={`flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border-2 border-[#1E1E24] text-[7.5px] font-bold ${iav.bg} ${iav.text}`}
-                    >
-                      {getInitials(i.nombre_usuario)}
-                    </div>
+                      }} usuario={i} className='h-5 w-5 border-2 border-[#1E1E24]' />
                   );
                 })}
               </div>
             )}
           </div>
-          <div className='flex flex-wrap items-center gap-2'>
+          <div className='flex w-full flex-wrap items-center gap-2 sm:w-auto'>
             {accionesDerecha}
           </div>
         </div>
@@ -1292,8 +1330,8 @@ function ProyectoCard({
           <button
             onClick={onToggleFavorito}
             className={`inline-flex items-center gap-1.5 rounded-[10px] border px-3.5 py-1.5 text-[12px] font-medium transition ${esFavorito
-                ? 'border-pink-500/40 bg-pink-500/10 text-pink-500'
-                : 'border-white/[0.07] text-neutral-400 hover:text-neutral-100'
+              ? 'border-pink-500/40 bg-pink-500/10 text-pink-500'
+              : 'border-white/[0.07] text-neutral-400 hover:text-neutral-100'
               }`}
           >
             <i className='ti ti-bookmark text-[13px]' />
@@ -1462,8 +1500,8 @@ function MisProyectosTab({
           <button
             onClick={() => setSub('creados')}
             className={`rounded-[8px] px-3.5 py-1.5 text-[12.5px] font-medium transition ${sub === 'creados'
-                ? 'bg-pink-500 text-white'
-                : 'text-neutral-400 hover:text-neutral-100'
+              ? 'bg-pink-500 text-white'
+              : 'text-neutral-400 hover:text-neutral-100'
               }`}
           >
             Creados <span className='opacity-70'>({creados.length})</span>
@@ -1471,8 +1509,8 @@ function MisProyectosTab({
           <button
             onClick={() => setSub('participa')}
             className={`rounded-[8px] px-3.5 py-1.5 text-[12.5px] font-medium transition ${sub === 'participa'
-                ? 'bg-pink-500 text-white'
-                : 'text-neutral-400 hover:text-neutral-100'
+              ? 'bg-pink-500 text-white'
+              : 'text-neutral-400 hover:text-neutral-100'
               }`}
           >
             Participo <span className='opacity-70'>({participa.length})</span>
@@ -1801,7 +1839,7 @@ function MisPostulacionesTab({
               key={p.id}
               className='flex overflow-hidden rounded-2xl border border-white/[0.06] bg-[#1E1E24] transition hover:border-white/[0.12]'
             >
-              <div className='flex w-[54px] flex-shrink-0 flex-col items-center gap-2 border-r border-white/[0.06] bg-white/[0.015] py-4'>
+              <div className='flex w-10 flex-shrink-0 flex-col items-center gap-2 border-r border-white/[0.06] bg-white/[0.015] py-3 sm:w-[54px] sm:py-4'>
                 <div
                   title={titulo}
                   className={`flex h-9 w-9 items-center justify-center rounded-[10px] ${clase}`}
@@ -1810,7 +1848,7 @@ function MisPostulacionesTab({
                 </div>
               </div>
 
-              <div className='min-w-0 flex-1 p-4'>
+              <div className='min-w-0 flex-1 p-3 sm:p-4'>
                 <div className='mb-1.5 flex items-start justify-between gap-3'>
                   <div className='text-[15px] font-bold leading-snug text-neutral-100'>
                     {p.titulo_proyecto}

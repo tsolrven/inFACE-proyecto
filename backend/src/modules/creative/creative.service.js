@@ -18,7 +18,11 @@ import {
 } from '../../shared/content/contentRegistry.js';
 import { obtenerEnriquecimiento } from '../../shared/content/contentEnrichment.js';
 import { esStaff } from '../../shared/auth/permissions.js';
-import { AUTOR_PUBLICO_SELECT } from '../../shared/content/selects.js';
+import {
+  AUTOR_PUBLICO_SELECT,
+  AUTOR_CON_AVATAR_SELECT,
+  formatearAutorConAvatar,
+} from '../../shared/content/selects.js';
 import {
   INCLUDE_HASHTAGS,
   resolverHashtags,
@@ -38,7 +42,7 @@ const TIPOS_CON_CAPITULOS = ['historia', 'guion'];
 const TIPOS_CON_PERSONAJES = ['guion', 'audiovisual', 'historia'];
 
 const INCLUDE_LISTA = {
-  autor: { select: AUTOR_PUBLICO_SELECT },
+  autor: { select: AUTOR_CON_AVATAR_SELECT },
   guion: { select: { id: true, titulo: true } },
   hashtags: INCLUDE_HASHTAGS,
   personajes: { select: { id: true, imagen_id: true }, orderBy: ORDEN },
@@ -109,10 +113,7 @@ function formatearObra(
     esta_guardado,
     creado_en: obra.creado_en,
     editado_en: obra.editado_en,
-    autor: {
-      id: obra.autor.id,
-      nombre_usuario: obra.autor.perfil?.nombre_usuario,
-    },
+    autor: formatearAutorConAvatar(obra.autor),
     hashtags: nombresDeHashtags(obra.hashtags),
     archivos: archivos
       .filter((a) => !especiales.has(a.id))
@@ -607,7 +608,6 @@ async function actualizarObra(id, usuario_id, datos) {
   return obtenerObra(id, usuario_id);
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
-// `respuesta`: mensaje del moderador al cerrar los reportes (pantalla de reportes)
 async function eliminarObra(id, usuario_id, rol, { respuesta = null } = {}) {
   const obra = await prisma.obra.findUnique({ where: { id } });
   if (!obra) throw new NotFoundError('Obra');
@@ -632,12 +632,11 @@ async function eliminarObra(id, usuario_id, rol, { respuesta = null } = {}) {
         revisor_id: usuario_id,
         respuesta,
       });
-      await tx.obra.delete({ where: { id } }); // hashtags, capítulos y personajes caen por cascade
+      await tx.obra.delete({ where: { id } });
       return resultado;
     },
   );
 
-  // después del commit: ni el correo ni el disco pueden revertir el borrado
   notificarReportesCerrados(reportes_a_notificar);
   await borrarArchivosFisicos(archivos);
   logger.info('Obra eliminada', { obra_id: id, eliminado_por: usuario_id });
@@ -890,8 +889,7 @@ async function listarComentariosDeParrafos(obra_id, usuario_id, rol) {
   }
   if (porParrafo.size === 0) return [];
 
-  // lo que este usuario reportó no se lista; lo que está en cuarentena
-  // tampoco, salvo para su autor y el staff (igual que en el hilo)
+
   const [reportados, cuarentena] = await Promise.all([
     idsReportadosPor(usuario_id, 'comentario'),
     esStaff(rol) ? [] : idsEnCuarentena('comentario'),

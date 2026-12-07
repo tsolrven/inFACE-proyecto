@@ -123,10 +123,10 @@ const registerSchema = z.object({
     .string({ error: ERROR_MESSAGES.codigo.required })
     .trim()
     .regex(/^\d{6}$/, ERROR_MESSAGES.codigo.invalid),
-    
+
   etiqueta_ids: z
     .array(z.string().uuid('Etiqueta inválida'))
-    .max(15, 'Puedes seleccionar como máximo 15 intereses')
+    .max(100, 'Seleccionaste demasiados intereses')
     .optional()
     .default([]),
 

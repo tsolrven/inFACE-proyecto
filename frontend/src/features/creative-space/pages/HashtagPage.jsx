@@ -8,13 +8,13 @@ import { rutas } from '@/features/creative-space/utils/espacios';
 
 export default function HashtagPage() {
   const { nombre } = useParams();
-  const resetFiltros = useCreativeFiltrosStore((s) => s.resetFiltros);
+  const entrarContexto = useCreativeFiltrosStore((s) => s.entrarContexto);
   const setFiltro = useCreativeFiltrosStore((s) => s.setFiltro);
   const busqueda = useCreativeFiltrosStore((s) => s.filtros.busqueda);
 
   useEffect(() => {
-    resetFiltros();
-  }, [nombre, resetFiltros]);
+    entrarContexto(`hashtag:${nombre}`);
+  }, [nombre, entrarContexto]);
 
   return (
     <div className='flex h-full flex-1 flex-col overflow-hidden'>
