@@ -8,6 +8,7 @@ async function votarContenido(req, res, next) {
 
     const resultado = await votar({
       usuario_id: req.usuario.id,
+      rol: req.usuario.rol,
       contenido_id,
       tipo_contenido,
       tipo, // up/down

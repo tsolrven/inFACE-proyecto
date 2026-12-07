@@ -39,7 +39,7 @@ export default function MaterialFeed({
         titulo: `No hay materiales con #${hashtag}`,
         detalle: hayOtrosFiltros
           ? 'Prueba quitando algún filtro.'
-          : 'Nadie ha usado este hashtag en materiales de tu carrera.',
+          : 'Nadie ha usado este hashtag en materiales de esta carrera.',
       }
     : hayOtrosFiltros
       ? {

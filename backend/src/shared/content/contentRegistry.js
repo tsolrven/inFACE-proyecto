@@ -58,6 +58,8 @@ const CONTENT_REGISTRY = {
     adjuntos: {
       max: 10,
       extensiones: ['.jpg', '.jpeg', '.png', '.webp', '.gif'],
+      // subir o quitar una imagen después de publicar cuenta como edición
+      marcaEdicion: true,
     },
   },
   anuncio: {

@@ -20,6 +20,7 @@ const ICONOS = {
   parrafo_comentado: 'ti-message-dots',
   respuesta_recibida: 'ti-corner-down-right',
   hilo_respuesta: 'ti-message-circle-2',
+  respuesta_aceptada: 'ti-circle-check',
   apunte_comentario: 'ti-message-circle-2',
   anuncio_comentario: 'ti-message-circle-2',
   producto_pregunta: 'ti-message-question',

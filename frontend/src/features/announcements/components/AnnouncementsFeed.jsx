@@ -95,7 +95,7 @@ export default function AnnouncementsFeed({
         titulo: `No hay anuncios con #${hashtag}`,
         detalle: hayOtrosFiltros
           ? 'Prueba quitando algún filtro.'
-          : 'Nadie ha usado este hashtag en los anuncios de tu carrera.',
+          : 'Nadie ha usado este hashtag en los anuncios de esta carrera.',
       }
     : hayOtrosFiltros
       ? {

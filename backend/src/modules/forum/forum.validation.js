@@ -47,11 +47,16 @@ const crearHiloSchema = z.object({
 });
 // ─────────────────────────────────────────────────────────────────────────────
 // El ramo no se puede cambiar: z.object descarta `ramo_id` si llega en el PATCH.
-const actualizarHiloSchema = z.object({
-  titulo: tituloSchema.optional(),
-  contenido: contenidoSchema,
-  hashtags: hashtagsSchema,
-});
+const actualizarHiloSchema = z
+  .object({
+    titulo: tituloSchema.optional(),
+    contenido: contenidoSchema,
+    hashtags: hashtagsSchema,
+  })
+  // sin ningún campo no hay nada que editar (y no debe marcar "editado")
+  .refine((datos) => Object.values(datos).some((v) => v !== undefined), {
+    message: 'No hay cambios para guardar',
+  });
 // ─────────────────────────────────────────────────────────────────────────────
 const listarHilosQuerySchema = paginacionQuerySchema.extend({
   carrera_id: z.string().uuid('El id de la carrera no es válido').optional(),
@@ -82,9 +87,6 @@ const aceptarRespuestaSchema = z.object({
 });
 // ─────────────────────────────────────────────────────────────────────────────
 export {
-  TITULO_MIN,
-  TITULO_MAX,
-  CONTENIDO_MAX,
   crearHiloSchema,
   actualizarHiloSchema,
   listarHilosQuerySchema,

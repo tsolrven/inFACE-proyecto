@@ -7,6 +7,7 @@ import {
 } from '../../errors/appError.js';
 import logger from '../../lib/logger.js';
 import {
+  obtenerEntradaRegistro,
   obtenerPropietarioContenido,
   obtenerConfigAdjuntos,
   bloquearContenido,
@@ -37,6 +38,18 @@ function datosArchivo(file) {
     tipo_mime,
     tamanio: file.size,
   };
+}
+// ────────────────────────────────────────────────────────────────────────────────────────
+// Si el tipo lo pide (adjuntos.marcaEdicion), subir o quitar un archivo cuenta
+// como editar la publicación: así no se pueden cambiar las imágenes sin dejar
+// rastro. Va dentro de la transacción, después de bloquearContenido.
+async function marcarEdicionPorArchivos(tx, tipo_contenido, contenido_id) {
+  const entrada = obtenerEntradaRegistro(tipo_contenido);
+  if (!entrada.adjuntos?.marcaEdicion) return;
+  await tx[entrada.modelName].update({
+    where: { id: contenido_id },
+    data: { editado_en: new Date() },
+  });
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
 async function subirArchivo({ tipo_contenido, contenido_id, file, usuario }) {
@@ -74,9 +87,11 @@ async function subirArchivo({ tipo_contenido, contenido_id, file, usuario }) {
       throw new BadRequestError(`No puedes subir más de ${max} archivos`);
     }
 
-    return tx.archivo.create({
+    const creado = await tx.archivo.create({
       data: { tipo_contenido, contenido_id, ...datos },
     });
+    await marcarEdicionPorArchivos(tx, tipo_contenido, contenido_id);
+    return creado;
   });
 
   logger.info('Archivo subido', {
@@ -157,6 +172,11 @@ async function eliminarArchivo(id, usuario) {
 
     await ejecutarAlQuitarArchivo(tx, vigente);
     await tx.archivo.delete({ where: { id } });
+    await marcarEdicionPorArchivos(
+      tx,
+      archivo.tipo_contenido,
+      archivo.contenido_id,
+    );
   });
 
   await borrarArchivosFisicos([archivo]);

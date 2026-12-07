@@ -77,11 +77,24 @@ async function formatearHilos(hilos, usuario_id, { extracto = false } = {}) {
 // ids de hilos cuyo título o contenido (la descripción, en Markdown) contiene
 // el texto, sin mayúsculas ni tildes. Los adjuntos del foro son solo imágenes:
 // su nombre de archivo no se busca.
-async function idsPorBusquedaTexto(texto) {
-  const filas = await prisma.$queryRaw`
-    SELECT h.id
-    FROM "hilos" h
-    WHERE ${condicionTexto(['h.titulo', 'h.contenido'], texto)}`;
+// Con `carrera_id`, solo hilos de ramos de esa carrera: así el IN (...) que
+// arma aplicarBusqueda no trae ids de toda la facultad. Sin él (alcance
+// facultad o guardados), busca en todos.
+async function idsPorBusquedaTexto(texto, carrera_id = null) {
+  const coincide = condicionTexto(['h.titulo', 'h.contenido'], texto);
+  const filas = carrera_id
+    ? await prisma.$queryRaw`
+        SELECT h.id
+        FROM "hilos" h
+        WHERE ${coincide}
+          AND EXISTS (
+            SELECT 1 FROM "ramos_carreras" rc
+            WHERE rc.ramo_id = h.ramo_id AND rc.carrera_id = ${carrera_id}
+          )`
+    : await prisma.$queryRaw`
+        SELECT h.id
+        FROM "hilos" h
+        WHERE ${coincide}`;
   return filas.map((f) => f.id);
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
@@ -99,7 +112,7 @@ async function listarHilos({
 }) {
   const facultad = alcance === 'facultad';
   if (!carrera_id && !facultad) {
-    return { hilos: [], total: 0, pagina, paginas: 0 };
+    return { hilos: [], total: 0 };
   }
 
   const where = facultad
@@ -119,7 +132,7 @@ async function listarHilos({
   const hayResultados = await aplicarBusqueda(
     where,
     interpretarBusqueda(busqueda),
-    idsPorBusquedaTexto,
+    (texto) => idsPorBusquedaTexto(texto, facultad ? null : carrera_id),
   );
   if (!hayResultados) {
     return { hilos: [], total: 0, pagina, paginas: 0 };
@@ -145,8 +158,6 @@ async function listarHilos({
   return {
     hilos: await formatearHilos(hilos, usuario_id, { extracto: true }),
     total,
-    pagina,
-    paginas: Math.ceil(total / limite),
   };
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
@@ -285,13 +296,31 @@ async function eliminarHilo(id, usuario_id, rol, { respuesta = null } = {}) {
   logger.info('Hilo eliminado', { hilo_id: id, eliminado_por: usuario_id });
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
+const TIPO_AVISO_ACEPTADA = 'respuesta_aceptada';
+
+// El aviso de respuesta aceptada refleja el estado actual del hilo: se borra el
+// anterior (a quien sea) antes de crear uno nuevo, y también al desmarcar.
+async function borrarAvisoAceptada(tx, hilo_id) {
+  await tx.notificacion.deleteMany({
+    where: {
+      tipo: TIPO_AVISO_ACEPTADA,
+      enlace: { startsWith: `/foro-por-ramos/${hilo_id}?` },
+    },
+  });
+}
+// ────────────────────────────────────────────────────────────────────────────────────────
 // Solo el autor del hilo acepta o desmarca (ni el superadmin, igual que la política
 // de que staff solo elimina). Aceptar otra respuesta reemplaza la anterior.
 async function aceptarRespuesta(hilo_id, comentario_id, usuario_id) {
   return prisma.$transaction(async (tx) => {
     const hilo = await tx.hilo.findUnique({
       where: { id: hilo_id },
-      select: { id: true, autor_id: true, respuesta_aceptada_id: true },
+      select: {
+        id: true,
+        autor_id: true,
+        titulo: true,
+        respuesta_aceptada_id: true,
+      },
     });
     if (!hilo) throw new NotFoundError('Hilo');
     if (hilo.autor_id !== usuario_id) {
@@ -330,6 +359,21 @@ async function aceptarRespuesta(hilo_id, comentario_id, usuario_id) {
       where: { id: hilo_id },
       data: { respuesta_aceptada_id: comentario_id },
     });
+
+    // aviso al autor de la respuesta (no si el autor del hilo acepta la suya)
+    await borrarAvisoAceptada(tx, hilo_id);
+    if (comentario.autor_id !== usuario_id) {
+      await tx.notificacion.create({
+        data: {
+          usuario_id: comentario.autor_id,
+          tipo: TIPO_AVISO_ACEPTADA,
+          titulo: 'Tu respuesta fue marcada como aceptada',
+          mensaje: `En el hilo «${hilo.titulo}».`,
+          enlace: `/foro-por-ramos/${hilo_id}?comentario=${comentario_id}`,
+        },
+      });
+    }
+
     return { respuesta_aceptada_id: comentario_id, resuelto: true };
   });
 }
@@ -347,9 +391,12 @@ async function desmarcarRespuestaAceptada(hilo_id, usuario_id) {
   }
 
   // idempotente: desmarcar un hilo sin respuesta aceptada no es un error
-  await prisma.hilo.update({
-    where: { id: hilo_id },
-    data: { respuesta_aceptada_id: null },
+  await prisma.$transaction(async (tx) => {
+    await tx.hilo.update({
+      where: { id: hilo_id },
+      data: { respuesta_aceptada_id: null },
+    });
+    await borrarAvisoAceptada(tx, hilo_id);
   });
   return { respuesta_aceptada_id: null, resuelto: false };
 }
@@ -506,5 +553,4 @@ export {
   eliminarHilo,
   aceptarRespuesta,
   desmarcarRespuestaAceptada,
-  formatearHilo,
 };

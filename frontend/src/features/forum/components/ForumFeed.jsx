@@ -65,7 +65,7 @@ export default function ForumFeed({
         titulo: `No hay hilos con #${hashtag}`,
         detalle: hayOtrosFiltros
           ? 'Prueba quitando algún filtro.'
-          : 'Nadie ha usado este hashtag en el foro de tu carrera.',
+          : 'Nadie ha usado este hashtag en el foro de esta carrera.',
       }
     : hayOtrosFiltros
       ? {

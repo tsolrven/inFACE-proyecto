@@ -7,10 +7,11 @@ import {
   obtenerEntradaRegistro
 } from '../content/contentRegistry.js';
 import { BadRequestError } from '../../errors/appError.js';
+import { revisarCuarentena } from '../moderation/reportesOcultos.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
 // Devuelve el estado final tras votar: { mensaje, votos_neto, mi_voto }.
 // El cliente muestra esto tal cual; no tiene que calcular nada.
-async function votar({ usuario_id, contenido_id, tipo_contenido, tipo }) {
+async function votar({ usuario_id, rol, contenido_id, tipo_contenido, tipo }) {
   if (
     tipo === 'down' &&
     obtenerEntradaRegistro(tipo_contenido)?.soloVotosPositivos
@@ -18,6 +19,12 @@ async function votar({ usuario_id, contenido_id, tipo_contenido, tipo }) {
     throw new BadRequestError('Este contenido no admite votos negativos');
   }
   await verificarContenidoExiste(tipo_contenido, contenido_id);
+  // en cuarentena: misma regla que su detalle y sus comentarios (autor,
+  // participantes y staff sí; el resto, 403)
+  await revisarCuarentena(tipo_contenido, contenido_id, {
+    id: usuario_id,
+    rol,
+  });
 
   const resultado = await prisma.$transaction(async (tx) => {
     // serializa los votos sobre este contenido (evita que el contador se desfase)
