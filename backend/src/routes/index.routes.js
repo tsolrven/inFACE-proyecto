@@ -22,6 +22,7 @@ import notificacionRoutes from '../shared/notifications/notifications.routes.js'
 import adminRoutes from './admin.routes.js';
 import solicitudCargoRoutes from '../modules/cargos/solicitudes.routes.js';
 import buscarRoutes from '../modules/search/search.routes.js';
+import sugerenciaRoutes from '../modules/suggestions/suggestions.routes.js';
 
 function routerApi(app) {
   const router = Router();
@@ -75,6 +76,7 @@ function routerApi(app) {
 
   // búsqueda global (transversal a todos los módulos)
   router.use('/buscar', buscarRoutes);
+  router.use('/sugerencias', sugerenciaRoutes);
 
   // notificaciones (transversal)
   router.use('/notificaciones', notificacionRoutes);

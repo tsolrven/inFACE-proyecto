@@ -156,6 +156,22 @@ const CONTENT_REGISTRY = {
       extensiones: ['.pdf', '.jpg', '.jpeg', '.png', '.webp'],
     },
   },
+  sugerencia: {
+    modelName: 'sugerencia',
+    tableName: 'sugerencias',
+    label: 'Sugerencia',
+    ownerField: 'usuario_id',
+    previewField: 'mensaje',
+    allowsComments: false,
+    interno: true,
+    // capturas de pantalla: solo las ve quien la envió y el superadmin.
+    // Debe coincidir con frontend/src/features/suggestions/api/sugerencias.api.js
+    adjuntos: {
+      max: 4,
+      maxBytes: 5 * 1024 * 1024,
+      extensiones: ['.jpg', '.jpeg', '.png', '.webp'],
+    },
+  },
   proyecto: {
     modelName: 'proyecto',
     tableName: 'proyectos',

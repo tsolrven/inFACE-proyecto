@@ -126,6 +126,13 @@ const reporteLimiter = crearLimiterPorUsuario({
   mensaje: 'Has enviado demasiados reportes. Intenta de nuevo más tarde.',
 });
 
+// sugerencias para el equipo
+const sugerenciaLimiter = crearLimiterPorUsuario({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  mensaje: 'Has enviado varias sugerencias seguidas. Intenta de nuevo en un rato.',
+});
+
 export {
   loginLimiter,
   recuperacionLimiter,
@@ -136,4 +143,5 @@ export {
   subidaLimiter,
   subidaMediosLimiter,
   reporteLimiter,
+  sugerenciaLimiter,
 };
