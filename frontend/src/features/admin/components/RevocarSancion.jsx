@@ -53,7 +53,6 @@ export default function RevocarSancion({ usuarioId, sancion }) {
       <div className='mt-2 flex justify-end'>
         <Button
           size='sm'
-          variant='danger'
           icon='ti-arrow-back-up'
           onClick={() => setAbierto(true)}
         >

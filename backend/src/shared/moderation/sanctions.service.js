@@ -300,6 +300,5 @@ export {
   revocarSancion,
   obtenerSancionesVigentes,
   listarSancionesDeUsuario,
-  estadoDeSancion,
   filtroVigente,
 };

@@ -15,10 +15,22 @@ const COLORES_VOTO = {
     hoverDown: 'enabled:hover:text-[#7B8CDE]',
   },
   foro: {
-    up: 'text-lime-400',
-    hoverUp: 'enabled:hover:text-lime-400',
-    down: 'text-[#B86BAE]',
-    hoverDown: 'enabled:hover:text-[#B86BAE]',
+    up: 'text-[#10B981]',
+    hoverUp: 'enabled:hover:text-[#10B981]',
+    down: 'text-[#C66C91]',
+    hoverDown: 'enabled:hover:text-[#C66C91]',
+  },
+  materiales: {
+    up: 'text-[#24A6C5]',
+    hoverUp: 'enabled:hover:text-[#24A6C5]',
+    down: 'text-[#C66C91]',
+    hoverDown: 'enabled:hover:text-[#C66C91]',
+  },
+  anuncios: {
+    up: 'text-[#D99A24]',
+    hoverUp: 'enabled:hover:text-[#D99A24]',
+    down: 'text-[#C66C91]',
+    hoverDown: 'enabled:hover:text-[#C66C91]',
   },
 };
 

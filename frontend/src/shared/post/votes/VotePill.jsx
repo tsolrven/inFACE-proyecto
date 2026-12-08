@@ -11,7 +11,7 @@ function FlechaVoto({ direccion, activo, className }) {
     <svg
       viewBox='0 0 24 24'
       className={className}
-      fill={activo ? 'currentColor' : 'none'}
+      fill={activo ? 'white' : 'none'}
       stroke='currentColor'
       strokeWidth={activo ? '0' : '2'}
       strokeLinecap='round'
@@ -23,8 +23,7 @@ function FlechaVoto({ direccion, activo, className }) {
 }
 
 // Paletas del voto activo (fondo y texto de la píldora) y del hover de cada
-// flecha. 'foro': lima y ciruela, con texto oscuro sobre lima (el blanco no
-// se lee). El resto de los módulos usa la predeterminada.
+// flecha. El resto de los módulos usa la predeterminada.
 const PALETAS = {
   predeterminado: {
     up: 'bg-[#FF6B35] text-white',
@@ -33,10 +32,10 @@ const PALETAS = {
     hoverDown: 'enabled:hover:text-[#5EC8F2]',
   },
   foro: {
-    up: 'bg-lime-400 text-[#0B0B0E]',   //aquí cambio el relleno del upvote
-    down: 'bg-[#8E4585] text-white',
-    hoverUp: 'enabled:hover:text-lime-300',
-    hoverDown: 'enabled:hover:text-[#B86BAE]',
+    up: 'bg-[#10B981] text-[#0B0B0E]',
+    down: 'bg-[#C66C91] text-[#0B0B0E]',
+    hoverUp: 'enabled:hover:text-[#10B981]',
+    hoverDown: 'enabled:hover:text-[#C66C91]',
   },
 };
 
@@ -73,10 +72,14 @@ export default function VotePill({
         <FlechaVoto
           direccion='up'
           activo={miVoto === 'up'}
-          className='h-4 w-4'
+          className={`h-4 w-4 ${miVoto ? 'text-white' : ''}`}
         />
       </button>
-      <span className='min-w-[10px] text-center text-xs font-bold leading-none'>
+      <span
+        className={`min-w-[10px] text-center text-xs font-bold leading-none ${
+          miVoto ? 'text-white' : ''
+        }`}
+      >
         {votosNeto}
       </span>
       <button
@@ -89,7 +92,7 @@ export default function VotePill({
         <FlechaVoto
           direccion='down'
           activo={miVoto === 'down'}
-          className='h-4 w-4'
+          className={`h-4 w-4 ${miVoto ? 'text-white' : ''}`}
         />
       </button>
     </div>

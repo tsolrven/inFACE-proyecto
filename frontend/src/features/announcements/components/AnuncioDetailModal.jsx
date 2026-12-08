@@ -159,6 +159,7 @@ export default function AnuncioDetailModal() {
               titulo='Comentarios'
               placeholder='Escribe un comentario...'
               textoVacio='Todavía no hay comentarios en este anuncio.'
+              coloresVoto='anuncios'
             />
           </div>
         </>

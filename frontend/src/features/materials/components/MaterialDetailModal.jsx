@@ -182,6 +182,7 @@ export default function MaterialDetailModal() {
               contenidoId={id}
               total={apunte.comentarios_count ?? 0}
               placeholder='Escribe un comentario o duda sobre este material...'
+              coloresVoto='materiales'
             />
           </div>
         </>

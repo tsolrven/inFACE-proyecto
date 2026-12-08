@@ -34,8 +34,11 @@ const OPCIONES = [
 
 // `referencia` = { tipo, id } del contenido reportado (opcional): permite
 // asociar la sanción a ese contenido. No apunta al reporte.
+// `vigentes` = { restriccion, suspension } que el usuario ya tiene en pie
+// (resumirSanciones): esos tipos no se ofrecen, el backend los rechazaría (409).
 export default function SancionForm({
   referencia = null,
+  vigentes = null,
   enviando = false,
   error = null,
   onSubmit,
@@ -58,8 +61,13 @@ export default function SancionForm({
       Number.isInteger(diasNumero) &&
       diasNumero >= DIAS_SANCION_MIN &&
       diasNumero <= DIAS_SANCION_MAX);
+  const yaVigente = (id) => !!vigentes?.[id];
+  // solo se marca cuando hay algo escrito: el campo vacío no es un error todavía
+  const diasInvalidos =
+    conDuracion && !permanente && dias.trim() !== '' && !duracionValida;
   const puedeEnviar =
     !enviando &&
+    !yaVigente(tipo) &&
     duracionValida &&
     motivoLimpio.length >= MOTIVO_SANCION_MIN &&
     motivoLimpio.length <= MOTIVO_SANCION_MAX;
@@ -87,17 +95,19 @@ export default function SancionForm({
       <div className='flex flex-col gap-2'>
         {OPCIONES.map((op) => {
           const activo = tipo === op.id;
+          const bloqueada = yaVigente(op.id);
           return (
             <button
               key={op.id}
               type='button'
               aria-pressed={activo}
+              disabled={bloqueada}
               onClick={() => elegirTipo(op.id)}
-              className={`flex items-start gap-3 rounded-xl border px-3.5 py-3 text-left transition-colors ${activo
+              className={`flex items-start gap-3 rounded-xl border px-3.5 py-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${activo
                   ? op.peligro
                     ? 'border-red-500/50 bg-red-500/[0.06]'
                     : 'border-pink-500/50 bg-pink-500/[0.06]'
-                  : 'border-white/[0.07] hover:border-white/[0.18]'
+                  : 'border-white/[0.07] enabled:hover:border-white/[0.18]'
                 }`}
             >
               <i
@@ -109,7 +119,9 @@ export default function SancionForm({
                   {op.titulo}
                 </span>
                 <span className='block text-[12px] text-neutral-500'>
-                  {op.detalle}
+                  {bloqueada
+                    ? 'Ya tiene una vigente: revócala primero.'
+                    : op.detalle}
                 </span>
               </span>
             </button>
@@ -150,8 +162,12 @@ export default function SancionForm({
               </label>
             )}
           </div>
-          <p className='mt-1 text-[11px] text-neutral-600'>
-            De {DIAS_SANCION_MIN} a {DIAS_SANCION_MAX} días.
+          <p
+            className={`mt-1 text-[11px] ${diasInvalidos ? 'text-red-400' : 'text-neutral-600'}`}
+          >
+            {diasInvalidos
+              ? `Escribe un número entero de ${DIAS_SANCION_MIN} a ${DIAS_SANCION_MAX} días.`
+              : `De ${DIAS_SANCION_MIN} a ${DIAS_SANCION_MAX} días.`}
           </p>
         </div>
       )}

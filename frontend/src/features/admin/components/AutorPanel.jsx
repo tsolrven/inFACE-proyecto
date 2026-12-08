@@ -41,7 +41,11 @@ function mensajeConfirmacion(nombre, payload) {
   if (payload.tipo === TIPOS_SANCION.RESTRICCION) {
     return `Se aplicará una restricción temporal ${duracion} a «${nombre}»: no podrá crear ni editar contenido mientras dure.\n\nRecibirá una notificación y un correo con el motivo.`;
   }
-  return `Se suspenderá la cuenta de «${nombre}» ${duracion}: no podrá iniciar sesión ni usar la plataforma.\n\nRecibirá un correo con el motivo.`;
+  // la permanente revoca los cargos (revocarCargosPorSuspension en el backend)
+  const cargos = payload.permanente
+    ? '\n\nTambién se revocarán sus cargos de CEE o tutor vigentes o por comenzar.'
+    : '';
+  return `Se suspenderá la cuenta de «${nombre}» ${duracion}: no podrá iniciar sesión ni usar la plataforma.\n\nRecibirá un correo con el motivo.${cargos}`;
 }
 
 // `referencia` = { tipo, id } del contenido reportado, si el panel se abre
@@ -187,6 +191,7 @@ export default function AutorPanel({
         <div className='mt-4'>
           <SancionForm
             referencia={referencia}
+            vigentes={resumen}
             enviando={aplicar.isPending}
             error={
               aplicar.isError

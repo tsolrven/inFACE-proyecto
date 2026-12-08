@@ -30,7 +30,8 @@ const MS_RESALTADO = 4000;
  *   clave de caché donde vive su árbol; no se repite en la lista normal.
  * - accionExtra: (comentario) => nodo, botón extra junto a "Responder".
  * - alEliminarComentario: (comentarioId, resultado) tras eliminar con éxito.
- * - coloresVoto: 'predeterminado' | 'foro', paleta de los votos (CommentActions).
+ * - coloresVoto: 'predeterminado' | 'foro' | 'materiales' | 'anuncios', paleta
+ *   de los votos (CommentActions).
  *
  * Si la URL trae ?comentario=ID, se muestra ese comentario con su contexto
  * (como el enlace permanente de Reddit) en lugar de la lista.
