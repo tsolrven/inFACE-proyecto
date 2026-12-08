@@ -15,6 +15,7 @@ import { normalizarHashtags, validarHashtags } from '@/shared/lib/hashtags';
 import { mensajeDeError } from '@/shared/lib/errores';
 import { mostrarToast } from '@/shared/stores/toastStore';
 import { avisoFallosArchivos } from '@/shared/api/archivos.api';
+import { MODULOS } from '@/shared/config/modulos';
 import { useCrearHilo, useEditarHilo } from '@/features/forum/hooks/useHilos';
 import {
   TITULO_MIN,
@@ -190,6 +191,7 @@ export default function HiloFormModal({
         open
         onClose={intentarCerrar}
         maxWidth='680px'
+        className={MODULOS.foro.color.tema}
       >
         <ModalHeader onClose={intentarCerrar}>
           <span className='text-[15px] font-semibold text-neutral-100'>

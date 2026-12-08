@@ -19,7 +19,7 @@ export default function CodeEditor({
   );
 
   return (
-    <div className='overflow-hidden rounded-[10px] border border-white/[0.07] bg-[#111114] transition-colors focus-within:border-pink-500/40'>
+    <div className='overflow-hidden rounded-[10px] border border-white/[0.07] bg-[#111114] transition-colors focus-within:border-acento/40'>
       <div className='flex items-center justify-between border-b border-white/[0.06] bg-white/[0.02] px-2.5 py-1.5'>
         <div className='flex items-center gap-1.5'>
           <i className='ti ti-code text-[12px] text-neutral-600' />

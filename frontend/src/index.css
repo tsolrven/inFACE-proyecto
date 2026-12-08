@@ -1,5 +1,51 @@
 @import 'tailwindcss';
 
+/* Color de acento de formularios y botón principal. */
+@theme {
+  --color-acento: var(--color-pink-500);
+  --color-acento-suave: var(--color-pink-300);
+  --color-acento-hover: #d43e56;
+  --color-acento-texto: #ffffff;
+  /* botón principal (Button primary): por defecto, rosado sólido */
+  --color-boton: var(--color-pink-500);
+  --color-boton-texto: #ffffff;
+  --color-boton-borde: var(--color-pink-500);
+  --color-boton-hover: #d43e56;
+}
+
+/* Botón principal SUAVE: fondo al 15 %, texto y borde del color
+   (mismo estilo que color.activo en modulos.js) */
+.acento-foro {
+  --color-acento: var(--color-emerald-400);
+  --color-acento-suave: var(--color-emerald-300);
+  --color-acento-hover: var(--color-emerald-300);
+  --color-acento-texto: #0b0b0e;
+  --color-boton: color-mix(in oklab, var(--color-emerald-400) 15%, transparent);
+  --color-boton-texto: var(--color-emerald-300);
+  --color-boton-borde: color-mix(in oklab, var(--color-emerald-400) 40%, transparent);
+  --color-boton-hover: color-mix(in oklab, var(--color-emerald-400) 25%, transparent);
+}
+.acento-materiales {
+  --color-acento: var(--color-cyan-400);
+  --color-acento-suave: var(--color-cyan-300);
+  --color-acento-hover: var(--color-cyan-300);
+  --color-acento-texto: #0b0b0e;
+  --color-boton: color-mix(in oklab, var(--color-cyan-400) 15%, transparent);
+  --color-boton-texto: var(--color-cyan-300);
+  --color-boton-borde: color-mix(in oklab, var(--color-cyan-400) 40%, transparent);
+  --color-boton-hover: color-mix(in oklab, var(--color-cyan-400) 25%, transparent);
+}
+.acento-anuncios {
+  --color-acento: var(--color-amber-400);
+  --color-acento-suave: var(--color-amber-300);
+  --color-acento-hover: var(--color-amber-300);
+  --color-acento-texto: #0b0b0e;
+  --color-boton: color-mix(in oklab, var(--color-amber-400) 15%, transparent);
+  --color-boton-texto: var(--color-amber-300);
+  --color-boton-borde: color-mix(in oklab, var(--color-amber-400) 40%, transparent);
+  --color-boton-hover: color-mix(in oklab, var(--color-amber-400) 25%, transparent);
+}
+
 /* scrollbar global */
 ::-webkit-scrollbar {
   width: 4px;

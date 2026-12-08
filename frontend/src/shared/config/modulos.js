@@ -15,6 +15,8 @@
 //   color.pildora   píldora de filtro activa
 //   color.hoverBoton    hover del botón de publicar de la barra (con ! de Tailwind)
 //   color.hoverTexto    hover de un ícono o botón de texto
+//   color.tema      clase de los modales de crear/editar del módulo: el color
+//                   de acento de formularios y del botón principal (index.css)
 //   color.hex       el mismo color en hexadecimal, para estilos en línea
 //                   (p. ej. la vista previa al compartir)
 //   banner          fondo del ícono y degradado del banner de la página
@@ -40,6 +42,7 @@ export const MODULOS = {
       hoverBoton:
         'enabled:hover:border-emerald-400/40! enabled:hover:bg-emerald-400/15 enabled:hover:text-emerald-300!',
       hoverTexto: 'enabled:hover:text-emerald-300',
+      tema: 'acento-foro',
     },
     banner: {
       iconBg: 'bg-emerald-400/10 border-emerald-400/30',
@@ -64,6 +67,7 @@ export const MODULOS = {
       hoverBoton:
         'enabled:hover:border-cyan-400/40! enabled:hover:bg-cyan-400/15 enabled:hover:text-cyan-300!',
       hoverTexto: 'enabled:hover:text-cyan-300',
+      tema: 'acento-materiales',
     },
     banner: {
       iconBg: 'bg-cyan-400/10 border-cyan-400/30',
@@ -88,6 +92,7 @@ export const MODULOS = {
       hoverBoton:
         'enabled:hover:border-amber-400/40! enabled:hover:bg-amber-400/15 enabled:hover:text-amber-300!',
       hoverTexto: 'enabled:hover:text-amber-300',
+      tema: 'acento-anuncios',
     },
     banner: {
       iconBg: 'bg-amber-400/10 border-amber-400/30',

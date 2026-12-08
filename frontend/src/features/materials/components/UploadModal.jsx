@@ -30,6 +30,7 @@ import {
 import { normalizarLinks } from '@/features/materials/utils/normalizarLinks';
 import { mensajeDeError } from '@/shared/lib/errores';
 import ConfirmDialog from '@/shared/components/ui/ConfirmDialog';
+import { MODULOS } from '@/shared/config/modulos';
 
 // Tiptap + ProseMirror solo se descargan al abrir el formulario
 const MarkdownEditor = lazy(() => import('@/shared/editor/MarkdownEditor'));
@@ -204,6 +205,7 @@ export default function UploadModal({ open, onClose, carreraId }) {
         open={open}
         onClose={intentarCerrar}
         maxWidth='560px'
+        className={MODULOS.materiales.color.tema}
       >
         <ModalHeader onClose={intentarCerrar}>
           <span className='text-[15px] font-semibold text-neutral-100'>
@@ -225,7 +227,7 @@ export default function UploadModal({ open, onClose, carreraId }) {
                 onClick={() => toggleFuente(t.value)}
                 className={`flex flex-1 flex-col items-center gap-1 rounded-[10px] border py-2.5 text-[11.5px] font-medium transition-colors ${
                   fuentes[t.value]
-                    ? 'border-pink-500/40 bg-pink-500/10 text-pink-500'
+                    ? 'border-acento/40 bg-acento/10 text-acento'
                     : 'border-white/[0.07] text-neutral-500 hover:border-white/[0.18] hover:text-neutral-200'
                 }`}
               >
@@ -334,7 +336,7 @@ export default function UploadModal({ open, onClose, carreraId }) {
                   <button
                     type='button'
                     onClick={agregarLink}
-                    className='self-start text-[11.5px] font-semibold text-pink-500 hover:opacity-75'
+                    className='self-start text-[11.5px] font-semibold text-acento hover:opacity-75'
                   >
                     <i className='ti ti-plus text-[12px]' /> Agregar otro link
                   </button>

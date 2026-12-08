@@ -3,7 +3,14 @@
 import { createPortal } from 'react-dom';
 import useModalBehavior from '@/shared/hooks/useModalBehavior';
 
-export default function Modal({ open, onClose, children, maxWidth = '520px' }) {
+// className: clases extra del panel (p. ej. el tema de color de un módulo)
+export default function Modal({
+  open,
+  onClose,
+  children,
+  maxWidth = '520px',
+  className = '',
+}) {
   useModalBehavior(open, onClose);
 
   if (!open) return null;
@@ -16,7 +23,7 @@ export default function Modal({ open, onClose, children, maxWidth = '520px' }) {
       }}
     >
       <div
-        className='w-full overflow-hidden rounded-2xl border border-white/10 bg-[#1E1E24] shadow-[0_20px_60px_rgba(0,0,0,0.55)]'
+        className={`w-full overflow-hidden rounded-2xl border border-white/10 bg-[#1E1E24] shadow-[0_20px_60px_rgba(0,0,0,0.55)] ${className}`}
         style={{ maxWidth }}
       >
         {children}

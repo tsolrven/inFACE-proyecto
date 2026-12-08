@@ -1,7 +1,8 @@
 //! BOTÓN GENÉRICO, SE USA EN CUALQUIER MÓDULO
 
 const VARIANTS = {
-  primary: 'bg-pink-500 text-white hover:bg-[#D43E56] border border-pink-500',
+  primary:
+    'bg-boton text-boton-texto hover:bg-boton-hover border border-boton-borde',
   secondary:
     'bg-transparent text-neutral-300 border border-white/[0.07] hover:border-white/[0.18] hover:text-neutral-100',
   ghost:

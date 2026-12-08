@@ -164,7 +164,7 @@ export default function SelectorRamo({
       {open && (
         <div className='mt-1.5 overflow-hidden rounded-[10px] border border-white/[0.07] bg-[#17171B]'>
           <div className='border-b border-white/[0.07] p-2'>
-            <div className='flex items-center gap-1.5 rounded-lg border border-white/[0.07] bg-white/[0.04] px-2.5 transition-colors focus-within:border-pink-500/40'>
+            <div className='flex items-center gap-1.5 rounded-lg border border-white/[0.07] bg-white/[0.04] px-2.5 transition-colors focus-within:border-acento/40'>
               <i className='ti ti-search text-[13px] text-neutral-600' />
               <input
                 ref={inputRef}
@@ -252,7 +252,7 @@ export default function SelectorRamo({
                       onClick={() => elegir(ramo)}
                       className={`flex w-full items-center gap-2 px-3.5 py-1.5 text-left text-[12.5px] transition-colors ${i === activo ? 'bg-white/[0.06]' : ''
                         } ${ramo.id === value
-                          ? 'font-semibold text-pink-500'
+                          ? 'font-semibold text-acento'
                           : 'text-neutral-400'
                         }`}
                     >

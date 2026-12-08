@@ -144,15 +144,15 @@ export default function ArchivosInput({
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
-          className={`flex flex-col items-center gap-1.5 rounded-[10px] border border-dashed px-4 py-4 text-center transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-pink-500 ${lleno
+          className={`flex flex-col items-center gap-1.5 rounded-[10px] border border-dashed px-4 py-4 text-center transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-acento ${lleno
               ? 'cursor-not-allowed border-white/[0.07] opacity-60'
               : arrastrando
-                ? 'cursor-copy border-pink-500/60 bg-pink-500/[0.06]'
+                ? 'cursor-copy border-acento/60 bg-acento/[0.06]'
                 : 'cursor-pointer border-white/[0.12] hover:border-white/[0.22] hover:bg-white/[0.02]'
             }`}
         >
           <i
-            className={`ti ${arrastrando ? 'ti-download' : 'ti-cloud-upload'} text-[22px] ${arrastrando ? 'text-pink-400' : 'text-neutral-500'
+            className={`ti ${arrastrando ? 'ti-download' : 'ti-cloud-upload'} text-[22px] ${arrastrando ? 'text-acento-suave' : 'text-neutral-500'
               }`}
           />
           {lleno ? (
@@ -160,13 +160,13 @@ export default function ArchivosInput({
               Llegaste al máximo de {max} {plural}
             </span>
           ) : arrastrando ? (
-            <span className='text-[12px] font-medium text-pink-300'>
+            <span className='text-[12px] font-medium text-acento-suave'>
               Suelta para agregar
             </span>
           ) : (
             <span className='text-[12px] text-neutral-400'>
               Arrastra aquí o{' '}
-              <span className='font-semibold text-pink-500'>
+              <span className='font-semibold text-acento'>
                 elige {plural}
               </span>
             </span>
@@ -194,7 +194,7 @@ export default function ArchivosInput({
                 {i + 1}
               </span>
               <i
-                className={`ti ${iconoDe(archivo)} text-[13px] text-pink-500`}
+                className={`ti ${iconoDe(archivo)} text-[13px] text-acento`}
               />
               <span className='flex-1 truncate text-[11.5px] text-neutral-300'>
                 {archivo.name}
