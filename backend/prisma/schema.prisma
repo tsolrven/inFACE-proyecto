@@ -663,7 +663,7 @@ model Reporte {
   @@index([tipo_contenido, contenido_id])
   @@index([tipo_contenido, estado, contenido_id])
   @@index([estado, notificacion_estado])
-  @@index([reportado_por, tipo_contenido])
+  @@unique([reportado_por, tipo_contenido, contenido_id])
   @@index([contenido_autor_id])
   @@map("reportes")
 }

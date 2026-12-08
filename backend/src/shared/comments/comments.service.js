@@ -377,6 +377,7 @@ function construirArbolComentarios(
 // ────────────────────────────────────────────────────────────────────────────────────────
 async function crearComentario({
   autor_id,
+  rol,
   tipo_contenido,
   contenido_id,
   contenido,
@@ -392,11 +393,24 @@ async function crearComentario({
   }
 
   await verificarContenidoExiste(tipo_contenido, contenido_id);
+  // en cuarentena no se comenta: misma regla que su detalle y su lista de
+  // comentarios (autor, participantes y staff sí; el resto, 403). Responder a
+  // un comentario en cuarentena tampoco.
+  const usuario = { id: autor_id, rol };
+  await revisarCuarentena(tipo_contenido, contenido_id, usuario);
+  if (padre_id) await revisarCuarentena('comentario', padre_id, usuario);
   // antes de la transacción: si el tipo de archivo no se reconoce, falla
   // sin haber creado nada (y limpiarArchivosSiFalla borra el archivo)
   const datosImagen = imagen ? datosArchivo(imagen) : null;
 
   const { comentario, archivo } = await prisma.$transaction(async (tx) => {
+    // Bloquea la publicación: si se está eliminando, espera y recibe 404 en
+    // vez de dejar un comentario huérfano (la tabla es polimórfica, sin FK).
+    // ORDEN DE LOCKS: publicación -> comentario padre, el mismo que
+    // eliminarContenido. aceptarRespuesta usa el inverso (comentario -> hilo):
+    // si coinciden, PostgreSQL aborta una de las dos (no corrompe datos).
+    await bloquearContenido(tipo_contenido, contenido_id, tx);
+
     let nivel = 0;
     if (padre_id) {
       // bloquea al padre: si el autor lo está borrando, esperamos a que termine

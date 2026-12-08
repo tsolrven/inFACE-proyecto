@@ -239,6 +239,7 @@ export default function HiloDetailModal() {
                 miVoto={hilo.mi_voto}
                 votosNeto={hilo.votos_neto}
                 onVotar={handleVotar}
+                colores='foro'
               />
 
               <button
@@ -270,6 +271,7 @@ export default function HiloDetailModal() {
               fijado={fijado}
               accionExtra={accionExtra}
               alEliminarComentario={alEliminarComentario}
+              coloresVoto='foro'
             />
           </div>
         </>

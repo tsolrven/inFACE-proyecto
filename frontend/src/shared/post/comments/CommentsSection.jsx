@@ -30,6 +30,7 @@ const MS_RESALTADO = 4000;
  *   clave de caché donde vive su árbol; no se repite en la lista normal.
  * - accionExtra: (comentario) => nodo, botón extra junto a "Responder".
  * - alEliminarComentario: (comentarioId, resultado) tras eliminar con éxito.
+ * - coloresVoto: 'predeterminado' | 'foro', paleta de los votos (CommentActions).
  *
  * Si la URL trae ?comentario=ID, se muestra ese comentario con su contexto
  * (como el enlace permanente de Reddit) en lugar de la lista.
@@ -44,6 +45,7 @@ export default function CommentsSection({
   fijado = null,
   accionExtra,
   alEliminarComentario,
+  coloresVoto = 'predeterminado',
 }) {
   const usuario = useAuthStore((s) => s.usuario);
   const [orden, setOrden] = useState('mejores');
@@ -77,7 +79,7 @@ export default function CommentsSection({
     claveFijado: fijado?.clave,
     alEliminar: alEliminarComentario,
   });
-  const acciones = { ...base, extra: accionExtra };
+  const acciones = { ...base, extra: accionExtra, coloresVoto };
   const accionesFijado = {
     ...acciones,
     masRespuestas: base.masRespuestasFijado,

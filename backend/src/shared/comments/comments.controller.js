@@ -50,6 +50,7 @@ async function crearEnContenido(req, res, next) {
     const { contenido, padre_id } = req.body;
     const comentario = await crearComentario({
       autor_id: req.usuario.id,
+      rol: req.usuario.rol,
       tipo_contenido: tipo,
       contenido_id: id,
       contenido,

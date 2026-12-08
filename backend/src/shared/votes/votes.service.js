@@ -25,6 +25,18 @@ async function votar({ usuario_id, rol, contenido_id, tipo_contenido, tipo }) {
     id: usuario_id,
     rol,
   });
+  // un comentario de una publicación en cuarentena tampoco se vota
+  if (tipo_contenido === 'comentario') {
+    const comentario = await prisma.comentario.findUnique({
+      where: { id: contenido_id },
+      select: { tipo_contenido: true, contenido_id: true },
+    });
+    await revisarCuarentena(
+      comentario.tipo_contenido,
+      comentario.contenido_id,
+      { id: usuario_id, rol },
+    );
+  }
 
   const resultado = await prisma.$transaction(async (tx) => {
     // serializa los votos sobre este contenido (evita que el contador se desfase)

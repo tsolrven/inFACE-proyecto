@@ -157,6 +157,7 @@ export default function HiloCard({
               miVoto={hilo.mi_voto}
               votosNeto={hilo.votos_neto}
               onVotar={handleVotar}
+              colores='foro'
             />
 
             <button

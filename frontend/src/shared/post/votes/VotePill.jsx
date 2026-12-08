@@ -22,16 +22,41 @@ function FlechaVoto({ direccion, activo, className }) {
   );
 }
 
-export default function VotePill({ miVoto, votosNeto, onVotar }) {
+// Paletas del voto activo (fondo y texto de la píldora) y del hover de cada
+// flecha. 'foro': lima y ciruela, con texto oscuro sobre lima (el blanco no
+// se lee). El resto de los módulos usa la predeterminada.
+const PALETAS = {
+  predeterminado: {
+    up: 'bg-[#FF6B35] text-white',
+    down: 'bg-[#7B8CDE] text-white',
+    hoverUp: 'enabled:hover:text-[#FFB340]',
+    hoverDown: 'enabled:hover:text-[#5EC8F2]',
+  },
+  foro: {
+    up: 'bg-lime-400 text-[#0B0B0E]',   //aquí cambio el relleno del upvote
+    down: 'bg-[#8E4585] text-white',
+    hoverUp: 'enabled:hover:text-lime-300',
+    hoverDown: 'enabled:hover:text-[#B86BAE]',
+  },
+};
+
+// colores: 'predeterminado' | 'foro' (ver PALETAS)
+export default function VotePill({
+  miVoto,
+  votosNeto,
+  onVotar,
+  colores = 'predeterminado',
+}) {
+  const paleta = PALETAS[colores] ?? PALETAS.predeterminado;
   // el superadmin solo elimina: ve los votos pero no puede votar
   const puedeVotar = useAuthStore((s) => puedeEscribir(s.usuario));
   const titulo = puedeVotar ? undefined : 'El superadmin no puede votar';
 
   const colorClase =
     miVoto === 'up'
-      ? 'bg-[#FF6B35] text-white'
+      ? paleta.up
       : miVoto === 'down'
-        ? 'bg-[#7B8CDE] text-white'
+        ? paleta.down
         : 'bg-white/[0.06] text-neutral-400';
 
   return (
@@ -43,7 +68,7 @@ export default function VotePill({ miVoto, votosNeto, onVotar }) {
         disabled={!puedeVotar}
         title={titulo}
         onClick={(e) => onVotar(e, 'up')}
-        className='flex h-[20px] w-[20px] items-center justify-center transition-colors enabled:hover:text-[#FFB340] disabled:cursor-not-allowed disabled:opacity-50'
+        className={`flex h-[20px] w-[20px] items-center justify-center transition-colors ${paleta.hoverUp} disabled:cursor-not-allowed disabled:opacity-50`}
       >
         <FlechaVoto
           direccion='up'
@@ -59,7 +84,7 @@ export default function VotePill({ miVoto, votosNeto, onVotar }) {
         disabled={!puedeVotar}
         title={titulo}
         onClick={(e) => onVotar(e, 'down')}
-        className='flex h-[20px] w-[20px] items-center justify-center transition-colors enabled:hover:text-[#5EC8F2] disabled:cursor-not-allowed disabled:opacity-50'
+        className={`flex h-[20px] w-[20px] items-center justify-center transition-colors ${paleta.hoverDown} disabled:cursor-not-allowed disabled:opacity-50`}
       >
         <FlechaVoto
           direccion='down'

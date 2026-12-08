@@ -4,6 +4,24 @@ import { useAuthStore } from '@/shared/auth/authStore';
 import { puedeEscribir } from '@/shared/auth/roles';
 import { useRestriccion } from '@/shared/moderation/useRestriccion';
 
+// Color del ícono de voto (activo y hover). En los comentarios es solo el
+// ícono sobre fondo oscuro: el ciruela usa su tono claro para que se vea.
+// La paleta llega en `acciones.coloresVoto` (CommentsSection).
+const COLORES_VOTO = {
+  predeterminado: {
+    up: 'text-[#FF6B35]',
+    hoverUp: 'enabled:hover:text-[#FF6B35]',
+    down: 'text-[#7B8CDE]',
+    hoverDown: 'enabled:hover:text-[#7B8CDE]',
+  },
+  foro: {
+    up: 'text-lime-400',
+    hoverUp: 'enabled:hover:text-lime-400',
+    down: 'text-[#B86BAE]',
+    hoverDown: 'enabled:hover:text-[#B86BAE]',
+  },
+};
+
 export default function CommentActions({
   comentario,
   acciones,
@@ -16,6 +34,8 @@ export default function CommentActions({
   const usuario = useAuthStore((s) => s.usuario);
   const puedeVotar = puedeEscribir(usuario);
   const { propsBloqueo } = useRestriccion();
+  const colores =
+    COLORES_VOTO[acciones.coloresVoto] ?? COLORES_VOTO.predeterminado;
   const items = usePostMenuItems({
     autorId: comentario.autor?.id,
     guardado: comentario.esta_guardado,
@@ -42,7 +62,7 @@ export default function CommentActions({
           onClick={() => votar('up')}
           aria-label='Votar a favor'
           aria-pressed={comentario.mi_voto === 'up'}
-          className={`flex items-center transition-colors enabled:hover:text-[#FF6B35] disabled:cursor-not-allowed disabled:opacity-50 ${comentario.mi_voto === 'up' ? 'text-[#FF6B35]' : 'text-neutral-600'
+          className={`flex items-center transition-colors ${colores.hoverUp} disabled:cursor-not-allowed disabled:opacity-50 ${comentario.mi_voto === 'up' ? colores.up : 'text-neutral-600'
             }`}
         >
           <i className='ti ti-arrow-big-up text-[13px]' />
@@ -56,10 +76,8 @@ export default function CommentActions({
           onClick={() => votar('down')}
           aria-label='Votar en contra'
           aria-pressed={comentario.mi_voto === 'down'}
-          className={`flex items-center transition-colors enabled:hover:text-[#7B8CDE] disabled:cursor-not-allowed disabled:opacity-50 ${
-            comentario.mi_voto === 'down'
-              ? 'text-[#7B8CDE]'
-              : 'text-neutral-600'
+          className={`flex items-center transition-colors ${colores.hoverDown} disabled:cursor-not-allowed disabled:opacity-50 ${
+            comentario.mi_voto === 'down' ? colores.down : 'text-neutral-600'
           }`}
         >
           <i className='ti ti-arrow-big-down text-[13px]' />

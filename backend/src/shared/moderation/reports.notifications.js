@@ -174,4 +174,45 @@ function notificarReportesCerrados(ids) {
   });
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
-export { enviarNotificacion, notificarReportesCerrados };
+// Tope de intentos del reintento automático. Pasado el tope, el reporte queda
+// en `fallida` y se reintenta a mano desde la pantalla de reportes (que no
+// tiene tope).
+const MAX_INTENTOS_AUTOMATICOS = 5;
+const LOTE_REINTENTOS = 50;
+
+// Correos de reportes cerrados que no salieron: `pendiente` (el backend se
+// reinició antes de enviarlos), `fallida` (SMTP caído) y `enviando` atascado
+// (el proceso murió a medio envío). Lo usa jobs/correosReportes.job.js.
+// No duplica envíos: enviarNotificacion reclama cada reporte en exclusiva.
+async function reintentarCorreosPendientes() {
+  const atascadoDesde = new Date(
+    Date.now() - MINUTOS_ENVIO_ATASCADO * 60 * 1000,
+  );
+  const filas = await prisma.reporte.findMany({
+    where: {
+      notificacion_intentos: { lt: MAX_INTENTOS_AUTOMATICOS },
+      OR: [
+        {
+          notificacion_estado: {
+            in: [ESTADOS_NOTIFICACION.PENDIENTE, ESTADOS_NOTIFICACION.FALLIDA],
+          },
+        },
+        {
+          notificacion_estado: ESTADOS_NOTIFICACION.ENVIANDO,
+          notificacion_enviada_en: { lt: atascadoDesde },
+        },
+      ],
+    },
+    select: { id: true },
+    orderBy: { revisado_en: 'asc' },
+    take: LOTE_REINTENTOS,
+  });
+  await procesarEnvios(filas.map((f) => f.id));
+  return filas.length;
+}
+// ────────────────────────────────────────────────────────────────────────────────────────
+export {
+  enviarNotificacion,
+  notificarReportesCerrados,
+  reintentarCorreosPendientes,
+};
