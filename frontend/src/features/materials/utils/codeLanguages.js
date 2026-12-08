@@ -1,58 +1,113 @@
-import { javascript } from '@codemirror/lang-javascript';
-import { python } from '@codemirror/lang-python';
-import { java } from '@codemirror/lang-java';
-import { cpp } from '@codemirror/lang-cpp';
-import { html } from '@codemirror/lang-html';
-import { css } from '@codemirror/lang-css';
-import { json } from '@codemirror/lang-json';
-import { markdown } from '@codemirror/lang-markdown';
-import { php } from '@codemirror/lang-php';
-import { rust } from '@codemirror/lang-rust';
-import { sql } from '@codemirror/lang-sql';
 import { StreamLanguage } from '@codemirror/language';
-import { go } from '@codemirror/legacy-modes/mode/go';
-import { shell } from '@codemirror/legacy-modes/mode/shell';
-import { csharp } from '@codemirror/legacy-modes/mode/clike';
 
-// catálogo de lenguajes soportados por el editor de snippets
+// Catálogo de lenguajes del editor de snippets. Ningún lenguaje se importa al
+// inicio: cada uno se descarga recién cuando se usa (`cargar`), así un
+// snippet de Python solo trae Python. Ver useExtensionLenguaje.
+
+// lenguajes "legacy" (sin paquete propio): se envuelven en StreamLanguage.
+// @codemirror/language se importa estático: ya es parte del núcleo de
+// CodeMirror, que llega con CodeEditor/CodeViewer (los únicos que usan esto).
+const modoLegacy = (cargarModo) =>
+  cargarModo().then((modo) => StreamLanguage.define(modo));
+
 export const LENGUAJES_SNIPPET = [
-  { value: 'texto', label: 'Texto plano', extension: null },
+  { value: 'texto', label: 'Texto plano', cargar: null },
   {
     value: 'javascript',
     label: 'JavaScript',
-    extension: () => javascript({ jsx: true }),
+    cargar: () =>
+      import('@codemirror/lang-javascript').then((m) =>
+        m.javascript({ jsx: true }),
+      ),
   },
   {
     value: 'typescript',
     label: 'TypeScript',
-    extension: () => javascript({ jsx: true, typescript: true }),
+    cargar: () =>
+      import('@codemirror/lang-javascript').then((m) =>
+        m.javascript({ jsx: true, typescript: true }),
+      ),
   },
-  { value: 'python', label: 'Python', extension: () => python() },
-  { value: 'java', label: 'Java', extension: () => java() },
-  { value: 'c', label: 'C', extension: () => cpp() },
-  { value: 'cpp', label: 'C++', extension: () => cpp() },
+  {
+    value: 'python',
+    label: 'Python',
+    cargar: () => import('@codemirror/lang-python').then((m) => m.python()),
+  },
+  {
+    value: 'java',
+    label: 'Java',
+    cargar: () => import('@codemirror/lang-java').then((m) => m.java()),
+  },
+  {
+    value: 'c',
+    label: 'C',
+    cargar: () => import('@codemirror/lang-cpp').then((m) => m.cpp()),
+  },
+  {
+    value: 'cpp',
+    label: 'C++',
+    cargar: () => import('@codemirror/lang-cpp').then((m) => m.cpp()),
+  },
   {
     value: 'csharp',
     label: 'C#',
-    extension: () => StreamLanguage.define(csharp),
+    cargar: () =>
+      modoLegacy(() =>
+        import('@codemirror/legacy-modes/mode/clike').then((m) => m.csharp),
+      ),
   },
-  { value: 'html', label: 'HTML', extension: () => html() },
-  { value: 'css', label: 'CSS', extension: () => css() },
-  { value: 'json', label: 'JSON', extension: () => json() },
-  { value: 'sql', label: 'SQL', extension: () => sql() },
-  { value: 'php', label: 'PHP', extension: () => php() },
-  { value: 'rust', label: 'Rust', extension: () => rust() },
+  {
+    value: 'html',
+    label: 'HTML',
+    cargar: () => import('@codemirror/lang-html').then((m) => m.html()),
+  },
+  {
+    value: 'css',
+    label: 'CSS',
+    cargar: () => import('@codemirror/lang-css').then((m) => m.css()),
+  },
+  {
+    value: 'json',
+    label: 'JSON',
+    cargar: () => import('@codemirror/lang-json').then((m) => m.json()),
+  },
+  {
+    value: 'sql',
+    label: 'SQL',
+    cargar: () => import('@codemirror/lang-sql').then((m) => m.sql()),
+  },
+  {
+    value: 'php',
+    label: 'PHP',
+    cargar: () => import('@codemirror/lang-php').then((m) => m.php()),
+  },
+  {
+    value: 'rust',
+    label: 'Rust',
+    cargar: () => import('@codemirror/lang-rust').then((m) => m.rust()),
+  },
   {
     value: 'go',
     label: 'Go',
-    extension: () => StreamLanguage.define(go),
+    cargar: () =>
+      modoLegacy(() =>
+        import('@codemirror/legacy-modes/mode/go').then((m) => m.go),
+      ),
   },
   {
     value: 'bash',
     label: 'Bash',
-    extension: () => StreamLanguage.define(shell),
+    cargar: () =>
+      modoLegacy(() =>
+        import('@codemirror/legacy-modes/mode/shell').then((m) => m.shell),
+      ),
   },
-  { value: 'markdown', label: 'Markdown', extension: () => markdown() },
+  {
+    value: 'markdown',
+    label: 'Markdown',
+    cargar: () =>
+      import('@codemirror/lang-markdown').then((m) => m.markdown()),
+  },
 ];
 
 export function obtenerLenguaje(value) {
@@ -61,7 +116,8 @@ export function obtenerLenguaje(value) {
   );
 }
 
-export function extensionParaLenguaje(value) {
-  const lenguaje = obtenerLenguaje(value);
-  return lenguaje.extension ? [lenguaje.extension()] : [];
+// Promesa con las extensiones de resaltado del lenguaje ([] = texto plano)
+export async function cargarExtensionLenguaje(value) {
+  const { cargar } = obtenerLenguaje(value);
+  return cargar ? [await cargar()] : [];
 }

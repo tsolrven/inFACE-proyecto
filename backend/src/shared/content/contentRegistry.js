@@ -45,6 +45,8 @@ const CONTENT_REGISTRY = {
         '.yaml',
         '.yml',
       ],
+      // subir o quitar un archivo después de publicar cuenta como edición
+      marcaEdicion: true,
     },
   },
   hilo: {

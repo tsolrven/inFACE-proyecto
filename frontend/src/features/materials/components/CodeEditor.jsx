@@ -1,10 +1,8 @@
 import { useMemo } from 'react';
 import CodeMirror from '@uiw/react-codemirror';
 import { EditorView } from '@codemirror/view';
-import {
-  LENGUAJES_SNIPPET,
-  extensionParaLenguaje,
-} from '@/features/materials/utils/codeLanguages';
+import { LENGUAJES_SNIPPET } from '@/features/materials/utils/codeLanguages';
+import { useExtensionLenguaje } from '@/features/materials/hooks/useExtensionLenguaje';
 import { codeEditorTheme } from '@/features/materials/utils/codeEditorTheme';
 
 export default function CodeEditor({
@@ -14,9 +12,10 @@ export default function CodeEditor({
   onLenguajeChange,
   placeholder = 'Pega o escribe tu código aquí...',
 }) {
+  const extensionLenguaje = useExtensionLenguaje(lenguaje);
   const extensions = useMemo(
-    () => [...extensionParaLenguaje(lenguaje), EditorView.lineWrapping],
-    [lenguaje],
+    () => [...extensionLenguaje, EditorView.lineWrapping],
+    [extensionLenguaje],
   );
 
   return (

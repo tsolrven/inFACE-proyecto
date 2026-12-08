@@ -8,7 +8,6 @@ import {
 import { crearMarkdownSchema } from '../../shared/validation/markdown.validation.js';
 import { busquedaQuerySchema } from '../../shared/search/busqueda.validation.js';
 // ─────────────────────────────────────────────────────────────────────────────
-const TIPOS_APUNTE = ['apunte', 'codigo', 'guia', 'ejercicio', 'otro'];
 const LENGUAJES_SNIPPET = [
   'texto',
   'javascript',
@@ -42,9 +41,6 @@ const ERROR_MESSAGES = {
   descripcion: {
     max: 'La descripción no puede superar 2000 caracteres',
   },
-  tipo: {
-    invalid: `El tipo debe ser uno de: ${TIPOS_APUNTE.join(', ')}`,
-  },
   links: {
     invalid:
       'Cada link debe ser una URL válida que empiece con http:// o https://',
@@ -73,8 +69,6 @@ const descripcionSchema = crearMarkdownSchema(2000, {
   mensajeMax: ERROR_MESSAGES.descripcion.max,
   preset: 'reducido',
 });
-
-const tipoSchema = z.enum(TIPOS_APUNTE, { error: ERROR_MESSAGES.tipo.invalid });
 
 const linksSchema = z
   .array(
@@ -117,23 +111,26 @@ const crearApunteSchema = z.object({
     .uuid(ERROR_MESSAGES.ramo.invalid),
   titulo: tituloSchema,
   descripcion: descripcionSchema,
-  tipo: tipoSchema.optional(),
   links: linksSchema,
   codigo_snippet: codigoSnippetSchema,
   lenguaje_snippet: lenguajeSnippetSchema,
   hashtags: hashtagsSchema,
 });
 // ─────────────────────────────────────────────────────────────────────────────
-const actualizarApunteSchema = z.object({
-  ramo_id: z.string().uuid(ERROR_MESSAGES.ramo.invalid).optional(),
-  titulo: tituloSchema.optional(),
-  descripcion: descripcionSchema,
-  tipo: tipoSchema.optional(),
-  links: linksSchema,
-  codigo_snippet: codigoSnippetSchema,
-  lenguaje_snippet: lenguajeSnippetSchema,
-  hashtags: hashtagsSchema,
-});
+const actualizarApunteSchema = z
+  .object({
+    ramo_id: z.string().uuid(ERROR_MESSAGES.ramo.invalid).optional(),
+    titulo: tituloSchema.optional(),
+    descripcion: descripcionSchema,
+    links: linksSchema,
+    codigo_snippet: codigoSnippetSchema,
+    lenguaje_snippet: lenguajeSnippetSchema,
+    hashtags: hashtagsSchema,
+  })
+  // sin ningún campo no hay nada que editar (y no debe marcar "editado")
+  .refine((datos) => Object.values(datos).some((v) => v !== undefined), {
+    message: 'No hay cambios para guardar',
+  });
 // ─────────────────────────────────────────────────────────────────────────────
 const listarApuntesQuerySchema = paginacionQuerySchema.extend({
   carrera_id: z.string().uuid('El id de la carrera no es válido').optional(),
@@ -141,7 +138,6 @@ const listarApuntesQuerySchema = paginacionQuerySchema.extend({
     .enum(['carrera', 'facultad'], { error: 'Alcance inválido' })
     .optional(),
   ramo_id: z.string().uuid('El id del ramo no es válido').optional(),
-  tipo: z.enum(TIPOS_APUNTE, { error: 'Tipo de material inválido' }).optional(),
   tipo_archivo: z
     .enum(FILTROS_TIPO_ARCHIVO, { error: 'Tipo de archivo inválido' })
     .optional(),

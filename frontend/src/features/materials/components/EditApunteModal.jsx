@@ -11,7 +11,7 @@ import { useArchivosForm } from '@/shared/hooks/useArchivosForm';
 import SelectorRamo from '@/shared/components/SelectorRamo';
 import { iconoDeAdjunto } from '@/features/materials/utils/fileMeta';
 import { useEditarApunte } from '@/features/materials/hooks/useApuntes';
-import CodeEditor from '@/features/materials/components/CodeEditor';
+import { CodeEditor } from '@/features/materials/components/CodigoDiferido';
 import InfoTooltip from '@/shared/components/ui/InfoTooltip';
 import CharCounter from '@/shared/components/ui/CharCounter';
 import { normalizarHashtags, validarHashtags } from '@/shared/lib/hashtags';

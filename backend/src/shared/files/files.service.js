@@ -128,9 +128,20 @@ async function descargarArchivo(id, usuario) {
     throw new NotFoundError('Archivo');
   }
 
-  await prisma.archivo.update({
-    where: { id },
-    data: { contador_descargas: { increment: 1 } },
+  // Una descarga por usuario: el contador sube solo la primera vez. Con
+  // skipDuplicates el insert es un ON CONFLICT DO NOTHING; si dos descargas
+  // del mismo usuario llegan juntas, solo una inserta (count 1) y suma.
+  await prisma.$transaction(async (tx) => {
+    const { count } = await tx.descargaArchivo.createMany({
+      data: [{ archivo_id: id, usuario_id: usuario.id }],
+      skipDuplicates: true,
+    });
+    if (count > 0) {
+      await tx.archivo.update({
+        where: { id },
+        data: { contador_descargas: { increment: 1 } },
+      });
+    }
   });
 
   return {

@@ -8,6 +8,7 @@ import {
 import {
   listarApuntes,
   obtenerApunte,
+  crearApunte,
   actualizarApunte,
   eliminarApunte,
 } from '@/features/materials/api/materials.api';
@@ -54,6 +55,18 @@ export function useApunte(id) {
     queryFn: ({ signal }) => obtenerApunte(id, { signal }),
     // al abrir desde el feed se muestra al instante lo que ya se conoce
     placeholderData: () => buscarContenido(qc, 'apunte', id) ?? undefined,
+  });
+}
+
+export function useCrearApunte() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ payload, archivos }) => crearApunte(payload, archivos),
+    onSuccess: (apunte) => {
+      // la respuesta tiene la forma del detalle: abrirlo no hace otra petición
+      qc.setQueryData(apunteKeys.detail(apunte.id), apunte);
+      qc.invalidateQueries({ queryKey: ['apunte', 'list'] });
+    },
   });
 }
 

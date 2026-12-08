@@ -22,7 +22,8 @@ import {
   registrarAlQuitarArchivo,
 } from '../../shared/content/contentRegistry.js';
 import { obtenerEnriquecimiento } from '../../shared/content/contentEnrichment.js';
-import { esStaff, ROLES } from '../../shared/auth/permissions.js';
+import { esStaff } from '../../shared/auth/permissions.js';
+import { exigirRamoDeSuCarrera } from '../../shared/content/ramos.js';
 import { AUTOR_PUBLICO_SELECT } from '../../shared/content/selects.js';
 import {
   INCLUDE_HASHTAGS,
@@ -96,16 +97,39 @@ async function idsPorTipoArchivo(tipo_archivo) {
 // ids de apuntes cuyo título, descripción o nombre de algún archivo adjunto
 // contiene el texto (sin mayúsculas ni tildes). El snippet y los links no se
 // buscan a propósito.
-async function idsPorBusquedaTexto(texto) {
-  const filas = await prisma.$queryRaw`
-    SELECT a.id
-    FROM "apuntes" a
-    WHERE ${condicionTexto(['a.titulo', 'a.descripcion'], texto)}
-    UNION
-    SELECT ar.contenido_id AS id
-    FROM "archivos" ar
-    WHERE ar.tipo_contenido = 'apunte'
-      AND ${condicionTexto(['ar.nombre_archivo'], texto)}`;
+// Con `carrera_id`, solo apuntes de ramos de esa carrera: así el IN (...) que
+// arma aplicarBusqueda no trae ids de toda la facultad. Sin él (alcance
+// facultad o guardados), busca en todos.
+async function idsPorBusquedaTexto(texto, carrera_id = null) {
+  const enTexto = condicionTexto(['a.titulo', 'a.descripcion'], texto);
+  const enArchivo = condicionTexto(['ar.nombre_archivo'], texto);
+
+  const filas = carrera_id
+    ? await prisma.$queryRaw`
+        SELECT a.id
+        FROM "apuntes" a
+        WHERE (
+            ${enTexto}
+            OR EXISTS (
+              SELECT 1 FROM "archivos" ar
+              WHERE ar.tipo_contenido = 'apunte'
+                AND ar.contenido_id = a.id
+                AND ${enArchivo}
+            )
+          )
+          AND EXISTS (
+            SELECT 1 FROM "ramos_carreras" rc
+            WHERE rc.ramo_id = a.ramo_id AND rc.carrera_id = ${carrera_id}
+          )`
+    : await prisma.$queryRaw`
+        SELECT a.id
+        FROM "apuntes" a
+        WHERE ${enTexto}
+        UNION
+        SELECT ar.contenido_id AS id
+        FROM "archivos" ar
+        WHERE ar.tipo_contenido = 'apunte'
+          AND ${enArchivo}`;
   return filas.map((f) => f.id);
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
@@ -118,7 +142,9 @@ const INCLUDE_APUNTE = {
       id: true,
       nombre: true,
       semestre: true,
-      ramo_carrera: { select: { carrera: { select: { codigo: true } } } },
+      ramo_carrera: {
+        select: { carrera_id: true, carrera: { select: { codigo: true } } },
+      },
     },
   },
   hashtags: INCLUDE_HASHTAGS,
@@ -153,7 +179,6 @@ async function formatearApuntes(apuntes, usuario_id) {
 // ────────────────────────────────────────────────────────────────────────────────────────
 async function listarApuntes({
   ramo_id,
-  tipo,
   tipo_archivo,
   hashtag,
   busqueda,
@@ -166,14 +191,13 @@ async function listarApuntes({
 }) {
   const facultad = alcance === 'facultad';
   if (!carrera_id && !facultad) {
-    return { apuntes: [], total: 0, pagina, paginas: 0 };
+    return { apuntes: [], total: 0 };
   }
 
   const where = facultad
     ? {}
     : { ramo: { ramo_carrera: { some: { carrera_id } } } };
   if (ramo_id) where.ramo_id = ramo_id;
-  if (tipo) where.tipo = tipo;
   if (hashtag) {
     where.hashtags = filtroPorHashtag(hashtag);
   }
@@ -185,7 +209,7 @@ async function listarApuntes({
     const idsConEseTipo = await idsPorTipoArchivo(tipo_archivo);
     if (idsConEseTipo !== null) {
       if (idsConEseTipo.length === 0) {
-        return { apuntes: [], total: 0, pagina, paginas: 0 };
+        return { apuntes: [], total: 0 };
       }
       restringirIds(where, idsConEseTipo);
     }
@@ -196,10 +220,10 @@ async function listarApuntes({
   const hayResultados = await aplicarBusqueda(
     where,
     interpretarBusqueda(busqueda),
-    idsPorBusquedaTexto,
+    (texto) => idsPorBusquedaTexto(texto, facultad ? null : carrera_id),
   );
   if (!hayResultados) {
-    return { apuntes: [], total: 0, pagina, paginas: 0 };
+    return { apuntes: [], total: 0 };
   }
 
   // `id` como último criterio: garantiza un orden total y estable entre páginas
@@ -222,8 +246,6 @@ async function listarApuntes({
   return {
     apuntes: await formatearApuntes(apuntes, usuario_id),
     total,
-    pagina,
-    paginas: Math.ceil(total / limite),
   };
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
@@ -245,7 +267,6 @@ async function crearApunte({
   ramo_id,
   titulo,
   descripcion,
-  tipo,
   links = [],
   codigo_snippet,
   lenguaje_snippet,
@@ -262,20 +283,7 @@ async function crearApunte({
     throw new BadRequestError(MENSAJE_SIN_CONTENIDO);
   }
 
-  const ramo = await prisma.ramo.findUnique({
-    where: { id: ramo_id },
-    include: { ramo_carrera: { select: { carrera_id: true } } },
-  });
-  if (!ramo) throw new NotFoundError('Ramo');
-
-  // el docente no tiene carrera: publica en ramos de cualquiera
-  // (misma regla que exigirRamoDeSuCarrera del foro)
-  const ramoEsDeSuCarrera =
-    rol_base === ROLES.DOCENTE ||
-    ramo.ramo_carrera.some((rc) => rc.carrera_id === carrera_id);
-  if (!ramoEsDeSuCarrera) {
-    throw new ForbiddenError('No puedes publicar en un ramo de otra carrera');
-  }
+  await exigirRamoDeSuCarrera(ramo_id, { carrera_id, rol_base });
 
   // todo lo que puede fallar por datos inválidos, antes de abrir la transacción
   const hashtagsCreate = await resolverHashtags(hashtags);
@@ -288,7 +296,6 @@ async function crearApunte({
         ramo_id,
         titulo,
         descripcion,
-        tipo: tipo || 'apunte',
         links,
         codigo_snippet,
         lenguaje_snippet: codigo_snippet ? lenguaje_snippet : null,
@@ -311,7 +318,7 @@ async function crearApunte({
   return formatearApunte(apunte, { archivos: archivosCreados });
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
-async function actualizarApunte(id, usuario_id, datos) {
+async function actualizarApunte(id, { usuario_id, carrera_id, rol_base }, datos) {
   const apunte = await prisma.apunte.findUnique({ where: { id } });
   if (!apunte) throw new NotFoundError('Apunte');
 
@@ -322,37 +329,19 @@ async function actualizarApunte(id, usuario_id, datos) {
     ramo_id,
     titulo,
     descripcion,
-    tipo,
     links,
     codigo_snippet,
     lenguaje_snippet,
     hashtags,
   } = datos;
 
+  // mover de ramo sigue la misma regla que publicar (crearApunte)
   if (ramo_id && ramo_id !== apunte.ramo_id) {
-    const [ramoActual, ramoNuevo] = await Promise.all([
-      prisma.ramo.findUnique({
-        where: { id: apunte.ramo_id },
-        include: { ramo_carrera: { select: { carrera_id: true } } },
-      }),
-      prisma.ramo.findUnique({
-        where: { id: ramo_id },
-        include: { ramo_carrera: { select: { carrera_id: true } } },
-      }),
-    ]);
-    if (!ramoNuevo) throw new NotFoundError('Ramo');
-
-    const carrerasActuales = new Set(
-      ramoActual.ramo_carrera.map((rc) => rc.carrera_id),
+    await exigirRamoDeSuCarrera(
+      ramo_id,
+      { carrera_id, rol_base },
+      'No puedes mover este material a un ramo de otra carrera',
     );
-    const compartenCarrera = ramoNuevo.ramo_carrera.some((rc) =>
-      carrerasActuales.has(rc.carrera_id),
-    );
-    if (!compartenCarrera) {
-      throw new ForbiddenError(
-        'No puedes mover este material a un ramo de otra carrera',
-      );
-    }
   }
 
   // lo que puede fallar por datos inválidos, antes de abrir la transacción
@@ -392,7 +381,6 @@ async function actualizarApunte(id, usuario_id, datos) {
         ...(ramo_id && { ramo_id }),
         ...(titulo && { titulo }),
         ...(descripcion !== undefined && { descripcion }),
-        ...(tipo && { tipo }),
         ...(links !== undefined && { links }),
         ...(codigo_snippet !== undefined && {
           codigo_snippet,
@@ -468,7 +456,6 @@ function formatearApunte(
     tipo_contenido: 'apunte',
     titulo: apunte.titulo,
     descripcion: apunte.descripcion,
-    tipo: apunte.tipo,
     votos_neto: apunte.votos_neto,
     mi_voto,
     esta_guardado,
@@ -486,6 +473,9 @@ function formatearApunte(
       nombre: apunte.ramo.nombre,
       semestre: apunte.ramo.semestre,
       carreras: apunte.ramo.ramo_carrera?.map((rc) => rc.carrera.codigo) ?? [],
+      // ids de esas carreras: el docente (sin carrera propia) edita el ramo
+      // eligiendo entre los de la carrera del material
+      carrera_ids: apunte.ramo.ramo_carrera?.map((rc) => rc.carrera_id) ?? [],
     },
     hashtags: nombresDeHashtags(apunte.hashtags),
     archivos: archivos.map(formatearArchivo),
@@ -589,5 +579,4 @@ export {
   crearApunte,
   actualizarApunte,
   eliminarApunte,
-  formatearApunte,
 };

@@ -1,11 +1,11 @@
 import { lazy, Suspense, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useCrearApunte } from '@/features/materials/hooks/useApuntes';
 import Modal, { ModalHeader } from '@/shared/components/ui/Modal';
 import Button from '@/shared/components/ui/Button';
 import { useRestriccion } from '@/shared/moderation/useRestriccion';
 import SelectorRamo from '@/shared/components/SelectorRamo';
-import { crearApunte } from '@/features/materials/api/materials.api';
-import { useQueryClient } from '@tanstack/react-query';
-import CodeEditor from '@/features/materials/components/CodeEditor';
+import { CodeEditor } from '@/features/materials/components/CodigoDiferido';
 import InfoTooltip from '@/shared/components/ui/InfoTooltip';
 import { normalizarHashtags, validarHashtags } from '@/shared/lib/hashtags';
 import Campo from '@/shared/components/form/Campo';
@@ -51,10 +51,13 @@ export default function UploadModal({ open, onClose, carreraId }) {
   const [links, setLinks] = useState(['']);
   const [codigoSnippet, setCodigoSnippet] = useState('');
   const [lenguajeSnippet, setLenguajeSnippet] = useState('texto');
-  const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState(null);
   const [confirmandoSalir, setConfirmandoSalir] = useState(false);
   const { propsBloqueo } = useRestriccion();
+  const crear = useCrearApunte();
+  const enviando = crear.isPending;
+  const navigate = useNavigate();
+  const location = useLocation();
   const adjuntos = useArchivosForm({
     max: MAX_ARCHIVOS,
     maxBytes: MAX_TAMANIO_BYTES,
@@ -65,8 +68,6 @@ export default function UploadModal({ open, onClose, carreraId }) {
 
   const hashtags = normalizarHashtags(hashtagsTexto);
   const errorHashtags = validarHashtags(hashtags);
-
-  const qc = useQueryClient();
 
   function toggleFuente(value) {
     setFuentes((prev) => ({ ...prev, [value]: !prev[value] }));
@@ -171,10 +172,9 @@ export default function UploadModal({ open, onClose, carreraId }) {
       return;
     }
 
-    setEnviando(true);
     try {
-      await crearApunte(
-        {
+      const creado = await crear.mutateAsync({
+        payload: {
           titulo,
           descripcion,
           ramo_id: ramoId,
@@ -183,18 +183,18 @@ export default function UploadModal({ open, onClose, carreraId }) {
           codigo_snippet: fuentes.snippet ? codigoSnippet : undefined,
           lenguaje_snippet: fuentes.snippet ? lenguajeSnippet : undefined,
         },
-        fuentes.file ? adjuntos.nuevos : [],
-      );
-
-      await qc.invalidateQueries({ queryKey: ['apunte', 'list'] });
+        archivos: fuentes.file ? adjuntos.nuevos : [],
+      });
       resetForm();
       onClose();
+      // publicado: se abre su detalle como modal sobre la lista (igual que el foro)
+      navigate(`/repositorio-materiales/${creado.id}`, {
+        state: { backgroundLocation: location },
+      });
     } catch (err) {
       setError(
         mensajeDeError(err, 'Ocurrió un error al publicar el material.'),
       );
-    } finally {
-      setEnviando(false);
     }
   }
 

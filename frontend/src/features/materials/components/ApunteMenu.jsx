@@ -92,7 +92,8 @@ export default function ApunteMenu({
           open
           onClose={() => setEditando(false)}
           apunte={apunte}
-          carreraId={usuario?.carrera_id}
+          // el docente no tiene carrera: elige entre los ramos de la del material
+          carreraId={usuario?.carrera_id ?? apunte.ramo?.carrera_ids?.[0]}
         />
       )}
 

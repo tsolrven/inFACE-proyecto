@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo } from 'react';
+import { useCentinela } from '@/shared/hooks/useCentinela';
 import { useFiltrosStore } from '@/features/materials/store/filtrosStore';
 import { useApuntesFeed } from '@/features/materials/hooks/useApuntes';
 import FeedTopbar from '@/features/materials/components/FeedTopbar';
@@ -65,19 +66,11 @@ export default function MaterialFeed({
   const apuntes = data?.pages.flatMap((p) => p.items) ?? [];
   const total = data?.pages.at(-1)?.meta?.total;
 
-  const centinelaRef = useRef(null);
-  useEffect(() => {
-    const el = centinelaRef.current;
-    if (!el || !hasNextPage || isFetchingNextPage) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) fetchNextPage();
-      },
-      { rootMargin: '200px' },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+  const centinelaRef = useCentinela({
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  });
 
   // Sin scroll propio: lo desplaza la zona con scroll de la página.
   return (

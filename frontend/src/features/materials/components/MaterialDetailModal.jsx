@@ -18,7 +18,7 @@ import ApunteMenu from '@/features/materials/components/ApunteMenu';
 import BotonEstrella from '@/shared/post/votes/BotonEstrella';
 import BotonCompartir from '@/shared/post/share/BotonCompartir';
 import { compartirApunte } from '@/features/materials/utils/compartir';
-import CodeViewer from '@/features/materials/components/CodeViewer';
+import { CodeViewer } from '@/features/materials/components/CodigoDiferido';
 import TarjetaArchivo from '@/shared/archivos/TarjetaArchivo';
 import { useRutaHashtag } from '@/shared/hooks/useRutaHashtag';
 import MarkdownView from '@/shared/markdown/MarkdownView';
@@ -135,13 +135,13 @@ export default function MaterialDetailModal() {
             {apunte.hashtags?.length > 0 && (
               <div className='mb-4 flex flex-wrap gap-1.5'>
                 {apunte.hashtags.map((tag) => (
-                  <span
+                  <Link
                     key={tag}
-                    onClick={() => navigate(rutaHashtag(tag, 'materiales'))}
-                    className='cursor-pointer text-[11.5px] text-blue-400 hover:underline'
+                    to={rutaHashtag(tag, 'materiales')}
+                    className='text-[11.5px] text-blue-400 hover:underline'
                   >
                     #{tag}
-                  </span>
+                  </Link>
                 ))}
               </div>
             )}

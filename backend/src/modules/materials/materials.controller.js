@@ -13,11 +13,9 @@ async function listar(req, res, next) {
     const {
       carrera_id,
       ramo_id,
-      tipo,
       tipo_archivo,
       hashtag,
       busqueda,
-      estado,
       alcance,
       orden,
       pagina,
@@ -26,11 +24,9 @@ async function listar(req, res, next) {
     const { apuntes, total } = await listarApuntes({
       carrera_id: carrera_id ?? req.usuario.carrera_id,
       ramo_id,
-      tipo,
       tipo_archivo,
       hashtag,
       busqueda,
-      estado,
       alcance,
       orden,
       pagina,
@@ -76,7 +72,11 @@ async function actualizar(req, res, next) {
   try {
     const apunte = await actualizarApunte(
       req.params.id,
-      req.usuario.id,
+      {
+        usuario_id: req.usuario.id,
+        carrera_id: req.usuario.carrera_id,
+        rol_base: req.usuario.rol_base,
+      },
       req.body,
     );
     return ApiResponse.success(res, apunte);

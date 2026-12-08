@@ -35,6 +35,7 @@ model Usuario {
   comentarios            Comentario[] @relation("ComentarioAutor")
   comentarios_eliminados Comentario[] @relation("ComentarioEliminadoPor")
   votos            Voto[]
+  descargas_archivos DescargaArchivo[]
   guardados        Guardado[]
   reportes_creados Reporte[]  @relation("ReporteCreadoPor")
   reportes_revisados Reporte[] @relation("ReporteRevisadoPor")
@@ -284,8 +285,23 @@ model Archivo {
   tamanio            Int?
   contador_descargas Int     @default(0)
 
+  descargas DescargaArchivo[]
+
   @@index([tipo_contenido, contenido_id])
   @@map("archivos")
+}
+
+
+model DescargaArchivo {
+  archivo_id String
+  usuario_id String
+  creado_en  DateTime @default(now())
+
+  archivo Archivo @relation(fields: [archivo_id], references: [id], onDelete: Cascade)
+  usuario Usuario @relation(fields: [usuario_id], references: [id])
+
+  @@id([archivo_id, usuario_id])
+  @@map("descargas_archivos")
 }
 
 //───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -298,7 +314,6 @@ model Apunte {
   ramo_id          String
   titulo           String
   descripcion      String?
-  tipo             String    @default("apunte")
   links            String[]  @default([])
   codigo_snippet   String?
   lenguaje_snippet String?
@@ -313,7 +328,6 @@ model Apunte {
 
   @@index([ramo_id])
   @@index([autor_id])
-  @@index([tipo])
   @@map("apuntes")
 }
 

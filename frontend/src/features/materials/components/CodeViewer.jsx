@@ -2,10 +2,8 @@ import { useMemo, useState } from 'react';
 import CodeMirror from '@uiw/react-codemirror';
 import { EditorView } from '@codemirror/view';
 import { EditorState } from '@codemirror/state';
-import {
-  obtenerLenguaje,
-  extensionParaLenguaje,
-} from '@/features/materials/utils/codeLanguages';
+import { obtenerLenguaje } from '@/features/materials/utils/codeLanguages';
+import { useExtensionLenguaje } from '@/features/materials/hooks/useExtensionLenguaje';
 import { codeEditorTheme } from '@/features/materials/utils/codeEditorTheme';
 
 export default function CodeViewer({
@@ -16,13 +14,14 @@ export default function CodeViewer({
 }) {
   const [copiado, setCopiado] = useState(false);
 
+  const extensionLenguaje = useExtensionLenguaje(lenguaje);
   const extensions = useMemo(
     () => [
-      ...extensionParaLenguaje(lenguaje),
+      ...extensionLenguaje,
       EditorView.lineWrapping,
       EditorState.readOnly.of(true),
     ],
-    [lenguaje],
+    [extensionLenguaje],
   );
 
   async function handleCopiar(e) {

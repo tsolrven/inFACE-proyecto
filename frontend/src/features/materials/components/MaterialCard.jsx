@@ -170,16 +170,14 @@ export default function MaterialCard({
             // una sola línea; lo que no cabe se recorta
             <div className='mt-2 truncate text-[11px]'>
               {apunte.hashtags.map((tag) => (
-                <span
+                <Link
                   key={tag}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    navigate(rutaHashtag(tag, 'materiales'));
-                  }}
+                  to={rutaHashtag(tag, 'materiales')}
+                  onClick={(e) => e.stopPropagation()}
                   className='mr-1.5 text-blue-400 hover:underline'
                 >
                   #{tag}
-                </span>
+                </Link>
               ))}
             </div>
           )}
