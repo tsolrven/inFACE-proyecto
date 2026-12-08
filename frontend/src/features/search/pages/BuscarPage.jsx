@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { buscarGlobal } from '@/features/search/api/search.api';
@@ -13,12 +14,23 @@ const chip = (activo) =>
     : 'border-white/[0.08] text-neutral-400 hover:border-white/[0.18] hover:text-neutral-100'
   }`;
 
+// Qué flechas mostrar en una fila con scroll horizontal: solo hacia el lado
+// donde quedan chips ocultos (misma lógica que DestacadosAnuncios)
+function medirBordes(el) {
+  return {
+    izq: el.scrollLeft > 4,
+    der: el.scrollLeft + el.clientWidth < el.scrollWidth - 4,
+  };
+}
+
 export default function BuscarPage() {
   const [params, setParams] = useSearchParams();
   const q = (params.get('q') ?? '').trim();
   const pedida = params.get('categoria');
   const categoria = ORDEN.includes(pedida) ? pedida : 'todo';
   const valida = q.length >= MIN;
+  const filaRef = useRef(null);
+  const [bordes, setBordes] = useState({ izq: false, der: false });
 
   const resumen = useQuery({
     queryKey: ['buscar', 'resumen', q],
@@ -40,6 +52,21 @@ export default function BuscarPage() {
     },
     enabled: valida && categoria !== 'todo',
   });
+  // Se vuelve a medir al cambiar el tamaño de la fila y cuando llegan los
+  // totales (los números ensanchan los chips). ResizeObserver avisa una vez
+  // al empezar a observar: esa es la medición inicial.
+  useEffect(() => {
+    const el = filaRef.current;
+    if (!el) return;
+    const observador = new ResizeObserver(() => setBordes(medirBordes(el)));
+    observador.observe(el);
+    return () => observador.disconnect();
+  }, [valida, resumen.data]);
+
+  function desplazarFila(sentido) {
+    const el = filaRef.current;
+    el?.scrollBy({ left: sentido * el.clientWidth * 0.8, behavior: 'smooth' });
+  }
 
   function elegir(nueva) {
     const siguiente = new URLSearchParams(params);
@@ -76,7 +103,12 @@ export default function BuscarPage() {
 
         {valida && (
           <>
-            <div className='-mx-3 mb-4 flex gap-2 overflow-x-auto px-3 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden'>
+            <div className='relative -mx-3 mb-4 sm:mx-0'>
+              <div
+                ref={filaRef}
+                onScroll={(e) => setBordes(medirBordes(e.currentTarget))}
+                className='flex gap-2 overflow-x-auto scroll-smooth px-3 [scrollbar-width:none] sm:px-0 [&::-webkit-scrollbar]:hidden'
+              >
               <button
                 type='button'
                 onClick={() => elegir('todo')}
@@ -105,6 +137,32 @@ export default function BuscarPage() {
                   )}
                 </button>
               ))}
+              </div>
+
+              {bordes.izq && (
+                <div className='pointer-events-none absolute inset-y-0 left-0 flex items-center bg-gradient-to-r from-neutral-950 via-neutral-950/90 to-transparent pr-6 pl-1 sm:pl-0'>
+                  <button
+                    type='button'
+                    onClick={() => desplazarFila(-1)}
+                    aria-label='Ver categorías anteriores'
+                    className='pointer-events-auto flex h-7 w-7 items-center justify-center rounded-full border border-white/30 bg-black/45 text-white shadow-lg backdrop-blur-sm transition-colors hover:border-white/60 hover:bg-black/65'
+                  >
+                    <i className='ti ti-chevron-left text-[15px]' />
+                  </button>
+                </div>
+              )}
+              {bordes.der && (
+                <div className='pointer-events-none absolute inset-y-0 right-0 flex items-center bg-gradient-to-l from-neutral-950 via-neutral-950/90 to-transparent pl-6 pr-1 sm:pr-0'>
+                  <button
+                    type='button'
+                    onClick={() => desplazarFila(1)}
+                    aria-label='Ver más categorías'
+                    className='pointer-events-auto flex h-7 w-7 items-center justify-center rounded-full border border-white/30 bg-black/45 text-white shadow-lg backdrop-blur-sm transition-colors hover:border-white/60 hover:bg-black/65'
+                  >
+                    <i className='ti ti-chevron-right text-[15px]' />
+                  </button>
+                </div>
+              )}
             </div>
 
             {categoria === 'todo' ? (
