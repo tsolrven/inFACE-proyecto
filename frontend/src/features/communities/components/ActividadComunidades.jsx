@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { listarCarreras } from '@/shared/api/catalog.api';
+import { useCarreras } from '@/shared/hooks/useCarreras';
+import { mensajeDeError } from '@/shared/lib/errores';
 import { navSections } from '@/shared/config/navigation';
 import { useActividad } from '@/shared/post/activity/useActividad';
 import { useCentinela } from '@/shared/hooks/useCentinela';
@@ -101,6 +101,7 @@ function ComentariosDeCarrera({ usuarioId, carreraId }) {
     data,
     isPending,
     error,
+    refetch,
     hasNextPage,
     fetchNextPage,
     isFetchingNextPage,
@@ -121,8 +122,17 @@ function ComentariosDeCarrera({ usuarioId, carreraId }) {
       />
 
       {error && (
-        <div className='mb-3 rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2 text-[12.5px] text-red-400'>
-          {error.message}
+        <div className='mb-3 flex items-center justify-between gap-3 rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2 text-[12.5px] text-red-400'>
+          <span>
+            {mensajeDeError(error, 'No se pudieron cargar los comentarios.')}
+          </span>
+          <button
+            type='button'
+            onClick={() => refetch()}
+            className='flex-shrink-0 font-semibold underline-offset-2 hover:underline'
+          >
+            Reintentar
+          </button>
         </div>
       )}
 
@@ -175,12 +185,13 @@ export default function ActividadComunidades({
   sinAcademico = false,
   marcarPropia = false,
 }) {
-  // misma clave que la página de hashtag: comparten el caché del catálogo
   const {
     data: carreras = [],
     isPending,
     isError,
-  } = useQuery({ queryKey: ['carreras'], queryFn: () => listarCarreras() });
+    error,
+    refetch,
+  } = useCarreras();
 
   const visibles = sinAcademico
     ? carreras
@@ -197,9 +208,18 @@ export default function ActividadComunidades({
   }
   if (isError || !actual) {
     return (
-      <p className='py-14 text-center text-[12.5px] text-neutral-500'>
-        No se pudieron cargar las comunidades.
-      </p>
+      <div className='flex flex-col items-center gap-2 py-14 text-center text-[12.5px] text-neutral-500'>
+        <p>{mensajeDeError(error, 'No se pudieron cargar las comunidades.')}</p>
+        {isError && (
+          <button
+            type='button'
+            onClick={() => refetch()}
+            className='font-semibold text-neutral-300 underline-offset-2 hover:underline'
+          >
+            Reintentar
+          </button>
+        )}
+      </div>
     );
   }
 

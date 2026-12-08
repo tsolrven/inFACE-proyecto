@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
 import { MODULOS, bannerDeModulo } from '@/shared/config/modulos';
 import PageBanner from '@/shared/components/layout/PageBanner';
 import RightPanel from '@/shared/components/layout/RightPanel';
@@ -19,11 +18,11 @@ import FiltrosForoCard from '@/features/forum/components/FiltrosForoCard';
 import FiltrosMaterialesCard from '@/features/materials/components/FiltrosMaterialesCard';
 import TopColaboradoresCard from '@/shared/statistics/TopColaboradoresCard';
 import TagsPopularesCard from '@/shared/statistics/TagsPopularesCard';
-import { listarCarreras } from '@/shared/api/catalog.api';
 import { useAuthStore } from '@/shared/auth/authStore';
 import { puedeEscribir, esDocenteBase } from '@/shared/auth/roles';
 import { mensajeDeError } from '@/shared/lib/errores';
 import { useBusqueda } from '@/shared/hooks/useBusqueda';
+import { useCarreras } from '@/shared/hooks/useCarreras';
 import { BUSQUEDA_MAX } from '@/shared/lib/busqueda';
 
 const PESTANAS = [
@@ -72,11 +71,7 @@ export default function ComunidadCarrera({ codigo }) {
     isError,
     error,
     refetch,
-  } = useQuery({
-    queryKey: ['carreras'],
-    queryFn: () => listarCarreras(),
-    staleTime: 10 * 60 * 1000,
-  });
+  } = useCarreras();
 
   // una pestaña desconocida (?pestana=xyz) cae en Foro
   const pedida = params.get('pestana');

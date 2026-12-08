@@ -1,15 +1,83 @@
 //! contenedor del panel derecho (ancho, scroll, padding), colapsable igual que el sidebar
-//! izquierdo. En mobile no compite por espacio con el contenido principal: se oculta.
+//! izquierdo. En mobile no compite por espacio con el contenido principal: el clásico se
+//! oculta y el `flotante` pasa a un botón −/+ abajo a la derecha (PanelFlotanteMovil).
 //! `flotante`: tarjeta independiente junto al feed (foro, materiales, anuncios,
 //! comunidades), con su propio scroll y un botón circular −/+ en la esquina.
 //! Sin `flotante`, el panel clásico pegado al borde (las demás páginas).
 
+import { useEffect, useRef, useState } from 'react';
 import { useUiStore } from '@/shared/stores/uiStore';
+import useMediaQuery from '@/shared/hooks/useMediaQuery';
 import { PanelIntegradoContext } from '@/shared/components/layout/panelIntegrado';
+
+// Bajo lg (64rem en Tailwind 4): botón −/+ abajo a la derecha del feed y el
+// panel encima del contenido, abriéndose hacia arriba. Empieza cerrado y su
+// estado es local: no toca la preferencia de escritorio (localStorage) y
+// vuelve a cerrarse al cambiar de página. Se cierra también al tocar fuera
+// o con Escape.
+function PanelFlotanteMovil({ children }) {
+  const [abierto, setAbierto] = useState(false);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    if (!abierto) return;
+    function alTocarFuera(e) {
+      if (!ref.current?.contains(e.target)) setAbierto(false);
+    }
+    function alPulsarTecla(e) {
+      if (e.key === 'Escape') setAbierto(false);
+    }
+    document.addEventListener('pointerdown', alTocarFuera);
+    document.addEventListener('keydown', alPulsarTecla);
+    return () => {
+      document.removeEventListener('pointerdown', alTocarFuera);
+      document.removeEventListener('keydown', alPulsarTecla);
+    };
+  }, [abierto]);
+
+  return (
+    // Ancla sin tamaño, pegada arriba de la zona con scroll (sticky). Desde
+    // ahí, una columna del alto visible de la zona (100cqh) deja el botón
+    // abajo, sin importar cuánto mida el feed. La columna no captura clics:
+    // solo el panel y el botón.
+    <div className='sticky top-0 z-[200] h-0 w-0 flex-shrink-0 self-start'>
+      <div
+        ref={ref}
+        className='pointer-events-none absolute right-1 top-0 flex h-[100cqh] flex-col items-end justify-end gap-2 pb-4'
+      >
+        {abierto && (
+          <div className='scrollbar-oculta pointer-events-auto max-h-[calc(100cqh_-_5rem)] w-[260px] max-w-[calc(100vw_-_2rem)] overflow-y-auto overflow-x-hidden rounded-[16px] border border-white/[0.07] bg-[#17171B] shadow-[0_14px_40px_rgba(0,0,0,0.6)]'>
+            <PanelIntegradoContext value={true}>
+              <div className='flex flex-col divide-y-3 divide-neutral-950'>
+                {children}
+              </div>
+            </PanelIntegradoContext>
+          </div>
+        )}
+
+        <button
+          type='button'
+          onClick={() => setAbierto((a) => !a)}
+          aria-expanded={abierto}
+          aria-label={abierto ? 'Ocultar panel' : 'Mostrar panel'}
+          title={abierto ? 'Ocultar panel' : 'Mostrar panel'}
+          className='pointer-events-auto flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.14] bg-[#26262D] text-neutral-300 shadow-[0_6px_20px_rgba(0,0,0,0.5)] transition-colors hover:border-white/30 hover:text-white'
+        >
+          <i className={`ti ${abierto ? 'ti-minus' : 'ti-plus'} text-base`} />
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export default function RightPanel({ children, flotante = false }) {
   const colapsado = useUiStore((s) => s.panelDerechoColapsado);
   const togglePanel = useUiStore((s) => s.togglePanelDerecho);
+  const esEscritorio = useMediaQuery('(min-width: 64rem)');
+
+  if (flotante && !esEscritorio) {
+    return <PanelFlotanteMovil>{children}</PanelFlotanteMovil>;
+  }
 
   if (flotante) {
     // sticky dentro de la zona con scroll de la página; mide el alto
