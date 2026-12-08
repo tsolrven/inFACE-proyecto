@@ -162,6 +162,11 @@ function Editor({ perfil, onVolver }) {
                 </button>
               )}
             </div>
+            {perfil.carrera && (
+              <p className='mt-2 text-center text-[11px] leading-relaxed text-neutral-500'>
+                El personaje de mi carrera es el que se asigna según {perfil.carrera.nombre}. Puedes volver a él cuando quieras.
+              </p>
+            )}
           </div>
         </div>
 
@@ -177,11 +182,10 @@ function Editor({ perfil, onVolver }) {
                   key={s.id}
                   type='button'
                   onClick={() => setSlot(s.id)}
-                  className={`-mb-px flex flex-shrink-0 items-center gap-1.5 border-b-2 px-4 py-3.5 text-[13px] font-medium transition ${
-                    activo
-                      ? 'border-pink-500 text-pink-400'
-                      : 'border-transparent text-neutral-500 hover:text-neutral-200'
-                  }`}
+                  className={`-mb-px flex flex-shrink-0 items-center gap-1.5 border-b-2 px-4 py-3.5 text-[13px] font-medium transition ${activo
+                    ? 'border-pink-500 text-pink-400'
+                    : 'border-transparent text-neutral-500 hover:text-neutral-200'
+                    }`}
                 >
                   <i className={`ti ${s.icon} text-[16px]`} />
                   {s.label}
@@ -199,11 +203,10 @@ function Editor({ perfil, onVolver }) {
               onClick={quitarDelSlot}
               aria-pressed={!hayEnSlot}
               title='Sin accesorio'
-              className={`flex aspect-square flex-col items-center justify-center gap-1 rounded-2xl border text-[11.5px] transition ${
-                !hayEnSlot
-                  ? 'border-pink-500 bg-pink-500/10 text-pink-300'
-                  : 'border-white/[0.08] bg-[#17171B] text-neutral-500 hover:border-white/[0.25]'
-              }`}
+              className={`flex aspect-square flex-col items-center justify-center gap-1 rounded-2xl border text-[11.5px] transition ${!hayEnSlot
+                ? 'border-pink-500 bg-pink-500/10 text-pink-300'
+                : 'border-white/[0.08] bg-[#17171B] text-neutral-500 hover:border-white/[0.25]'
+                }`}
             >
               <i className='ti ti-ban text-[26px]' />
               Nada
@@ -218,11 +221,10 @@ function Editor({ perfil, onVolver }) {
                   onClick={() => elegir(a.id)}
                   aria-pressed={activo}
                   title={a.label}
-                  className={`flex aspect-square items-center justify-center rounded-2xl border bg-[#e9e6ef] transition ${
-                    activo
-                      ? 'border-pink-500 ring-[3px] ring-pink-500/35'
-                      : 'border-transparent hover:border-pink-400/60'
-                  }`}
+                  className={`flex aspect-square items-center justify-center rounded-2xl border bg-[#e9e6ef] transition ${activo
+                    ? 'border-pink-500 ring-[3px] ring-pink-500/35'
+                    : 'border-transparent hover:border-pink-400/60'
+                    }`}
                 >
                   <Miniatura
                     accesorio={a}

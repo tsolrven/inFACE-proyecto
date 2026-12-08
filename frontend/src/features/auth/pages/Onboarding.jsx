@@ -68,7 +68,7 @@ export default function Onboarding() {
           <EtiquetasPicker
             selectedIds={etiquetaIds}
             onChange={setEtiquetaIds}
-            max={15}
+            maxPorTipo={5}
             emptyHint='Aún no seleccionas intereses.'
           />
 

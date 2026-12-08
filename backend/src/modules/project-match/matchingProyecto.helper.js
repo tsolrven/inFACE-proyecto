@@ -296,6 +296,7 @@ function formatearProyecto(p, opciones = {}) {
       id: p.creador?.id,
       nombre_usuario: p.creador?.perfil?.nombre_usuario,
       nombre_completo: p.creador?.perfil?.nombre_completo,
+      avatar: p.creador?.perfil?.avatar ?? null,
       carrera: extraerCarrera(p.creador),
     },
     etiquetas:
@@ -308,6 +309,7 @@ function formatearProyecto(p, opciones = {}) {
       p.integrantes?.map((i) => ({
         usuario_id: i.usuario_id,
         nombre_usuario: i.usuario?.perfil?.nombre_usuario,
+        avatar: i.usuario?.perfil?.avatar ?? null,
         rol_en_proyecto: i.rol_en_proyecto,
         carrera: extraerCarrera(i.usuario),
       })) || [],
@@ -355,6 +357,7 @@ function formatearPostulacion(p) {
         id: p.postulante.id,
         nombre_usuario: p.postulante.perfil?.nombre_usuario,
         nombre_completo: p.postulante.perfil?.nombre_completo,
+        avatar: p.postulante.perfil?.avatar ?? null,
         carrera: extraerCarrera(p.postulante),
       }
       : undefined,
@@ -363,6 +366,7 @@ function formatearPostulacion(p) {
         id: p.proyecto.creador.id,
         nombre_usuario: p.proyecto.creador.perfil?.nombre_usuario,
         nombre_completo: p.proyecto.creador.perfil?.nombre_completo,
+        avatar: p.proyecto.creador.perfil?.avatar ?? null,
         carrera: extraerCarrera(p.proyecto.creador),
       }
       : undefined,
@@ -390,6 +394,7 @@ function formatearIntegrante(i) {
     usuario_id: i.usuario_id,
     nombre_usuario: i.usuario?.perfil?.nombre_usuario,
     nombre_completo: i.usuario?.perfil?.nombre_completo,
+    avatar: i.usuario?.perfil?.avatar ?? null,
     carrera: extraerCarrera(i.usuario),
     rol_en_proyecto: i.rol_en_proyecto,
     fecha_union: i.fecha_union,
@@ -573,6 +578,11 @@ function formatearUsuarioSimilar(u, etiquetasCompartidas, porcentaje) {
     nombre_usuario: u.perfil?.nombre_usuario,
     nombre_completo: u.perfil?.nombre_completo,
     campus: u.perfil?.campus,
+    //* para mostrar el personaje (avatar) en la vista previa del perfil
+    avatar: u.perfil?.avatar ?? null,
+    carrera: u.usuario_carrera?.[0]?.carrera
+      ? { codigo: u.usuario_carrera[0].carrera.codigo }
+      : null,
     porcentaje_match: porcentaje,
     etiquetas_compartidas: etiquetasCompartidas,
   };

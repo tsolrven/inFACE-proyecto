@@ -4,6 +4,8 @@ import { useRestriccion } from '@/shared/moderation/useRestriccion';
 import EtiquetasPicker from '@/shared/components/EtiquetasPicker';
 import ErrorModal from './ErrorModal';
 
+const MAXIMO_INTEGRANTES = 50;
+
 const MODALIDAD_COLORES = {
   presencial: 'border-sky-400/25 bg-sky-400/10 text-sky-400',
   remoto: 'border-purple-400/25 bg-purple-400/10 text-purple-400',
@@ -62,6 +64,9 @@ export default function ProyectoFormModal({
 
     if (!form.modalidad_proyecto) errs.push('La modalidad es obligatoria');
 
+    if (etiquetaIds.length === 0)
+      errs.push('Debes elegir al menos una etiqueta para el proyecto');
+
     if (
       form.maximo_integrantes !== '' &&
       (!Number.isInteger(Number(form.maximo_integrantes)) ||
@@ -69,6 +74,10 @@ export default function ProyectoFormModal({
     ) {
       errs.push(
         'El máximo de integrantes debe ser un número entero mayor o igual a 2',
+      );
+    } else if (Number(form.maximo_integrantes) > MAXIMO_INTEGRANTES) {
+      errs.push(
+        `El máximo de integrantes no puede superar ${MAXIMO_INTEGRANTES}`,
       );
     }
 
@@ -196,13 +205,13 @@ export default function ProyectoFormModal({
 
           <div>
             <label className='mb-1.5 block text-[11px] font-medium text-neutral-500'>
-              Etiquetas del proyecto
+              Etiquetas del proyecto *
             </label>
             <EtiquetasPicker
               selectedIds={etiquetaIds}
               onChange={setEtiquetaIds}
               max={10}
-              emptyHint='Elige hasta 10 etiquetas que describan lo que necesita tu proyecto.'
+              emptyHint='Elige de 1 a 10 etiquetas que describan lo que necesita tu proyecto.'
             />
           </div>
 
@@ -214,6 +223,7 @@ export default function ProyectoFormModal({
               <input
                 type='number'
                 min={2}
+                max={MAXIMO_INTEGRANTES}
                 value={form.maximo_integrantes}
                 onChange={(e) =>
                   setForm((f) => ({
@@ -221,7 +231,7 @@ export default function ProyectoFormModal({
                     maximo_integrantes: e.target.value,
                   }))
                 }
-                placeholder='Opcional'
+                placeholder={`Opcional, hasta ${MAXIMO_INTEGRANTES}`}
                 className='w-full rounded-[10px] border border-white/[0.07] bg-[#1E1E24] px-3.5 py-2.5 text-[13px] text-neutral-100 outline-none transition placeholder:text-neutral-600 focus:border-pink-500/50'
               />
             </div>
@@ -308,4 +318,4 @@ export default function ProyectoFormModal({
       />
     </Modal>
   );
-}
+} 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import {
   obtenerMiPerfil,
   actualizarMiPerfil,
@@ -46,6 +46,7 @@ export default function Perfil() {
   const [modalEditar, setModalEditar] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const [modalIntereses, setModalIntereses] = useState(
     () => searchParams.get('editar') === 'intereses',
   );
@@ -149,6 +150,15 @@ export default function Perfil() {
               'radial-gradient(ellipse 60% 80% at 70% 50%, rgba(232,84,106,.18) 0%, transparent 70%), radial-gradient(ellipse 40% 60% at 20% 30%, rgba(99,102,241,.15) 0%, transparent 60%), radial-gradient(ellipse 30% 50% at 85% 20%, rgba(52,211,153,.10) 0%, transparent 60%)',
           }}
         />
+        {location.state?.volver && (
+          <button
+            type='button'
+            onClick={() => navigate(-1)}
+            className='absolute left-3 top-3 flex items-center gap-1.5 rounded-[10px] border border-white/[0.15] bg-black/45 px-3 py-1.5 text-[11.5px] font-medium text-white/80 backdrop-blur transition hover:bg-black/65 hover:text-white'
+          >
+            <i className='ti ti-arrow-left text-[14px]' /> Volver
+          </button>
+        )}
       </div>
 
       {/* AVATAR + ACCIONES (se monta sobre el borde inferior del banner) */}
@@ -530,7 +540,7 @@ function EditarInteresesModal({ perfil, onClose, onGuardado }) {
           <EtiquetasPicker
             selectedIds={etiquetaIds}
             onChange={setEtiquetaIds}
-            max={15}
+            maxPorTipo={5}
             emptyHint='Aún no seleccionas intereses.'
           />
 

@@ -8,13 +8,13 @@ import { rutas } from '@/features/creative-space/utils/espacios';
 
 export default function HashtagPage() {
   const { nombre } = useParams();
-  const resetFiltros = useCreativeFiltrosStore((s) => s.resetFiltros);
+  const entrarContexto = useCreativeFiltrosStore((s) => s.entrarContexto);
   const setFiltro = useCreativeFiltrosStore((s) => s.setFiltro);
   const busqueda = useCreativeFiltrosStore((s) => s.filtros.busqueda);
 
   useEffect(() => {
-    resetFiltros();
-  }, [nombre, resetFiltros]);
+    entrarContexto(`hashtag:${nombre}`);
+  }, [nombre, entrarContexto]);
 
   return (
     <div className='flex h-full flex-1 flex-col overflow-hidden'>
@@ -25,7 +25,8 @@ export default function HashtagPage() {
         gradient='linear-gradient(135deg, rgba(96,165,250,0.08) 0%, rgba(167,139,250,0.04) 100%)'
         title={`#${nombre}`}
         subtitle='Obras del espacio creativo con este hashtag'
-        searchPlaceholder='Buscar en el espacio creativo...'
+        searchPlaceholder='Buscar obras, usuarios o #hashtags...'
+        searchMaxLength={100}
         searchValue={busqueda}
         onSearchChange={(v) => setFiltro('busqueda', v)}
         breadcrumb={[

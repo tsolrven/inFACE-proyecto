@@ -1,5 +1,10 @@
 import { prisma } from '../../config/configDb.js';
 import {
+  interpretarBusqueda,
+  aplicarBusqueda,
+} from '../../shared/search/busqueda.helper.js';
+import { idsObrasPorBusqueda } from './creative.busqueda.js';
+import {
   BadRequestError,
   NotFoundError,
   ForbiddenError,
@@ -18,7 +23,11 @@ import {
 } from '../../shared/content/contentRegistry.js';
 import { obtenerEnriquecimiento } from '../../shared/content/contentEnrichment.js';
 import { esStaff } from '../../shared/auth/permissions.js';
-import { AUTOR_PUBLICO_SELECT } from '../../shared/content/selects.js';
+import {
+  AUTOR_PUBLICO_SELECT,
+  AUTOR_CON_AVATAR_SELECT,
+  formatearAutorConAvatar,
+} from '../../shared/content/selects.js';
 import {
   INCLUDE_HASHTAGS,
   resolverHashtags,
@@ -38,7 +47,7 @@ const TIPOS_CON_CAPITULOS = ['historia', 'guion'];
 const TIPOS_CON_PERSONAJES = ['guion', 'audiovisual', 'historia'];
 
 const INCLUDE_LISTA = {
-  autor: { select: AUTOR_PUBLICO_SELECT },
+  autor: { select: AUTOR_CON_AVATAR_SELECT },
   guion: { select: { id: true, titulo: true } },
   hashtags: INCLUDE_HASHTAGS,
   personajes: { select: { id: true, imagen_id: true }, orderBy: ORDEN },
@@ -109,10 +118,7 @@ function formatearObra(
     esta_guardado,
     creado_en: obra.creado_en,
     editado_en: obra.editado_en,
-    autor: {
-      id: obra.autor.id,
-      nombre_usuario: obra.autor.perfil?.nombre_usuario,
-    },
+    autor: formatearAutorConAvatar(obra.autor),
     hashtags: nombresDeHashtags(obra.hashtags),
     archivos: archivos
       .filter((a) => !especiales.has(a.id))
@@ -192,20 +198,13 @@ async function listarObras({
       ],
     });
   }
-  if (busqueda) {
-    where.AND.push({
-      OR: [
-        { titulo: { contains: busqueda, mode: 'insensitive' } },
-        {
-          pistas: {
-            some: { titulo: { contains: busqueda, mode: 'insensitive' } },
-          },
-        },
-      ],
-    });
-  }
+  const hayResultados = await aplicarBusqueda(
+    where,
+    interpretarBusqueda(busqueda),
+    idsObrasPorBusqueda,
+  );
+  if (!hayResultados) return { obras: [], total: 0 };
 
-  // lo que este usuario reportó no le aparece (los demás lo siguen viendo)
   await excluirReportados(where, usuario_id, 'obra');
 
   const orderBy =
@@ -244,7 +243,7 @@ async function obtenerObra(id, usuario_id) {
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
 function validarContenidoPorTipo(tipo, datos, cantidadArchivos) {
-  const { enlace_url, texto, capitulos, es_galeria } = datos; // pistas: ver regla de álbum
+  const { enlace_url, texto, capitulos, es_galeria } = datos;
   const reglas = {
     musica: () =>
       !enlace_url &&
@@ -890,8 +889,6 @@ async function listarComentariosDeParrafos(obra_id, usuario_id, rol) {
   }
   if (porParrafo.size === 0) return [];
 
-  // lo que este usuario reportó no se lista; lo que está en cuarentena
-  // tampoco, salvo para su autor y el staff (igual que en el hilo)
   const [reportados, cuarentena] = await Promise.all([
     idsReportadosPor(usuario_id, 'comentario'),
     esStaff(rol) ? [] : idsEnCuarentena('comentario'),
@@ -955,7 +952,6 @@ async function hidratarObrasGuardadas(ids, usuario_id) {
 
 registrarHidratadorGuardados('obra', hidratarObrasGuardadas);
 
-// Eliminar desde la pantalla de reportes (moderación)
 registrarEliminadorModeracion('obra', (id, usuario, respuesta) =>
   eliminarObra(id, usuario.id, usuario.rol, { respuesta }),
 );

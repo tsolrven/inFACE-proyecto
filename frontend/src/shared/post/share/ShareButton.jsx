@@ -1,4 +1,5 @@
 import { mostrarToast } from '@/shared/stores/toastStore';
+import { copiarTexto } from '@/shared/lib/portapapeles';
 
 const CLASES_POR_DEFECTO =
   'flex items-center gap-1.5 rounded-full bg-white/[0.06] px-3 py-1.5 transition-colors hover:bg-white/[0.1] hover:text-neutral-200';
@@ -13,7 +14,7 @@ export default function ShareButton({ path, titulo, className }) {
         await navigator.share({ title: titulo, url });
         return;
       }
-      await navigator.clipboard.writeText(url);
+      await copiarTexto(url);
       mostrarToast('Enlace copiado');
     } catch (err) {
       if (err.name !== 'AbortError')

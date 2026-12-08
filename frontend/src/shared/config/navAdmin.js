@@ -12,6 +12,7 @@ export const navAdmin = {
       label: 'Solicitudes de cargo',
       icon: 'ti-id-badge-2',
     },
+    { path: '/admin/sugerencias', label: 'Sugerencias', icon: 'ti-bulb' },
     { path: '/admin/historial', label: 'Historial', icon: 'ti-history' },
   ],
 };

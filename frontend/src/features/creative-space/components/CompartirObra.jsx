@@ -5,6 +5,7 @@ import { TIPO_POR_ID } from '@/features/creative-space/utils/tipos';
 import { parsearEnlace } from '@/features/creative-space/utils/embed';
 import { rutas } from '@/features/creative-space/utils/espacios';
 import { mostrarToast } from '@/shared/stores/toastStore';
+import { copiarTexto } from '@/shared/lib/portapapeles';
 
 export default function CompartirObra({ obra }) {
   const [abierto, setAbierto] = useState(false);
@@ -22,7 +23,7 @@ export default function CompartirObra({ obra }) {
 
   async function copiar() {
     try {
-      await navigator.clipboard.writeText(url);
+      await copiarTexto(url);
       mostrarToast('Enlace copiado');
     } catch {
       mostrarToast('No se pudo copiar el enlace');

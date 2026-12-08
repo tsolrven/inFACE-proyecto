@@ -21,6 +21,7 @@ export default function ArchivosInput({
   ayuda = null,
   iconoDe = () => 'ti-file',
   textoOrden = 'Se publicarán en este orden. Usa las flechas para cambiarlo.',
+  onRecortar = null, // (índice) => void: muestra «Cortar» en las imágenes nuevas
 }) {
   const {
     existentes,
@@ -93,11 +94,10 @@ export default function ArchivosInput({
                   className={`ti ${iconoDe(a)} text-[13px] text-neutral-500`}
                 />
                 <span
-                  className={`flex-1 truncate text-[11.5px] ${
-                    quitado
-                      ? 'text-neutral-600 line-through'
-                      : 'text-neutral-300'
-                  }`}
+                  className={`flex-1 truncate text-[11.5px] ${quitado
+                    ? 'text-neutral-600 line-through'
+                    : 'text-neutral-300'
+                    }`}
                 >
                   {a.nombre_archivo}
                 </span>
@@ -145,10 +145,10 @@ export default function ArchivosInput({
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
           className={`flex flex-col items-center gap-1.5 rounded-[10px] border border-dashed px-4 py-4 text-center transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-acento ${lleno
-              ? 'cursor-not-allowed border-white/[0.07] opacity-60'
-              : arrastrando
-                ? 'cursor-copy border-acento/60 bg-acento/[0.06]'
-                : 'cursor-pointer border-white/[0.12] hover:border-white/[0.22] hover:bg-white/[0.02]'
+            ? 'cursor-not-allowed border-white/[0.07] opacity-60'
+            : arrastrando
+              ? 'cursor-copy border-acento/60 bg-acento/[0.06]'
+              : 'cursor-pointer border-white/[0.12] hover:border-white/[0.22] hover:bg-white/[0.02]'
             }`}
         >
           <i
@@ -202,6 +202,19 @@ export default function ArchivosInput({
               <span className='text-[10.5px] text-neutral-600'>
                 {formatearTamanio(archivo.size)}
               </span>
+              {onRecortar &&
+                archivo.type?.startsWith('image/') &&
+                archivo.type !== 'image/gif' && (
+                  <button
+                    type='button'
+                    onClick={() => onRecortar(i)}
+                    title='Cortar y ajustar'
+                    aria-label='Cortar y ajustar'
+                  className={`${BOTON} hover:text-acento-suave`}
+                  >
+                    <i className='ti ti-crop text-[13px]' />
+                  </button>
+                )}
               {nuevos.length > 1 && (
                 <>
                   <button

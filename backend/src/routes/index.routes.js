@@ -21,6 +21,8 @@ import productoRoutes from '../modules/marketplace/marketplace.routes.js';
 import notificacionRoutes from '../shared/notifications/notifications.routes.js';
 import adminRoutes from './admin.routes.js';
 import solicitudCargoRoutes from '../modules/cargos/solicitudes.routes.js';
+import buscarRoutes from '../modules/search/search.routes.js';
+import sugerenciaRoutes from '../modules/suggestions/suggestions.routes.js';
 
 function routerApi(app) {
   const router = Router();
@@ -38,7 +40,7 @@ function routerApi(app) {
   router.use('/guardados', guardadoRoutes);
   router.use('/actividad', actividadRoutes);   // actividad académica del perfil
   router.use('/repositorio', ramoRoutes);
-  
+
   // estadísticas del panel derecho (materiales, foro y anuncios)
   router.use('/estadisticas', estadisticasRoutes);
 
@@ -51,7 +53,7 @@ function routerApi(app) {
 
   // solicitudes de cargo (CEE o tutor): lado del solicitante
   router.use('/solicitudes-cargo', solicitudCargoRoutes);
-  
+
   // módulo: Espacio creativo / cultural
   router.use('/obras', obraRoutes);
 
@@ -64,13 +66,17 @@ function routerApi(app) {
   // moderación (transversal a todos los módulos)
   router.use('/reportes', reporteRoutes);
   router.use('/sanciones', sancionPropiaRoutes);
-  
+
   // administración (solo superadmin)
   router.use('/admin', adminRoutes);
 
   router.use('/proyecto', proyectoRoutes);
   router.use('/etiquetas', etiquetaRoutes);
   router.use('/perfil', perfilRoutes);
+
+  // búsqueda global (transversal a todos los módulos)
+  router.use('/buscar', buscarRoutes);
+  router.use('/sugerencias', sugerenciaRoutes);
 
   // notificaciones (transversal)
   router.use('/notificaciones', notificacionRoutes);

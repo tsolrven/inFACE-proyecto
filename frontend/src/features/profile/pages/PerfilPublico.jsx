@@ -51,7 +51,7 @@ export default function PerfilPublico() {
 
   useEffect(() => {
     if (usuarioSesion?.nombre_usuario === nombreUsuario) {
-      navigate('/perfil', { replace: true });
+      navigate('/perfil', { replace: true, state: { volver: true } });
       return;
     }
 

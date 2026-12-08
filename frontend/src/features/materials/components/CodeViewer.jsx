@@ -5,6 +5,7 @@ import { EditorState } from '@codemirror/state';
 import { obtenerLenguaje } from '@/features/materials/utils/codeLanguages';
 import { useExtensionLenguaje } from '@/features/materials/hooks/useExtensionLenguaje';
 import { codeEditorTheme } from '@/features/materials/utils/codeEditorTheme';
+import { copiarTexto } from '@/shared/lib/portapapeles';
 
 export default function CodeViewer({
   codigo,
@@ -27,7 +28,7 @@ export default function CodeViewer({
   async function handleCopiar(e) {
     e.stopPropagation();
     try {
-      await navigator.clipboard.writeText(codigo);
+      await copiarTexto(codigo);
       setCopiado(true);
       setTimeout(() => setCopiado(false), 1500);
     } catch {
@@ -38,9 +39,8 @@ export default function CodeViewer({
   return (
     <div
       onClick={(e) => interactivo && e.stopPropagation()}
-      className={`overflow-hidden rounded-[10px] border border-white/[0.07] bg-[#111114] ${
-        interactivo ? '' : 'pointer-events-none'
-      }`}
+      className={`overflow-hidden rounded-[10px] border border-white/[0.07] bg-[#111114] ${interactivo ? '' : 'pointer-events-none'
+        }`}
     >
       <div className='flex items-center justify-between border-b border-white/[0.06] bg-white/[0.02] px-2.5 py-1.5'>
         <span className='text-[11px] font-medium text-neutral-500'>

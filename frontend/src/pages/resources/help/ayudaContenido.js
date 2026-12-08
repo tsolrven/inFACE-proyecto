@@ -17,6 +17,11 @@ import {
   ADJUNTOS_MAX as ADJUNTOS_MAX_HILO,
   ADJUNTO_MAX_MB as ADJUNTO_MAX_MB_HILO,
 } from '@/features/forum/utils/limites';
+import {
+  FOTOS_MAX as FOTOS_MAX_PRODUCTO,
+  FOTO_MAX_MB as FOTO_MAX_MB_PRODUCTO,
+} from '@/features/marketplace';
+import { PISTAS_MAX } from '@/features/creative-space';
 import { HASHTAGS_MAX } from '@/shared/lib/hashtags';
 import {
   DIAS_AVISO_VENCIMIENTO,
@@ -111,6 +116,104 @@ const GRUPOS_ESTUDIANTES = [
         pregunta: '¿Puedo ver solo las dudas sin resolver?',
         respuesta: [
           'Sí. Usa el filtro de estado del foro para ver solo los hilos resueltos o solo los que aún esperan respuesta.',
+        ],
+      },
+    ],
+  },
+  {
+    titulo: 'Matching de proyectos',
+    preguntas: [
+      {
+        id: 'match-que-es',
+        pregunta: '¿Qué es el Matching de proyectos?',
+        respuesta: [
+          'Es el lugar para armar equipos entre carreras. Publicas una idea o te unes a la de otra persona. Descubrir te sugiere proyectos según los intereses de tu perfil; Explorar muestra todos, con filtros por estado, modalidad y categoría.',
+          'Elige tus intereses en tu perfil (hasta 5 por categoría): con ellos InFACE te recomienda proyectos y perfiles afines.',
+        ],
+      },
+      {
+        id: 'match-crear',
+        pregunta: '¿Cómo publico un proyecto?',
+        respuesta: [
+          'En Mis proyectos, crea uno nuevo: escribe título y descripción, elige al menos una categoría (etiqueta), la modalidad y, si quieres, el máximo de integrantes (hasta 50).',
+          'Quienes quieran participar te envían una postulación con un mensaje; tú la aceptas o la rechazas desde el proyecto.',
+        ],
+      },
+      {
+        id: 'match-postular',
+        pregunta: '¿Cómo me uno a un proyecto?',
+        respuesta: [
+          'Abre el proyecto, pulsa Postular y cuéntale al creador por qué quieres unirte (mínimo 10 caracteres). Sigues el estado en Mis postulaciones: pendiente, aceptada o rechazada. Te llega una notificación cuando responde.',
+        ],
+      },
+      {
+        id: 'match-buscar',
+        pregunta: '¿Cómo busco proyectos?',
+        respuesta: [
+          'El buscador de Matching mira a la vez el título, la descripción, el usuario del creador y la categoría. También puedes buscar desde el buscador general de arriba, que incluye proyectos, personas y otras secciones.',
+        ],
+      },
+    ],
+  },
+  {
+    titulo: 'Espacio creativo',
+    preguntas: [
+      {
+        id: 'creativo-que-es',
+        pregunta: '¿Qué puedo publicar en el Espacio creativo?',
+        respuesta: [
+          'Obras propias, o con permiso de su autor, en cuatro espacios: Artes visuales (fotos y galerías), Escritura (poemas, historias y guiones), Audiovisual (videos y cortos) y Música (canciones y álbumes con portada y reproductor).',
+          'Si usas música o imágenes de otras personas, da los créditos.',
+        ],
+        enlaces: [{ to: '/reglas', label: 'Reglas de InFACE' }],
+      },
+      {
+        id: 'creativo-musica',
+        pregunta: '¿Cómo subo una canción o un álbum?',
+        respuesta: [
+          `En Música, sube el audio (${lista(['mp3', 'wav', 'ogg', 'm4a'])}) o pega un enlace de Spotify, SoundCloud o YouTube. Un álbum puede tener hasta ${PISTAS_MAX} pistas, cada una con su audio.`,
+          'Al subir una portada puedes cortarla y ajustarla antes de guardar. La música sigue sonando en el reproductor de abajo aunque cambies de página.',
+        ],
+      },
+      {
+        id: 'creativo-escritura',
+        pregunta: '¿Puedo guardar una obra sin publicarla?',
+        respuesta: [
+          'Sí. Las obras por capítulos, como historias y guiones, se pueden dejar como borrador: solo tú las ves hasta que las publicas.',
+        ],
+      },
+      {
+        id: 'creativo-buscar',
+        pregunta: '¿Cómo busco obras?',
+        respuesta: [
+          'El buscador del Espacio creativo encuentra por título, descripción, usuario, hashtag o categoría (por ejemplo «poema» o «música»). Empieza con # para buscar solo por hashtag.',
+        ],
+      },
+    ],
+  },
+  {
+    titulo: 'Marketplace',
+    preguntas: [
+      {
+        id: 'market-publicar',
+        pregunta: '¿Cómo publico algo en el Marketplace?',
+        respuesta: [
+          `Crea una publicación con título, descripción, categoría, precio (o márcalo como gratis) y hasta ${FOTOS_MAX_PRODUCTO} fotos de máximo ${FOTO_MAX_MB_PRODUCTO} MB. También puedes ofrecer servicios y clases.`,
+          'Deja un medio de contacto, como WhatsApp, para que te escriban.',
+        ],
+      },
+      {
+        id: 'market-comprar',
+        pregunta: '¿Cómo compro o pregunto por un producto?',
+        respuesta: [
+          'InFACE no procesa pagos ni envíos. Contacta a quien vende con los botones de contacto de la publicación y acuerden ahí el precio y la entrega. Te recomendamos encontrarte en lugares públicos de la universidad.',
+        ],
+      },
+      {
+        id: 'market-estado',
+        pregunta: '¿Qué significan Disponible, Reservado y Vendido?',
+        respuesta: [
+          'Son el estado de la publicación. Quien vende lo cambia cuando corresponde. Por defecto el Marketplace muestra solo lo disponible; cambia el filtro de estado para ver el resto.',
         ],
       },
     ],

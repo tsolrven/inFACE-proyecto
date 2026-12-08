@@ -3,6 +3,7 @@ import { Outlet } from 'react-router-dom';
 import Navbar from './Navbar';
 import Sidebar from './Sidebar';
 import FranjaRestriccion from '@/shared/moderation/FranjaRestriccion';
+import { ReproductorGlobal } from '@/features/creative-space';
 
 function CargandoPagina() {
   return (
@@ -25,6 +26,7 @@ export default function Layout() {
           </Suspense>
         </main>
       </div>
+      <ReproductorGlobal />
     </div>
   );
 }

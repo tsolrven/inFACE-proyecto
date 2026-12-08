@@ -62,6 +62,7 @@ export const navSections = [
     items: [
       { path: '/ayuda', label: 'Ayuda', icon: 'ti-help-circle' },
       { path: '/reportes', label: 'Reportes', icon: 'ti-flag' },
+      { path: '/sugerencias', label: 'Sugerencias', icon: 'ti-bulb' },
       {
         path: '/acerca-de-inface',
         label: 'Acerca de InFACE',

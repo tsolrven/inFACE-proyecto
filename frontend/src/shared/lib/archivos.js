@@ -26,7 +26,16 @@ export function formatearTamanio(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-// true si un evento de arrastre trae archivos (no texto ni enlaces
-// seleccionados). Se usa en dragover y drop.
 export const traeArchivos = (e) =>
   [...(e.dataTransfer?.types ?? [])].includes('Files');
+
+// Sirve para proponer un título al subir audios, que luego se puede cambiar.
+export function tituloDesdeNombreArchivo(nombre = '', max = 150) {
+  const sinExtension = nombre.replace(/\.[^./\\]+$/, '');
+  const limpio = sinExtension
+    .replace(/_+/g, ' ')
+    .replace(/^\s*\d{1,3}\s*[-.)]*\s+/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return (limpio || sinExtension.trim()).slice(0, max);
+}

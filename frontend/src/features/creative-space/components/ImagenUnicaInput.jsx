@@ -1,4 +1,5 @@
-import { useEffect, useId, useMemo } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
+import RecortadorImagen from '@/features/creative-space/components/RecortadorImagen';
 import Campo from '@/shared/components/form/Campo';
 import ImagenObra from '@/features/creative-space/components/ImagenObra';
 import {
@@ -19,8 +20,10 @@ export default function ImagenUnicaInput({
   onQuitarExistente,
   onError,
   compacta = false,
+  aspectos = null, // [[etiqueta, proporción]]: si viene, se ofrece cortar y ajustar al elegir
 }) {
   const inputId = useId();
+  const [porRecortar, setPorRecortar] = useState(null);
   const vistaPrevia = useMemo(
     () => (file ? URL.createObjectURL(file) : null),
     [file],
@@ -45,7 +48,9 @@ export default function ImagenUnicaInput({
       onError?.(`"${f.name}" supera ${ADJUNTO_MAX_MB} MB`);
       return;
     }
-    onFile(f);
+    //* un GIF perdería su animación al recortarlo, por eso se sube tal cual
+    if (aspectos && f.type !== 'image/gif') setPorRecortar(f);
+    else onFile(f);
   }
 
   const hayExistente = !!existenteId && !quitada && !file;
@@ -88,6 +93,15 @@ export default function ImagenUnicaInput({
           onChange={elegir}
           className='hidden'
         />
+        {file && aspectos && file.type !== 'image/gif' && (
+          <button
+            type='button'
+            onClick={() => setPorRecortar(file)}
+            className='text-[11.5px] text-neutral-400 hover:text-pink-300'
+          >
+            Cortar y ajustar
+          </button>
+        )}
         {hayAlgo && (
           <button
             type='button'
@@ -102,5 +116,27 @@ export default function ImagenUnicaInput({
     </div>
   );
 
-  return label ? <Campo label={label}>{cuerpo}</Campo> : cuerpo;
+  const recortador = porRecortar && (
+    <RecortadorImagen
+      file={porRecortar}
+      aspectos={aspectos}
+      onAplicar={(recortada) => {
+        setPorRecortar(null);
+        onFile(recortada);
+      }}
+      onCancelar={() => setPorRecortar(null)}
+    />
+  );
+
+  return label ? (
+    <Campo label={label}>
+      {cuerpo}
+      {recortador}
+    </Campo>
+  ) : (
+    <>
+      {cuerpo}
+      {recortador}
+    </>
+  );
 }

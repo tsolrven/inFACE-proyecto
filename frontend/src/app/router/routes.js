@@ -71,6 +71,10 @@ export const protectedRoutes = [
     component: lazy(() => import('@/pages/resources/HelpPage')),
   },
   {
+    path: '/sugerencias',
+    component: lazy(() => import('@/features/suggestions/pages/SugerenciasPage')),
+  },
+  {
     path: '/reportes',
     component: lazy(() => import('@/features/reports/pages/ReportsPage')),
   },
@@ -117,6 +121,10 @@ export const extraRoutes = [
     component: lazy(
       () => import('@/features/cargos/pages/SolicitarCargoPage'),
     ),
+  },
+  {
+    path: '/buscar',
+    component: lazy(() => import('@/features/search/pages/BuscarPage')),
   },
   {
     path: '/ajustes',
@@ -226,6 +234,10 @@ export const adminRoutes = [
   {
     path: '/admin/solicitudes',
     component: lazy(() => import('@/features/admin/pages/SolicitudesPage')),
+  },
+  {
+    path: '/admin/sugerencias',
+    component: lazy(() => import('@/features/admin/pages/SugerenciasAdminPage')),
   },
   {
     path: '/admin/historial',

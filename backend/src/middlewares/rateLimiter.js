@@ -108,11 +108,29 @@ const subidaLimiter = crearLimiterPorUsuario({
     'Has subido demasiados archivos en poco tiempo. Intenta de nuevo en unos minutos.',
 });
 
+// imágenes y audios de una obra ya creada (portada, imagen de personaje, audio de pista).
+// Va aparte de publicacionLimiter: un álbum de 14 canciones hacía 14 peticiones seguidas y
+// agotaba los 30 cupos de publicar, que además se comparten con crear obras y apuntes.
+// Un álbum admite hasta 40 pistas, por eso el tope es holgado.
+const subidaMediosLimiter = crearLimiterPorUsuario({
+  windowMs: 10 * 60 * 1000,
+  max: 150,
+  mensaje:
+    'Has subido demasiados archivos en poco tiempo. Espera unos minutos y continúa.',
+});
+
 // reportes
 const reporteLimiter = crearLimiterPorUsuario({
   windowMs: 60 * 60 * 1000,
   max: 20,
   mensaje: 'Has enviado demasiados reportes. Intenta de nuevo más tarde.',
+});
+
+// sugerencias para el equipo
+const sugerenciaLimiter = crearLimiterPorUsuario({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  mensaje: 'Has enviado varias sugerencias seguidas. Intenta de nuevo en un rato.',
 });
 
 export {
@@ -123,5 +141,7 @@ export {
   interaccionLimiter,
   publicacionLimiter,
   subidaLimiter,
+  subidaMediosLimiter,
   reporteLimiter,
+  sugerenciaLimiter,
 };

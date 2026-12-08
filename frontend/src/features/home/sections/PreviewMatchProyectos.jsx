@@ -1,11 +1,10 @@
+import AvatarUsuario from '@/shared/mascota/AvatarUsuario';
 import { Link } from 'react-router-dom';
 import {
   listarProyectosRecomendados,
   listarProyectos,
 } from '@/features/project-match';
 import {
-  getInitials,
-  avatarColor,
   ModalidadChip,
   EstadoChip,
 } from '@/shared/lib/matchHelpers';
@@ -19,9 +18,14 @@ import { useVistaPrevia } from '@/features/home/hooks/useVistaPrevia';
 
 async function cargarProyectos() {
   const recomendados = await listarProyectosRecomendados({ limite: 3 });
-  if (recomendados.datos.length > 0) return recomendados.datos.slice(0, 3);
+  if (recomendados.datos.length > 0) {
+    return recomendados.datos
+      .slice(0, 3)
+      .map((p) => ({ ...p, origenVista: 'recomendados' }));
+  }
+  //* sin recomendaciones nuevas (ya interactuó con todo) se muestran los abiertos más recientes
   const { datos } = await listarProyectos({ estado: 'abierto', limite: 3 });
-  return datos.slice(0, 3);
+  return datos.slice(0, 3).map((p) => ({ ...p, origenVista: 'recientes' }));
 }
 
 export default function PreviewMatchProyectos({ embebida = false }) {
@@ -30,6 +34,7 @@ export default function PreviewMatchProyectos({ embebida = false }) {
     cargando,
     error,
   } = useVistaPrevia(['proyectos'], cargarProyectos);
+  const sonRecientes = proyectos[0]?.origenVista === 'recientes';
 
   return (
     <section>
@@ -39,7 +44,11 @@ export default function PreviewMatchProyectos({ embebida = false }) {
           iconColor='text-pink-400'
           iconBg='bg-pink-500/10 border-pink-500/25'
           title='Match de proyectos'
-          subtitle='Equipos y proyectos afines a tus intereses'
+          subtitle={
+            sonRecientes
+              ? 'Los proyectos abiertos más recientes'
+              : 'Equipos y proyectos afines a tus intereses'
+          }
           to='/match-proyectos'
         />
       )}
@@ -58,21 +67,28 @@ export default function PreviewMatchProyectos({ embebida = false }) {
           mensaje='Todavía no hay proyectos abiertos para mostrar.'
         />
       ) : (
-        <div className='grid grid-cols-1 gap-3 sm:grid-cols-3'>
-          {proyectos.map((p) => (
-            <MiniProyectoCard
-              key={p.id}
-              proyecto={p}
-            />
-          ))}
-        </div>
+        <>
+          {sonRecientes && (
+            <p className='mb-2 text-[12px] text-neutral-500'>
+              Mostrando los proyectos abiertos más recientes. Entra a Match de
+              proyectos para ver recomendaciones según tus intereses.
+            </p>
+          )}
+          <div className='grid grid-cols-1 gap-3 sm:grid-cols-3'>
+            {proyectos.map((p) => (
+              <MiniProyectoCard
+                key={p.id}
+                proyecto={p}
+              />
+            ))}
+          </div>
+        </>
       )}
     </section>
   );
 }
 
 function MiniProyectoCard({ proyecto: p }) {
-  const av = avatarColor(p.creador?.id);
   const pct = p.porcentaje_match;
   const cupos = p.maximo_integrantes
     ? p.maximo_integrantes - p.total_integrantes
@@ -105,11 +121,7 @@ function MiniProyectoCard({ proyecto: p }) {
 
       <div className='flex items-center justify-between border-t border-white/[0.06] pt-2.5'>
         <div className='flex min-w-0 items-center gap-1.5'>
-          <div
-            className={`flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full text-[9px] font-bold ${av.bg} ${av.text}`}
-          >
-            {getInitials(p.creador?.nombre_usuario)}
-          </div>
+          <AvatarUsuario usuario={p.creador} className='h-5 w-5 border border-pink-500/30' />
           <span className='truncate text-[11px] text-neutral-500'>
             u/{p.creador?.nombre_usuario}
           </span>

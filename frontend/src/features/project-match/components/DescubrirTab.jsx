@@ -1,3 +1,4 @@
+import AvatarUsuario from '@/shared/mascota/AvatarUsuario';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -9,7 +10,6 @@ import {
 import { obtenerMiPerfil } from '@/shared/api/perfil.api';
 import { useRestriccion } from '@/shared/moderation/useRestriccion';
 import {
-  getInitials,
   avatarColor,
   etiquetaColor,
   EstadoChip,
@@ -17,8 +17,10 @@ import {
   formatFecha,
 } from '@/shared/lib/matchHelpers';
 import ConDescripcion from '@/shared/components/ConDescripcion';
+import Mascota from '@/shared/mascota/Mascota';
 import Modal, { ModalHeader, ModalBody } from '@/shared/components/ui/Modal';
 import armadilloArma from '@/assets/armadillo.png';
+import { coincideProyecto } from '@/features/project-match/utils/busqueda';
 
 const UMBRAL_SWIPE = 110; // px de arrastre necesarios para confirmar un swipe
 
@@ -151,13 +153,7 @@ export default function DescubrirTab({
 
   const colaVisible = useMemo(() => {
     if (!search.trim()) return cola;
-    const q = search.trim().toLowerCase();
-    return cola.filter(
-      (p) =>
-        p.titulo.toLowerCase().includes(q) ||
-        p.descripcion?.toLowerCase().includes(q) ||
-        p.etiquetas?.some((e) => e.nombre.toLowerCase().includes(q)),
-    );
+    return cola.filter((p) => coincideProyecto(p, search));
   }, [cola, search]);
 
   const actual = colaVisible[0];
@@ -763,9 +759,14 @@ function PersonasPanel({
                 className='flex items-center gap-2.5 transition hover:opacity-80'
               >
                 <div
-                  className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${av.bg} ${av.text}`}
+                  className={`h-9 w-9 flex-shrink-0 overflow-hidden rounded-full border border-pink-500/30 ${av.bg}`}
                 >
-                  {getInitials(p.nombre_usuario)}
+                  <Mascota
+                    cara
+                    avatar={p.avatar}
+                    carrera={p.carrera}
+                    className='h-full w-full'
+                  />
                 </div>
                 <div className='min-w-0 flex-1'>
                   <div className='truncate text-[12.5px] font-semibold text-neutral-100'>
@@ -795,7 +796,6 @@ function PersonasPanel({
 // ─────────────────────────────────────────────────────────────────────────────
 
 function TarjetaProyecto({ proyecto: p, interesesIds }) {
-  const av = avatarColor(p.creador?.id);
   const cupos = p.maximo_integrantes
     ? p.maximo_integrantes - p.total_integrantes
     : null;
@@ -832,11 +832,10 @@ function TarjetaProyecto({ proyecto: p, interesesIds }) {
                     descripcion={et.descripcion}
                   >
                     <span
-                      className={`rounded-full border px-2.5 py-1 text-[10.5px] font-semibold ${c.bg} ${c.text} ${
-                        coincide
-                          ? `${c.border} ring-1 ring-inset ring-current`
-                          : 'border-transparent'
-                      }`}
+                      className={`rounded-full border px-2.5 py-1 text-[10.5px] font-semibold ${c.bg} ${c.text} ${coincide
+                        ? `${c.border} ring-1 ring-inset ring-current`
+                        : 'border-transparent'
+                        }`}
                     >
                       {coincide && (
                         <i className='ti ti-check mr-1 text-[9px]' />
@@ -879,11 +878,7 @@ function TarjetaProyecto({ proyecto: p, interesesIds }) {
             onPointerDown={(e) => e.stopPropagation()}
             className='mt-0.5 flex items-center gap-2.5 rounded-lg transition hover:opacity-85'
           >
-            <div
-              className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-[12.5px] font-bold ${av.bg} ${av.text}`}
-            >
-              {getInitials(p.creador?.nombre_usuario)}
-            </div>
+            <AvatarUsuario usuario={p.creador} className='h-9 w-9 border border-pink-500/30' />
             <div className='min-w-0'>
               <div className='truncate text-[13.5px] font-bold text-neutral-100'>
                 {p.creador?.nombre_completo || p.creador?.nombre_usuario}
@@ -936,16 +931,11 @@ function TarjetaProyecto({ proyecto: p, interesesIds }) {
         {p.integrantes?.length > 0 && (
           <div className='flex items-center'>
             {p.integrantes.slice(0, 4).map((i, idx) => {
-              const iav = avatarColor(i.usuario_id);
               return (
-                <div
+                <AvatarUsuario
                   key={i.usuario_id}
                   title={i.nombre_usuario}
-                  style={{ marginLeft: idx === 0 ? 0 : -8, zIndex: 5 - idx }}
-                  className={`flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#1E1E24] text-[8px] font-bold ${iav.bg} ${iav.text}`}
-                >
-                  {getInitials(i.nombre_usuario)}
-                </div>
+                  style={{ marginLeft: idx === 0 ? 0 : -8, zIndex: 5 - idx }} usuario={i} className='h-6 w-6 border-2 border-[#1E1E24]' />
               );
             })}
           </div>

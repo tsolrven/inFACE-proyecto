@@ -5,13 +5,14 @@ import { etiquetaColor } from '@/shared/lib/matchHelpers';
 export default function EtiquetasPicker({
   selectedIds = [],
   onChange,
-  max = 15,
+  max = null,
+  maxPorTipo = null,
   emptyHint,
 }) {
   const [disponibles, setDisponibles] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [busqueda, setBusqueda] = useState('');
-  const [tipoActivo, setTipoActivo] = useState(null); // null = todos los tipos
+  const [tipoActivo, setTipoActivo] = useState(null);
 
   useEffect(() => {
     listarEtiquetas()
@@ -21,14 +22,29 @@ export default function EtiquetasPicker({
   }, []);
 
   const seleccionadasSet = useMemo(() => new Set(selectedIds), [selectedIds]);
-  const llegoAlMaximo = selectedIds.length >= max;
+  const llegoAlMaximo = max !== null && selectedIds.length >= max;
+
+  const conteoPorTipo = useMemo(() => {
+    const conteo = {};
+    for (const et of disponibles) {
+      if (seleccionadasSet.has(et.id)) {
+        const tipo = et.tipo || 'Otras';
+        conteo[tipo] = (conteo[tipo] ?? 0) + 1;
+      }
+    }
+    return conteo;
+  }, [disponibles, seleccionadasSet]);
+
+  const tipoLleno = (tipo) =>
+    maxPorTipo !== null && (conteoPorTipo[tipo || 'Otras'] ?? 0) >= maxPorTipo;
 
   function toggle(id) {
     if (seleccionadasSet.has(id)) {
       onChange(selectedIds.filter((i) => i !== id));
-    } else if (!llegoAlMaximo) {
-      onChange([...selectedIds, id]);
+      return;
     }
+    const et = disponibles.find((x) => x.id === id);
+    if (!llegoAlMaximo && !tipoLleno(et?.tipo)) onChange([...selectedIds, id]);
   }
 
   const tipos = useMemo(
@@ -96,11 +112,10 @@ export default function EtiquetasPicker({
                 type='button'
                 key={tipo ?? 'todas'}
                 onClick={() => setTipoActivo(tipo)}
-                className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${
-                  activo
-                    ? 'border-pink-500/40 bg-pink-500/10 text-pink-300'
-                    : 'border-white/[0.07] text-neutral-500 hover:border-white/[0.16] hover:text-neutral-200'
-                }`}
+                className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${activo
+                  ? 'border-pink-500/40 bg-pink-500/10 text-pink-300'
+                  : 'border-white/[0.07] text-neutral-500 hover:border-white/[0.16] hover:text-neutral-200'
+                  }`}
               >
                 {tipo ?? 'Todas'}
               </button>
@@ -127,11 +142,19 @@ export default function EtiquetasPicker({
           >
             <div className='mb-2 px-0.5 text-[10px] font-bold uppercase tracking-wide text-neutral-500'>
               {tipo}
+              {maxPorTipo !== null && (
+                <span
+                  className={`ml-2 normal-case ${tipoLleno(tipo) ? 'text-amber-400' : 'text-neutral-600'
+                    }`}
+                >
+                  {conteoPorTipo[tipo] ?? 0}/{maxPorTipo}
+                </span>
+              )}
             </div>
             <div className='grid grid-cols-1 gap-2 sm:grid-cols-2'>
               {etiquetas.map((et) => {
                 const seleccionada = seleccionadasSet.has(et.id);
-                const bloqueada = !seleccionada && llegoAlMaximo;
+                const bloqueada = !seleccionada && (llegoAlMaximo || tipoLleno(et.tipo));
                 const c = etiquetaColor(et.nombre);
                 return (
                   <button
@@ -140,16 +163,14 @@ export default function EtiquetasPicker({
                     onClick={() => toggle(et.id)}
                     aria-pressed={seleccionada}
                     disabled={bloqueada}
-                    className={`relative flex min-h-[78px] flex-col items-start rounded-[12px] border p-3 pr-8 text-left transition ${
-                      seleccionada
-                        ? `${c.bg} ${c.border}`
-                        : 'border-white/[0.07] bg-[#1E1E24] hover:border-white/[0.18]'
-                    } ${bloqueada ? 'cursor-not-allowed opacity-40' : ''}`}
+                    className={`relative flex min-h-[78px] flex-col items-start rounded-[12px] border p-3 pr-8 text-left transition ${seleccionada
+                      ? `${c.bg} ${c.border}`
+                      : 'border-white/[0.07] bg-[#1E1E24] hover:border-white/[0.18]'
+                      } ${bloqueada ? 'cursor-not-allowed opacity-40' : ''}`}
                   >
                     <span
-                      className={`text-[13px] font-semibold leading-tight ${
-                        seleccionada ? c.text : 'text-neutral-100'
-                      }`}
+                      className={`text-[13px] font-semibold leading-tight ${seleccionada ? c.text : 'text-neutral-100'
+                        }`}
                     >
                       {et.nombre}
                     </span>
@@ -159,11 +180,10 @@ export default function EtiquetasPicker({
                       </span>
                     )}
                     <span
-                      className={`absolute right-2.5 top-2.5 flex h-[18px] w-[18px] items-center justify-center rounded-full border text-[11px] ${
-                        seleccionada
-                          ? `${c.border} ${c.text}`
-                          : 'border-white/[0.14] text-transparent'
-                      }`}
+                      className={`absolute right-2.5 top-2.5 flex h-[18px] w-[18px] items-center justify-center rounded-full border text-[11px] ${seleccionada
+                        ? `${c.border} ${c.text}`
+                        : 'border-white/[0.14] text-transparent'
+                        }`}
                     >
                       <i className='ti ti-check' />
                     </span>
@@ -176,11 +196,12 @@ export default function EtiquetasPicker({
       </div>
 
       <p
-        className={`mt-1.5 text-right text-[11px] ${
-          llegoAlMaximo ? 'text-amber-400' : 'text-neutral-600'
-        }`}
+        className={`mt-1.5 text-right text-[11px] ${llegoAlMaximo ? 'text-amber-400' : 'text-neutral-600'
+          }`}
       >
-        {selectedIds.length}/{max} seleccionadas
+        {max !== null
+          ? `${selectedIds.length}/${max} seleccionadas`
+          : `${selectedIds.length} seleccionadas · máximo ${maxPorTipo} por categoría`}
         {llegoAlMaximo && ' · quita una para elegir otra'}
       </p>
     </div>

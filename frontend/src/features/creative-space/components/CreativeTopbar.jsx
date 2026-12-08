@@ -22,10 +22,9 @@ export default function CreativeTopbar({
   const { propsBloqueo } = useRestriccion();
 
   const chip = (activo) =>
-    `flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
-      activo
-        ? 'border border-white/[0.12] bg-[#1E1E24] text-neutral-100'
-        : 'border border-transparent text-neutral-500 hover:bg-white/[0.04] hover:text-neutral-200'
+    `flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${activo
+      ? 'border border-white/[0.12] bg-[#1E1E24] text-neutral-100'
+      : 'border border-transparent text-neutral-500 hover:bg-white/[0.04] hover:text-neutral-200'
     }`;
 
   function publicar() {
@@ -68,16 +67,7 @@ export default function CreativeTopbar({
       )}
 
       <div className='flex flex-wrap items-center gap-2'>
-        <div className='relative min-w-[160px] flex-1'>
-          <i className='ti ti-search pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-sm text-neutral-600' />
-          <input
-            value={filtros.busqueda}
-            onChange={(e) => setFiltro('busqueda', e.target.value)}
-            placeholder='Buscar por título...'
-            maxLength={100}
-            className='h-[34px] w-full rounded-[10px] border border-white/[0.07] bg-[#17171B] pl-8 pr-3 text-[12.5px] text-neutral-200 outline-none placeholder:text-neutral-600 focus:border-white/[0.18]'
-          />
-        </div>
+        <div className='flex-1' />
 
         <div className='flex gap-1'>
           {ORDENES.map((o) => (
@@ -85,11 +75,10 @@ export default function CreativeTopbar({
               key={o.valor}
               type='button'
               onClick={() => setFiltro('orden', o.valor)}
-              className={`flex items-center gap-1 rounded-[10px] px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                filtros.orden === o.valor
-                  ? 'border border-white/[0.07] bg-[#1E1E24] text-neutral-100'
-                  : 'text-neutral-500 hover:bg-white/[0.04] hover:text-neutral-200'
-              }`}
+              className={`flex items-center gap-1 rounded-[10px] px-2.5 py-1.5 text-xs font-medium transition-colors ${filtros.orden === o.valor
+                ? 'border border-white/[0.07] bg-[#1E1E24] text-neutral-100'
+                : 'text-neutral-500 hover:bg-white/[0.04] hover:text-neutral-200'
+                }`}
             >
               <i className={`ti ${o.icono} text-sm`} /> {o.label}
             </button>

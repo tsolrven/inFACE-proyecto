@@ -49,6 +49,10 @@ export function useArchivosForm({
     setAvisos(nuevosAvisos);
   }
 
+  function reemplazarNuevo(index, archivo) {
+    setNuevos((prev) => prev.map((a, i) => (i === index ? archivo : a)));
+  }
+
   function quitarNuevo(index) {
     setNuevos((prev) => prev.filter((_, i) => i !== index));
     setAvisos([]);
@@ -100,6 +104,7 @@ export function useArchivosForm({
     hayCambios,
     agregar,
     quitarNuevo,
+    reemplazarNuevo,
     mover,
     alternarExistente,
     reiniciar,

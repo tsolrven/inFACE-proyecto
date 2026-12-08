@@ -37,6 +37,7 @@ model Usuario {
   votos            Voto[]
   descargas_archivos DescargaArchivo[]
   guardados        Guardado[]
+  sugerencias        Sugerencia[]
   reportes_creados Reporte[]  @relation("ReporteCreadoPor")
   reportes_revisados Reporte[] @relation("ReporteRevisadoPor")
   sanciones_recibidas  Sancion[] @relation("SancionRecibida")
@@ -953,4 +954,22 @@ model AccionAdmin {
   @@index([admin_id, creado_en])
   @@index([entidad_tipo, entidad_id])
   @@map("acciones_admin")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUGERENCIAS (ideas, problemas y comentarios de las personas sobre InFACE)
+
+model Sugerencia {
+  id          String    @id @default(uuid())
+  usuario_id  String
+  tipo        String    @db.VarChar(20) // idea | problema | otro
+  mensaje     String    @db.VarChar(1000)
+  estado      String    @default("nueva") @db.VarChar(20) // nueva | revisada
+  creado_en   DateTime  @default(now())
+  revisado_en DateTime?
+
+  usuario Usuario @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+
+  @@index([estado, creado_en])
+  @@map("sugerencias")
 }

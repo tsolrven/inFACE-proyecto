@@ -1,8 +1,7 @@
+import AvatarUsuario from '@/shared/mascota/AvatarUsuario';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  getInitials,
-  avatarColor,
   etiquetaColor,
   EstadoChip,
   ModalidadChip,
@@ -17,7 +16,8 @@ import {
   useValoresProyecto,
 } from '@/features/project-match/store/interaccionesStore';
 import ConDescripcion from '@/shared/components/ConDescripcion';
-import ShareButton from '@/shared/post/share/ShareButton';
+import BotonCompartir from '@/shared/post/share/BotonCompartir';
+import { compartirProyecto } from '@/features/project-match/utils/compartir';
 import ReportModal from '@/shared/moderation/ReportModal';
 import AvisoCuarentena from '@/shared/moderation/AvisoCuarentena';
 import { useAuthStore } from '@/shared/auth/authStore';
@@ -92,7 +92,6 @@ export default function DetalleProyecto({
   const { comentarios_count: totalComentarios } = useValoresProyecto(proyecto);
   const actualizarInteracciones = useInteraccionesProyecto((s) => s.actualizar);
 
-  const av = avatarColor(proyecto.creador?.id);
   const cupos = proyecto.maximo_integrantes
     ? Math.max(proyecto.maximo_integrantes - proyecto.total_integrantes, 0)
     : null;
@@ -143,9 +142,8 @@ export default function DetalleProyecto({
               {proyecto.titulo}
             </h1>
             <div className='flex flex-wrap items-center gap-2'>
-              <ShareButton
-                path={`/match-proyectos?proyecto=${proyecto.id}`}
-                titulo={proyecto.titulo}
+              <BotonCompartir
+                {...compartirProyecto(proyecto)}
                 className='inline-flex items-center gap-1.5 rounded-[10px] border border-white/[0.07] px-3 py-1.5 text-[12px] font-medium text-neutral-400 transition hover:text-neutral-100'
               />
               {puedeReportar && (
@@ -190,11 +188,7 @@ export default function DetalleProyecto({
             replace={esVistaExterna}
             className='mb-4 flex items-center gap-2.5 transition hover:opacity-80'
           >
-            <div
-              className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${av.bg} ${av.text}`}
-            >
-              {getInitials(proyecto.creador?.nombre_usuario)}
-            </div>
+            <AvatarUsuario usuario={proyecto.creador} className='h-8 w-8 border border-pink-500/30' />
             <div className='text-[12.5px] text-neutral-400'>
               Creado por{' '}
               <strong className='text-neutral-100 underline-offset-2 hover:underline'>
@@ -330,11 +324,7 @@ export default function DetalleProyecto({
                   replace={esVistaExterna}
                   className='flex items-center gap-1.5 rounded-full border border-pink-500/25 bg-pink-500/[0.08] py-1 pl-1 pr-3 transition hover:border-pink-500/40'
                 >
-                  <div
-                    className={`flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-[9px] font-bold ${avatarColor(proyecto.creador.id).bg} ${avatarColor(proyecto.creador.id).text}`}
-                  >
-                    {getInitials(proyecto.creador.nombre_usuario)}
-                  </div>
+                  <AvatarUsuario usuario={proyecto.creador} className='h-6 w-6 border border-pink-500/30' />
                   <span className='inline-flex items-center gap-1 text-[11.5px] text-neutral-200'>
                     {proyecto.creador.nombre_usuario}
                     <i
@@ -345,7 +335,6 @@ export default function DetalleProyecto({
                 </Link>
               )}
               {proyecto.integrantes?.map((i) => {
-                const iav = avatarColor(i.usuario_id);
                 return (
                   <Link
                     key={i.usuario_id}
@@ -353,11 +342,7 @@ export default function DetalleProyecto({
                     replace={esVistaExterna}
                     className='flex items-center gap-1.5 rounded-full border border-white/[0.07] bg-[#232329] py-1 pl-1 pr-3 transition hover:border-white/[0.16]'
                   >
-                    <div
-                      className={`flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-[9px] font-bold ${iav.bg} ${iav.text}`}
-                    >
-                      {getInitials(i.nombre_usuario)}
-                    </div>
+                    <AvatarUsuario usuario={i} className='h-6 w-6 border border-pink-500/30' />
                     <span className='text-[11.5px] text-neutral-300'>
                       {i.nombre_usuario}
                     </span>

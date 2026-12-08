@@ -1,5 +1,6 @@
 import LegalDocument, { Seccion } from '@/shared/components/LegalDocument';
 import { RESPONSABLE } from '@/shared/legal/terminos';
+import CorreosContacto from '@/shared/legal/CorreosContacto';
 
 export default function UserAgreementPage() {
   return (
@@ -78,7 +79,7 @@ export default function UserAgreementPage() {
       <Seccion titulo='9. Ley aplicable y contacto'>
         <p>
           Se rigen por las leyes de la República de Chile. Responsables:{' '}
-          {RESPONSABLE.nombres}. Contacto: {RESPONSABLE.contacto}.
+          {RESPONSABLE.nombres}. Contacto: <CorreosContacto />.
         </p>
       </Seccion>
     </LegalDocument>

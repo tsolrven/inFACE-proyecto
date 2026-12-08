@@ -3,7 +3,8 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import BotonVolver from '@/features/creative-space/components/BotonVolver';
 import AvisoCuarentena from '@/shared/moderation/AvisoCuarentena';
 import CommentsSection from '@/shared/post/comments/CommentsSection';
-import ShareButton from '@/shared/post/share/ShareButton';
+import BotonCompartir from '@/shared/post/share/BotonCompartir';
+import { compartirProducto } from '@/features/marketplace/utils/compartir';
 import { formatearTiempoRelativo } from '@/shared/lib/formatRelativeTime';
 import { useAuthStore } from '@/shared/auth/authStore';
 import { mostrarToast } from '@/shared/stores/toastStore';
@@ -207,11 +208,10 @@ export default function ProductoPage() {
                             disabled={estadoMut.isPending}
                             aria-pressed={producto.estado === e.id}
                             onClick={() => cambiarEstado(e.id)}
-                            className={`flex items-center gap-1 rounded-full border px-3 py-1.5 text-[12px] font-semibold transition-colors disabled:opacity-60 ${
-                              producto.estado === e.id
-                                ? `${e.clases} border-white/[0.2]`
-                                : 'border-white/[0.07] text-neutral-500 hover:text-neutral-200'
-                            }`}
+                            className={`flex items-center gap-1 rounded-full border px-3 py-1.5 text-[12px] font-semibold transition-colors disabled:opacity-60 ${producto.estado === e.id
+                              ? `${e.clases} border-white/[0.2]`
+                              : 'border-white/[0.07] text-neutral-500 hover:text-neutral-200'
+                              }`}
                           >
                             <i className={`ti ${e.icono} text-[13px]`} />{' '}
                             {e.label}
@@ -258,10 +258,7 @@ export default function ProductoPage() {
 
                 <div className='flex flex-wrap items-center gap-2 text-[11.5px] text-neutral-500'>
                   <GuardarProductoButton producto={producto} />
-                  <ShareButton
-                    path={rutas.producto(producto.id)}
-                    titulo={producto.titulo}
-                  />
+                  <BotonCompartir {...compartirProducto(producto)} />
                 </div>
               </div>
             </div>

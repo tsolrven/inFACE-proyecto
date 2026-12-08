@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { BuscadorNavbar } from '@/features/search';
 import { useAuthStore } from '@/shared/auth/authStore';
 import { esDocenteBase } from '@/shared/auth/roles';
 import { useUiStore } from '@/shared/stores/uiStore';
@@ -9,6 +10,12 @@ import Mascota from '@/shared/mascota/Mascota';
 export default function Navbar() {
   const { usuario, logout } = useAuthStore();
   const navigate = useNavigate();
+  const location = useLocation();
+  //* en /buscar, la caja muestra lo que se está buscando
+  const busquedaActual =
+    location.pathname === '/buscar'
+      ? (new URLSearchParams(location.search).get('q') ?? '')
+      : '';
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
   const toggleSidebarMovil = useUiStore((s) => s.toggleSidebarMovil);
@@ -52,12 +59,10 @@ export default function Navbar() {
         </div>
       </Link>
 
-      <div className='flex h-[34px] min-w-0 flex-1 cursor-text items-center gap-2 rounded-[10px] border border-white/[0.07] bg-[#1E1E24] px-3 transition-colors hover:border-white/[0.14] sm:max-w-[420px]'>
-        <i className='ti ti-search flex-shrink-0 text-sm text-neutral-600' />
-        <span className='truncate text-[12.5px] text-neutral-600'>
-          Buscar en InFACE...
-        </span>
-      </div>
+      <BuscadorNavbar
+        key={busquedaActual}
+        inicial={busquedaActual}
+      />
 
       <div className='ml-auto flex flex-shrink-0 items-center gap-2'>
         <NotificationBell />

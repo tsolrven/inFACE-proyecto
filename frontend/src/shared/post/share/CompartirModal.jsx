@@ -1,13 +1,7 @@
 import Modal, { ModalHeader } from '@/shared/components/ui/Modal';
 import { mostrarToast } from '@/shared/stores/toastStore';
+import { copiarTexto } from '@/shared/lib/portapapeles';
 
-/**
- * Modal genérico para compartir un contenido de InFACE.
- * - path: ruta interna (/foro-por-ramos/:id); la URL completa se arma aquí
- * - titulo / texto: título del contenido y texto que acompaña al enlace
- * - vistaPrevia: { icono, color, etiqueta, subtitulo, miniatura? }
- *   miniatura (opcional) es un nodo que reemplaza al ícono, p. ej. una imagen
- */
 export default function CompartirModal({
   open,
   onClose,
@@ -23,7 +17,7 @@ export default function CompartirModal({
 
   async function copiar(textoACopiar, aviso) {
     try {
-      await navigator.clipboard.writeText(textoACopiar);
+      await copiarTexto(textoACopiar);
       mostrarToast(aviso);
     } catch {
       mostrarToast('No se pudo copiar el enlace');
