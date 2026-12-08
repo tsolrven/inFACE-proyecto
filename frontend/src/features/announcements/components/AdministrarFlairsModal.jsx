@@ -24,6 +24,7 @@ import {
   puedeGestionarFlairs,
   puedeEliminarFlair,
 } from '@/features/announcements/utils/permisos';
+import { MODULOS } from '@/shared/config/modulos';
 
 // Igual que el backend: recorta y colapsa los espacios internos
 const limpiarNombre = (texto) => texto.trim().replace(/\s+/g, ' ');
@@ -147,6 +148,7 @@ export default function AdministrarFlairsModal({ carreraId, onClose }) {
         open
         onClose={onClose}
         maxWidth='520px'
+        className={MODULOS.anuncios.color.tema}
       >
         <ModalHeader
           onClose={onClose}
@@ -291,11 +293,11 @@ export default function AdministrarFlairsModal({ carreraId, onClose }) {
                           type='button'
                           title='Eliminar flair'
                           aria-label={`Eliminar flair ${flair.nombre}`}
-                          onClick={() => setPorEliminar(flair)}
-                          className={`flex h-7 items-center justify-center gap-1.5 rounded-md text-neutral-500 transition-colors hover:bg-red-500/10 hover:text-red-400 ${
-                            esModerador ? 'px-2' : 'w-7'
-                          }`}
-                        >
+                            onClick={() => setPorEliminar(flair)}
+                            className={`flex h-7 items-center justify-center gap-1.5 rounded-md text-neutral-500 transition-colors hover:bg-red-500/10 hover:text-red-400 ${esModerador ? 'px-2' : 'w-7'
+                              }`}
+                            {...propsBloqueo}
+                          >
                           <i className='ti ti-trash text-sm' />
                           {esModerador && (
                             <span className='text-[12px] font-medium'>

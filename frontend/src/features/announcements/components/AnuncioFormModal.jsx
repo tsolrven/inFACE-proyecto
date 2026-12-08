@@ -20,6 +20,7 @@ import {
 } from '@/features/announcements/hooks/useAnuncios';
 import { useFlairs } from '@/features/announcements/hooks/useFlairs';
 import { clasesFlair } from '@/features/announcements/utils/flairColors';
+import { MODULOS } from '@/shared/config/modulos';
 import {
   TITULO_MIN,
   TITULO_MAX,
@@ -194,6 +195,7 @@ export default function AnuncioFormModal({
         open
         onClose={intentarCerrar}
         maxWidth='680px'
+        className={MODULOS.anuncios.color.tema}
       >
         <ModalHeader onClose={intentarCerrar}>
           <span className='text-[15px] font-semibold text-neutral-100'>

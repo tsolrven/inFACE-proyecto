@@ -82,16 +82,35 @@ async function formatearAnuncios(
 // ids de anuncios cuyo título, contenido (la descripción, en Markdown) o nombre
 // de algún archivo adjunto contiene el texto, sin mayúsculas ni tildes.
 // El flair no se busca a propósito: ya existe su filtro.
-async function idsPorBusquedaTexto(texto) {
-  const filas = await prisma.$queryRaw`
-    SELECT a.id
-    FROM "anuncios" a
-    WHERE ${condicionTexto(['a.titulo', 'a.contenido'], texto)}
-    UNION
-    SELECT ar.contenido_id AS id
-    FROM "archivos" ar
-    WHERE ar.tipo_contenido = 'anuncio'
-      AND ${condicionTexto(['ar.nombre_archivo'], texto)}`;
+// Con `carrera_id`, solo anuncios de esa carrera: así el IN (...) que arma
+// aplicarBusqueda no trae ids de toda la facultad. Sin él (guardados), todos.
+async function idsPorBusquedaTexto(texto, carrera_id = null) {
+  const enTexto = condicionTexto(['a.titulo', 'a.contenido'], texto);
+  const enArchivo = condicionTexto(['ar.nombre_archivo'], texto);
+
+  const filas = carrera_id
+    ? await prisma.$queryRaw`
+        SELECT a.id
+        FROM "anuncios" a
+        WHERE a.carrera_id = ${carrera_id}
+          AND (
+            ${enTexto}
+            OR EXISTS (
+              SELECT 1 FROM "archivos" ar
+              WHERE ar.tipo_contenido = 'anuncio'
+                AND ar.contenido_id = a.id
+                AND ${enArchivo}
+            )
+          )`
+    : await prisma.$queryRaw`
+        SELECT a.id
+        FROM "anuncios" a
+        WHERE ${enTexto}
+        UNION
+        SELECT ar.contenido_id AS id
+        FROM "archivos" ar
+        WHERE ar.tipo_contenido = 'anuncio'
+          AND ${enArchivo}`;
   return filas.map((f) => f.id);
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
@@ -127,10 +146,10 @@ async function listarAnuncios({
   const hayResultados = await aplicarBusqueda(
     where,
     interpretarBusqueda(busqueda),
-    idsPorBusquedaTexto,
+    (texto) => idsPorBusquedaTexto(texto, carrera_id),
   );
   if (!hayResultados) {
-    return { anuncios: [], total: 0, pagina, paginas: 0 };
+    return { anuncios: [], total: 0 };
   }
 
   // `id` como último criterio: orden total y estable entre páginas
@@ -153,8 +172,6 @@ async function listarAnuncios({
   return {
     anuncios: await formatearAnuncios(anuncios, usuario_id, { extracto: true }),
     total,
-    pagina,
-    paginas: Math.ceil(total / limite),
   };
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
@@ -196,11 +213,9 @@ function puedeEliminarAnuncio(usuario, anuncio) {
 }
 
 // Fijar o desfijar: cualquier cargo vigente de ESA carrera (no solo el autor:
-// el destacado es de la carrera) o el superadmin.
+// el destacado es de la carrera). El superadmin no: modera eliminando.
 function puedeFijarAnuncio(usuario, anuncio) {
-  return (
-    esStaff(usuario.rol) || puedePublicarAnuncioEn(usuario, anuncio.carrera_id)
-  );
+  return puedePublicarAnuncioEn(usuario, anuncio.carrera_id);
 }
 
 // Los destacados de una carrera: el último fijado primero

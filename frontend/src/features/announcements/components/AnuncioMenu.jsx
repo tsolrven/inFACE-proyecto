@@ -14,7 +14,10 @@ import {
 } from '@/features/announcements/utils/permisos';
 import { useFijarAnuncio } from '@/features/announcements/hooks/useAnuncios';
 import { mostrarToast } from '@/shared/stores/toastStore';
-
+import {
+  useRestriccion,
+  MENSAJE_RESTRICCION,
+} from '@/shared/moderation/useRestriccion';
 /**
  * Menú ⋯ de un anuncio: guardar, editar, eliminar y reportar.
  * "Editar" lo decide puedeEditarAnuncio (solo el autor que conserva el permiso
@@ -32,7 +35,7 @@ export default function AnuncioMenu({
   const eliminarMut = useEliminarAnuncio();
   const fijarMut = useFijarAnuncio();
   const fijado = !!anuncio.fijado_en;
-
+  const { restringida } = useRestriccion();
   const [confirmandoEliminar, setConfirmandoEliminar] = useState(false);
   const [errorEliminar, setErrorEliminar] = useState(null);
   const [reportando, setReportando] = useState(false);
@@ -78,6 +81,8 @@ export default function AnuncioMenu({
           },
         ),
       hidden: !puedeFijarAnuncio(usuario, anuncio),
+      // igual que el backend (exigirSinRestriccion en /fijar)
+      bloqueo: restringida ? MENSAJE_RESTRICCION : null,
     },
     ...itemsBase,
   ];

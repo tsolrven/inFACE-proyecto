@@ -34,10 +34,13 @@ router.patch(
   validate(actualizarFlairSchema),
   actualizar,
 );
+// eliminar un flair afecta a toda la carrera (no es contenido propio): con
+// restricción se bloquea igual que crear y editar
 router.delete(
   '/:id',
   autenticar,
   exigirCargo({ permitirStaff: true }),
+  exigirSinRestriccion,
   validate(idParamSchema, 'params'),
   eliminar,
 );

@@ -40,9 +40,7 @@ export function puedeEliminarFlair(usuario, carreraId) {
 }
 
 // Debe coincidir con puedeFijarAnuncio (backend): cualquier cargo vigente de
-// la carrera del anuncio (no solo el autor) o el superadmin
+// la carrera del anuncio (no solo el autor). El superadmin no: modera eliminando.
 export function puedeFijarAnuncio(usuario, anuncio) {
-  return (
-    esStaff(usuario?.rol) || puedeCrearAnuncio(usuario, anuncio?.carrera?.id)
-  );
+  return puedeCrearAnuncio(usuario, anuncio?.carrera?.id);
 }

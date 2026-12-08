@@ -75,9 +75,11 @@ router.patch(
   validate(actualizarAnuncioSchema),
   actualizar,
 );
+// fijar cambia lo primero que ve toda la carrera: con restricción no se puede
 router.patch(
   '/:id/fijar',
   autenticar,
+  exigirSinRestriccion,
   validate(idParamSchema, 'params'),
   validate(fijarAnuncioSchema),
   fijar,

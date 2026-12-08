@@ -48,12 +48,17 @@ const crearAnuncioSchema = z.object({
 });
 // ─────────────────────────────────────────────────────────────────────────────
 // La carrera no se puede cambiar: z.object descarta `carrera_id` en el PATCH.
-const actualizarAnuncioSchema = z.object({
-  titulo: tituloSchema.optional(),
-  contenido: contenidoSchema,
-  flair_id: flairIdSchema,
-  hashtags: hashtagsSchema,
-});
+const actualizarAnuncioSchema = z
+  .object({
+    titulo: tituloSchema.optional(),
+    contenido: contenidoSchema,
+    flair_id: flairIdSchema,
+    hashtags: hashtagsSchema,
+  })
+  // sin ningún campo no hay nada que editar (y no debe marcar "editado")
+  .refine((datos) => Object.values(datos).some((v) => v !== undefined), {
+    message: 'No hay cambios para guardar',
+  });
 // ─────────────────────────────────────────────────────────────────────────────
 const listarAnunciosQuerySchema = paginacionQuerySchema.extend({
   carrera_id: z.string().uuid(ERROR_MESSAGES.carrera.invalid).optional(),
@@ -77,9 +82,6 @@ const fijadoQuerySchema = z.object({
 });
 // ─────────────────────────────────────────────────────────────────────────────
 export {
-  TITULO_MIN,
-  TITULO_MAX,
-  CONTENIDO_MAX,
   crearAnuncioSchema,
   actualizarAnuncioSchema,
   listarAnunciosQuerySchema,
