@@ -105,8 +105,12 @@ export function describirAccion(accion) {
           : ' · permanente';
       return `${etiqueta} a ${afectado}${termino}`;
     }
-    case 'sancion_revocada':
-      return `Se revocó una sanción de ${afectado}`;
+    case 'sancion_revocada': {
+      // registros anteriores a este cambio no guardan el tipo
+      if (!d.tipo_sancion) return `Se revocó una sanción de ${afectado}`;
+      const etiqueta = ETIQUETA_SANCION[d.tipo_sancion] ?? d.tipo_sancion;
+      return `${etiqueta} de ${afectado} revocada`;
+    }
     case 'reportes_cerrados': {
       const n = d.cantidad ?? 0;
       return `${n} reporte${n === 1 ? '' : 's'} de ${tipoContenido} ${RESULTADO[d.resultado] ?? d.resultado ?? ''}`.trim();
@@ -115,14 +119,19 @@ export function describirAccion(accion) {
       return `${tipoContenido} de ${afectado}:${entreComillas(d.titulo)}`;
     case 'comentario_eliminado':
       return `Comentario de ${afectado}:${entreComillas(d.extracto)}`;
-    case 'flair_eliminado':
-      return `Flair${entreComillas(d.nombre)}`;
+    case 'flair_eliminado': {
+      // sin carrera si ya no existe (igual que en los cargos)
+      const carrera = accion.carrera_nombre ? ` de ${accion.carrera_nombre}` : '';
+      return `Flair${entreComillas(d.nombre)}${carrera}`;
+    }
     case 'solicitud_aprobada':
       return `${describirCargo(accion)} para ${afectado}${vigenciaCargo(d)}`;
     case 'solicitud_rechazada':
       return `${describirCargo(accion)} solicitado por ${afectado}`;
-    case 'cargo_revocado':
-      return `${describirCargo(accion)} de ${afectado}${vigenciaCargo(d)}`;
+    case 'cargo_revocado': {
+      const motivo = d.por_suspension ? ' · por suspensión permanente' : '';
+      return `${describirCargo(accion)} de ${afectado}${vigenciaCargo(d)}${motivo}`;
+    }
     default:
       return accion.tipo;
   }

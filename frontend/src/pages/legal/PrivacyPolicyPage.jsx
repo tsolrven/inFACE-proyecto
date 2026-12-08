@@ -99,6 +99,12 @@ export default function PrivacyPolicyPage() {
             moderador, incluido el de una eventual revocación.
           </li>
           <li>
+            Historial de administración: qué decisión de moderación o de cargos
+            se tomó, quién la tomó y cuándo, y un extracto de hasta 280
+            caracteres del contenido eliminado por moderación (su título o el
+            inicio de su texto), aunque no haya sido reportado.
+          </li>
+          <li>
             Estos textos son libres: si quien reportó o moderó escribió en ellos
             información que te identifique, esa información se conserva. Los
             consulta el equipo de moderación.

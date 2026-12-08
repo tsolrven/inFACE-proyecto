@@ -24,7 +24,13 @@ export default function HistorialPage() {
     isFetchingNextPage,
   } = useHistorial({ tipo });
 
-  const acciones = data?.pages.flatMap((p) => p.items) ?? [];
+  // Paginación por offset: si entra una acción nueva con la página abierta,
+  // «Ver más» repite la última de la página anterior. Se quitan por id.
+  const acciones = [
+    ...new Map(
+      (data?.pages.flatMap((p) => p.items) ?? []).map((a) => [a.id, a]),
+    ).values(),
+  ];
   const total = data?.pages[0]?.meta?.total ?? 0;
 
   return (
@@ -77,12 +83,16 @@ export default function HistorialPage() {
         <div className='flex flex-col items-center justify-center py-16 text-center select-none'>
           <i className='ti ti-mood-empty mb-3 block text-5xl text-neutral-700' />
           <p className='text-sm font-semibold text-neutral-300'>
-            Todavía no hay acciones registradas
+            {tipo
+              ? 'No hay acciones de este tipo'
+              : 'Todavía no hay acciones registradas'}
           </p>
-          <p className='mt-1.5 text-xs text-neutral-600'>
-            Las sanciones, cierres de reportes y eliminaciones por moderación
-            aparecerán acá.
-          </p>
+          {!tipo && (
+            <p className='mt-1.5 text-xs text-neutral-600'>
+              Las sanciones, cierres de reportes y eliminaciones por moderación
+              aparecerán acá.
+            </p>
+          )}
         </div>
       )}
 

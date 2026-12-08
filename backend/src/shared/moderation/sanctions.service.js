@@ -216,8 +216,8 @@ async function revocarSancion({
     ? limpiarTexto(motivo_revocacion, 'El motivo de revocación')
     : null;
 
-  const { count } = await prisma.$transaction(async (tx) => {
-    const resultado = await tx.sancion.updateMany({
+  const sancion = await prisma.$transaction(async (tx) => {
+    const { count } = await tx.sancion.updateMany({
       where: {
         id: sancion_id,
         usuario_id,
@@ -230,19 +230,23 @@ async function revocarSancion({
         motivo_revocacion: texto,
       },
     });
-    if (resultado.count > 0) {
-      await registrarAccionAdmin(tx, {
-        admin_id: revocada_por,
-        tipo: TIPOS_ACCION_ADMIN.SANCION_REVOCADA,
-        entidad_tipo: 'sancion',
-        entidad_id: sancion_id,
-        afectado_id: usuario_id,
-      });
-    }
-    return resultado;
+    if (count === 0) return null;
+
+    // se lee dentro de la transacción: el tipo queda en el historial y la
+    // misma fila es la respuesta (sin consulta posterior)
+    const revocada = await tx.sancion.findUnique({ where: { id: sancion_id } });
+    await registrarAccionAdmin(tx, {
+      admin_id: revocada_por,
+      tipo: TIPOS_ACCION_ADMIN.SANCION_REVOCADA,
+      entidad_tipo: 'sancion',
+      entidad_id: sancion_id,
+      afectado_id: usuario_id,
+      detalle: { tipo_sancion: revocada.tipo },
+    });
+    return revocada;
   });
 
-  if (count === 0) {
+  if (!sancion) {
     const existente = await prisma.sancion.findFirst({
       where: { id: sancion_id, usuario_id },
       select: { usuario: { select: { anonimizado_en: true } } },
@@ -255,10 +259,6 @@ async function revocarSancion({
     }
     throw new ConflictError('La sanción ya fue revocada o ya terminó');
   }
-
-  const sancion = await prisma.sancion.findUnique({
-    where: { id: sancion_id },
-  });
 
   // después de la revocación y sin esperar: un fallo de aviso no la afecta
   notificarRevocacion(sancion);
