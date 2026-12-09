@@ -108,6 +108,20 @@ export default function UsuarioFichaPage() {
             )}
           </div>
 
+          {/* primero: si está sancionada ahora es lo que más pesa al decidir */}
+          <div className='mb-6'>
+            <AutorPanel
+              titulo='Sanciones'
+              enlaceFicha={false}
+              autor={{
+                id: u.id,
+                perfil: { nombre_usuario: u.nombre_usuario },
+                rol: u.rol,
+                anonimizado: u.estado_cuenta === 'anonimizada',
+              }}
+            />
+          </div>
+
           {/* el docente no puede tener cargos de CEE ni tutor */}
           {u.rol_base !== 'docente' && (
             <CargosUsuario
@@ -143,15 +157,6 @@ export default function UsuarioFichaPage() {
 
           <ReportesUsuarioLista usuarioId={u.id} />
 
-          <AutorPanel
-            titulo='Sanciones'
-            autor={{
-              id: u.id,
-              perfil: { nombre_usuario: u.nombre_usuario },
-              rol: u.rol,
-              anonimizado: u.estado_cuenta === 'anonimizada',
-            }}
-          />
         </>
       )}
     </div>

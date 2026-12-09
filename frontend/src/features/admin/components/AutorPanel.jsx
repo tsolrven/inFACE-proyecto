@@ -48,12 +48,13 @@ function mensajeConfirmacion(nombre, payload) {
   return `Se suspenderá la cuenta de «${nombre}» ${duracion}: no podrá iniciar sesión ni usar la plataforma.\n\nRecibirá un correo con el motivo.${cargos}`;
 }
 
-// `referencia` = { tipo, id } del contenido reportado, si el panel se abre
-// desde un reporte; permite asociar la sanción a ese contenido.
+// `enlaceFicha`: botón para abrir la ficha del autor en otra pestaña. Se
+// desactiva en la propia ficha (ahí ya estás).
 export default function AutorPanel({
   autor,
   referencia = null,
   titulo = 'Autor',
+  enlaceFicha = true,
 }) {
   const [verHistorial, setVerHistorial] = useState(false);
   const [sancionando, setSancionando] = useState(false);
@@ -122,6 +123,17 @@ export default function AutorPanel({
           </p>
         </div>
         <div className='flex flex-shrink-0 items-center gap-2'>
+          {enlaceFicha && (
+            <Button
+              size='sm'
+              icon='ti-external-link'
+              onClick={() =>
+                window.open(`/admin/usuarios/${autor.id}`, '_blank', 'noopener')
+              }
+            >
+              Ver ficha
+            </Button>
+          )}
           <Button
             size='sm'
             icon={verHistorial ? 'ti-chevron-up' : 'ti-history'}

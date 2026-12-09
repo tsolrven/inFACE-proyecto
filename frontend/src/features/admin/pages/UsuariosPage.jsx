@@ -1,8 +1,9 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { mensajeDeError } from '@/shared/lib/errores';
 import { useBusqueda } from '@/shared/hooks/useBusqueda';
 import FilaUsuario from '@/features/admin/components/FilaUsuario';
 import { useBuscarUsuarios } from '@/features/admin/hooks/useUsuarios';
+import { useUsuariosBusquedaStore } from '@/features/admin/store/usuariosBusquedaStore';
 import {
   BUSQUEDA_MIN,
   BUSQUEDA_MAX,
@@ -14,8 +15,10 @@ const OPCIONES_BUSQUEDA = { min: BUSQUEDA_MIN, hashtags: false };
 
 export default function UsuariosPage() {
   const inputRef = useRef(null);
-  const [texto, setTexto] = useState('');
-  const consulta = useBusqueda(texto, OPCIONES_BUSQUEDA);
+  const texto = useUsuariosBusquedaStore((s) => s.texto);
+  const setTexto = useUsuariosBusquedaStore((s) => s.setTexto);
+  // los resultados muestran «@nombre_usuario»: un @ inicial no es parte del nombre
+  const consulta = useBusqueda(texto.replace(/^@+/, ''), OPCIONES_BUSQUEDA);
 
   const { data, isPending, isFetching, isError, error, refetch } =
     useBuscarUsuarios(consulta);
