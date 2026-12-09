@@ -21,7 +21,7 @@ import {
   notificarRevocacion,
 } from './sanctions.notifications.js';
 import { registrarAccionAdmin, TIPOS_ACCION_ADMIN } from './adminActions.js';
-import { hoyEnChile } from '../auth/cargos.js';
+import { hoyEnChile, cancelarSolicitudesPendientes } from '../auth/cargos.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
 // Vigente = no revocada y sin fecha de término o con término futuro.
 // Sin cron: el vencimiento se evalúa al consultar.
@@ -79,10 +79,14 @@ function calcularHasta({ tipo, dias, permanente }) {
 // 'YYYY-MM-DD' de una fecha @db.Date (igual que en cargosAdmin.service.js)
 const aDia = (fecha) => fecha.toISOString().slice(0, 10);
 
-// Suspensión permanente: se revocan los cargos vigentes o por empezar (sin
-// término, el cargo seguiría «vigente» en las listas para siempre). Cada uno
-// queda en el historial, igual que una revocación manual.
+// Suspensión permanente: se cancelan sus solicitudes pendientes (ya no se
+// podrían aprobar) y se revocan los cargos vigentes o por empezar (sin
+// término, el cargo seguiría «vigente» en las listas para siempre). Cada
+// cargo queda en el historial, igual que una revocación manual. Corre con la
+// fila del usuario ya bloqueada (crearSancion).
 async function revocarCargosPorSuspension(tx, { usuario_id, admin_id }) {
+  await cancelarSolicitudesPendientes(tx, usuario_id);
+
   const cargos = await tx.asignacionRol.findMany({
     where: { usuario_id, revocada_en: null, hasta: { gte: hoyEnChile() } },
     select: { id: true, tipo: true, carrera_id: true, desde: true, hasta: true },

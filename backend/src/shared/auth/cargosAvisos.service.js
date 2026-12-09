@@ -6,7 +6,7 @@ import { notificar } from '../notifications/notifications.service.js';
 import { hoyEnChile, filtroCargoVigente } from './cargos.js';
 
 const DIA_MS = 24 * 60 * 60 * 1000;
-const DIAS_AVISO = 7; // días antes del vencimiento para avisar
+const DIAS_AVISO = 30; // días antes del vencimiento para avisar
 const ETIQUETA_CARGO = { cee: 'CEE', tutor: 'tutor' };
 
 function textoPlazo(dias) {
@@ -41,14 +41,40 @@ async function enviarAvisosVencimiento() {
     select: {
       id: true,
       tipo: true,
+      carrera_id: true,
       hasta: true,
       usuario: { select: { id: true, correo: true } },
       carrera: { select: { nombre: true } },
     },
   });
 
+  // Con una renovación ya aprobada (otra asignación no revocada del mismo
+  // tipo y carrera que empieza después) el cargo continúa: no se avisa. No se
+  // marca aviso_enviado_en: si esa renovación se revoca, el aviso vuelve a
+  // corresponder en la próxima revisión.
+  const clave = (usuario_id, tipo, carrera_id) =>
+    `${usuario_id}|${tipo}|${carrera_id}`;
+  const continuaciones = pendientes.length
+    ? await prisma.asignacionRol.findMany({
+      where: {
+        revocada_en: null,
+        OR: pendientes.map((a) => ({
+          usuario_id: a.usuario.id,
+          tipo: a.tipo,
+          carrera_id: a.carrera_id,
+          desde: { gt: a.hasta },
+        })),
+      },
+      select: { usuario_id: true, tipo: true, carrera_id: true },
+    })
+    : [];
+  const continuan = new Set(
+    continuaciones.map((c) => clave(c.usuario_id, c.tipo, c.carrera_id)),
+  );
+
   let avisados = 0;
   for (const a of pendientes) {
+    if (continuan.has(clave(a.usuario.id, a.tipo, a.carrera_id))) continue;
     try {
       const etiqueta = ETIQUETA_CARGO[a.tipo] ?? a.tipo;
       const dias = Math.round((a.hasta.getTime() - hoy.getTime()) / DIA_MS);

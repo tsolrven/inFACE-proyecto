@@ -182,7 +182,17 @@ const aDia = (fecha) => fecha.toISOString().slice(0, 10);
 async function aprobarSolicitud(id, adminId) {
   const { solicitud, asignacion, vigencia } = await prisma.$transaction(
     async (tx) => {
-      // lanza NotFoundError si no existe
+      // Orden de bloqueo: usuario → solicitud, el mismo de la suspensión
+      // permanente (crearSancion bloquea al usuario y luego cancela sus
+      // solicitudes): al revés podrían interbloquearse. El dueño de una
+      // solicitud no cambia, así que se puede leer antes de bloquear.
+      const duena = await tx.solicitudRol.findUnique({
+        where: { id },
+        select: { usuario_id: true },
+      });
+      if (!duena) throw new NotFoundError('Solicitud');
+      // serializa con crearSolicitud, la suspensión y otras aprobaciones
+      await tx.$queryRaw`SELECT id FROM "usuarios" WHERE id = ${duena.usuario_id} FOR UPDATE`;
       await bloquearContenido(TIPO_CONTENIDO, id, tx);
 
       const previa = await tx.solicitudRol.findUnique({ where: { id } });
@@ -194,9 +204,6 @@ async function aprobarSolicitud(id, adminId) {
       if (previa.estado !== ESTADOS_SOLICITUD.PENDIENTE) {
         throw new ConflictError('La solicitud ya fue resuelta');
       }
-
-      // serializa con crearSolicitud y otras aprobaciones del mismo usuario
-      await tx.$queryRaw`SELECT id FROM "usuarios" WHERE id = ${previa.usuario_id} FOR UPDATE`;
 
       const solicitante = await tx.usuario.findUnique({
         where: { id: previa.usuario_id },

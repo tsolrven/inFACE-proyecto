@@ -19,6 +19,29 @@ const TIPOS_CARGO = Object.freeze({
   TUTOR: 'tutor',
 });
 
+// Estados de una solicitud de cargo. Viven en shared (y modules/cargos los
+// reexporta) porque la suspensión y la eliminación de cuenta también
+// cancelan solicitudes (cancelarSolicitudesPendientes).
+const ESTADOS_SOLICITUD = Object.freeze({
+  PENDIENTE: 'pendiente',
+  APROBADA: 'aprobada',
+  RECHAZADA: 'rechazada',
+  CANCELADA: 'cancelada',
+});
+
+// Cancela las solicitudes pendientes de un usuario que ya no podría recibir
+// un cargo (suspensión permanente, eliminación de cuenta): si no, quedarían
+// en la cola sin poder aprobarse. Sin aviso: la cuenta ya no entra.
+// resuelta_en inicia los 30 días de conservación de los respaldos.
+// Devuelve la consulta sin await: sirve dentro de una transacción
+// interactiva (tx) y en un $transaction([...]) de arreglo.
+function cancelarSolicitudesPendientes(client, usuario_id) {
+  return client.solicitudRol.updateMany({
+    where: { usuario_id, estado: ESTADOS_SOLICITUD.PENDIENTE },
+    data: { estado: ESTADOS_SOLICITUD.CANCELADA, resuelta_en: new Date() },
+  });
+}
+
 // Fecha de hoy en America/Santiago, como Date a medianoche UTC (así se
 // compara bien con las columnas @db.Date, que Prisma entrega en ese formato).
 function hoyEnChile() {
@@ -72,8 +95,10 @@ function calcularVencimiento(tipo, base, minimoDias = DIAS_MINIMOS_VIGENCIA) {
 
 export {
   TIPOS_CARGO,
+  ESTADOS_SOLICITUD,
   hoyEnChile,
   filtroCargoVigente,
   cargoVigente,
   calcularVencimiento,
+  cancelarSolicitudesPendientes,
 };

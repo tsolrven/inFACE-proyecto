@@ -12,6 +12,7 @@ import {
 import {
   ESTADO_UI,
   ETIQUETA_TIPO,
+  formatearFechaCargo,
   formatearFechaHora,
 } from '@/features/cargos/utils/cargosUi';
 
@@ -88,6 +89,14 @@ export default function MisSolicitudes() {
               <p className='mt-2 whitespace-pre-wrap break-words text-[12.5px] text-neutral-400'>
                 {s.mensaje}
               </p>
+
+              {s.estado === 'aprobada' && s.vigencia && (
+                <p className='mt-2 text-[12px] text-neutral-400'>
+                  {s.vigencia.revocada
+                    ? 'El cargo de esta solicitud fue revocado.'
+                    : `Vigencia del cargo: del ${formatearFechaCargo(s.vigencia.desde)} al ${formatearFechaCargo(s.vigencia.hasta)}.`}
+                </p>
+              )}
 
               {s.estado === 'rechazada' && s.motivo_rechazo && (
                 <p className='mt-2 rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2 text-[12px] text-red-300'>

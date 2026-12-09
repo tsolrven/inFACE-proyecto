@@ -1,11 +1,7 @@
-// Solicitudes de cargo (CEE o tutor). Los límites del mensaje deben coincidir
-// con frontend/features/cargos (cuando exista el formulario).
-const ESTADOS_SOLICITUD = Object.freeze({
-  PENDIENTE: 'pendiente',
-  APROBADA: 'aprobada',
-  RECHAZADA: 'rechazada',
-  CANCELADA: 'cancelada',
-});
+// Solicitudes de cargo (CEE o tutor). Los límites deben coincidir con
+// frontend/src/features/cargos/utils/limites.js. Los estados están en
+// shared/auth/cargos.js y se reexportan acá: los imports existentes no cambian.
+import { ESTADOS_SOLICITUD } from '../../shared/auth/cargos.js';
 
 const MENSAJE_MIN = 10;
 const MENSAJE_MAX = 1000;

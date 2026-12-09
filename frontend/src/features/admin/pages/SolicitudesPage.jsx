@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Button from '@/shared/components/ui/Button';
+import { mensajeDeError } from '@/shared/lib/errores';
 import FilaSolicitud from '@/features/admin/components/FilaSolicitud';
 import SolicitudDetalleModal from '@/features/admin/components/SolicitudDetalleModal';
 import { useColaSolicitudes } from '@/features/admin/hooks/useSolicitudesAdmin';
@@ -70,7 +71,7 @@ export default function SolicitudesPage() {
       {isError && (
         <div className='mb-4 flex items-center justify-between gap-3 rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2 text-[12.5px] text-red-400'>
           <span>
-            {error?.message || 'No se pudieron cargar las solicitudes.'}
+            {mensajeDeError(error, 'No se pudieron cargar las solicitudes.')}
           </span>
           <button
             type='button'

@@ -25,9 +25,9 @@ function formatearFecha(fecha) {
   return new Date(fecha).toLocaleDateString('es-CL', { dateStyle: 'medium' });
 }
 
-// Mismo patrón que RevocarSancion, pero el motivo es OBLIGATORIO (el backend
-// lo exige: queda en el historial; el afectado recibe aviso sin el motivo).
-function RevocarCargo({ usuarioId, cargo }) {
+// `renovacion`: la renovación por comenzar de un cargo vigente (se revoca con
+// él en el backend), para avisarlo antes de confirmar.
+function RevocarCargo({ usuarioId, cargo, renovacion }) {
   const [abierto, setAbierto] = useState(false);
   const [motivo, setMotivo] = useState('');
   const revocar = useRevocarCargo();
@@ -70,6 +70,18 @@ function RevocarCargo({ usuarioId, cargo }) {
 
   return (
     <div className='mt-3 flex flex-col gap-2 border-t border-white/[0.06] pt-3'>
+      {cargo.estado === 'futuro' && (
+        <p className='rounded-lg border border-white/[0.07] bg-white/[0.03] px-3 py-2 text-[12px] text-neutral-400'>
+          Solo se cancela esta renovación: el cargo vigente no cambia.
+        </p>
+      )}
+      {renovacion && (
+        <p className='rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2 text-[12px] text-amber-300'>
+          También se revocará su renovación ya aprobada (del{' '}
+          {formatearFechaCargo(renovacion.desde)} al{' '}
+          {formatearFechaCargo(renovacion.hasta)}).
+        </p>
+      )}
       <p className='text-[12px] font-semibold text-neutral-400'>
         Motivo de la revocación
       </p>
@@ -170,6 +182,16 @@ export default function CargosUsuario({ usuarioId, cargos }) {
                   <RevocarCargo
                     usuarioId={usuarioId}
                     cargo={c}
+                    renovacion={
+                      c.estado === 'vigente'
+                        ? cargos.find(
+                          (r) =>
+                            r.estado === 'futuro' &&
+                            r.tipo === c.tipo &&
+                            r.carrera.id === c.carrera.id,
+                        )
+                        : undefined
+                    }
                   />
                 )}
               </div>

@@ -83,6 +83,9 @@ export default function PanelResolucion({ solicitud, onTerminar }) {
           <Button
             variant='primary'
             icon='ti-check'
+            // con una suspensión vigente el backend responde 409; el motivo
+            // ya se muestra en el detalle («no se puede aprobar»)
+            disabled={!!solicitud.sanciones_vigentes?.suspension}
             onClick={() => setConfirmando(true)}
           >
             Aprobar

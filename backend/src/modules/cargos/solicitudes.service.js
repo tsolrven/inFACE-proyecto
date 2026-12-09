@@ -17,7 +17,9 @@ const DIA_MS = 24 * 60 * 60 * 1000;
 const TIPO_CONTENIDO = 'solicitud_rol';
 const CARRERA_SELECT = { select: { id: true, nombre: true, codigo: true } };
 
-// Lo que ve el solicitante. No incluye quién resolvió ni la asignación creada.
+// Lo que ve el solicitante. No incluye quién resolvió; del cargo creado al
+// aprobarla, solo su vigencia (una renovación empieza en el futuro y no
+// aparece en «Mis cargos», que muestra los vigentes).
 function formatearSolicitud(s, archivos = []) {
   return {
     id: s.id,
@@ -29,6 +31,13 @@ function formatearSolicitud(s, archivos = []) {
     resuelta_en: s.resuelta_en,
     motivo_rechazo: s.motivo_rechazo,
     archivos_borrados_en: s.archivos_borrados_en,
+    vigencia: s.asignacion
+      ? {
+        desde: s.asignacion.desde,
+        hasta: s.asignacion.hasta,
+        revocada: !!s.asignacion.revocada_en,
+      }
+      : null,
     archivos: archivos.map((a) => ({
       id: a.id,
       nombre_archivo: a.nombre_archivo,
@@ -118,7 +127,10 @@ async function listarMisSolicitudes(usuario_id, { pagina, limite }) {
       orderBy: { creado_en: 'desc' },
       skip: (pagina - 1) * limite,
       take: limite,
-      include: { carrera: CARRERA_SELECT },
+      include: {
+        carrera: CARRERA_SELECT,
+        asignacion: { select: { desde: true, hasta: true, revocada_en: true } },
+      },
     }),
   ]);
 

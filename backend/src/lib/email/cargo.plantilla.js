@@ -60,17 +60,30 @@ function plantillaCargoPorVencer({ etiqueta, carrera, fecha, plazo }) {
   });
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
-// Aviso de que un cargo fue revocado (RF-T-23). Sin el motivo: es información
-// de moderación y solo la ven los superadmins.
-function plantillaCargoRevocado({ etiqueta, carrera }) {
+function plantillaCargoRevocado({ etiqueta, carrera, conRenovacion = false }) {
   return plantillaCargo({
     asunto: `Tu cargo de ${etiqueta} en InFACE fue revocado`,
     insignia: 'Cargo revocado',
     colorInsignia: '#F87171',
     titulo: `Tu cargo de ${etiqueta} fue revocado`,
-    intro: `Tu cargo de ${etiqueta} en ${carrera} fue revocado por la administración.`,
+    intro: `Tu cargo de ${etiqueta} en ${carrera} fue revocado por la administración.${conRenovacion ? ' También se canceló su renovación, que ya estaba aprobada.' : ''}`,
     cierre:
       'Desde ahora no puedes publicar anuncios ni administrar flairs en esa carrera. Si quieres volver a tenerlo, puedes enviar una nueva solicitud dentro de la plataforma.',
+  });
+}
+
+// ────────────────────────────────────────────────────────────────────────────────────────
+// Se canceló una renovación ya aprobada que aún no empezaba. El cargo actual
+// no cambia.
+function plantillaRenovacionCancelada({ etiqueta, carrera, desde }) {
+  return plantillaCargo({
+    asunto: `La renovación de tu cargo de ${etiqueta} en InFACE fue cancelada`,
+    insignia: 'Renovación cancelada',
+    colorInsignia: '#F87171',
+    titulo: `La renovación de tu cargo de ${etiqueta} fue cancelada`,
+    intro: `La renovación de tu cargo de ${etiqueta} en ${carrera}, que empezaba el ${desde}, fue cancelada por la administración.`,
+    cierre:
+      'Tu cargo actual no cambia: sigue vigente hasta su fecha de término. Si quieres renovarlo, puedes enviar una nueva solicitud dentro de la plataforma.',
   });
 }
 
@@ -94,4 +107,5 @@ export {
   plantillaCargoAprobado,
   plantillaCargoPorVencer,
   plantillaCargoRevocado,
+  plantillaRenovacionCancelada,
 };

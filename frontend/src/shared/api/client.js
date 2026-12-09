@@ -33,6 +33,20 @@ function buildError(data, status) {
   return error;
 }
 
+// fetch solo lanza cuando no hubo respuesta (servidor caído, sin red, CORS).
+// Su mensaje lo pone el navegador, en inglés («Failed to fetch»): se reemplaza
+// por uno en español. status queda undefined, igual que antes, así que el
+// refresco de sesión no lo confunde con un 401.
+function errorSinConexion(causa) {
+  const error = new Error(
+    'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.',
+  );
+  error.code = 'SIN_CONEXION';
+  error.details = null;
+  error.cause = causa;
+  return error;
+}
+
 // Una petición a la API. No sabe nada de reintentos ni de sesión.
 // `auth: false` omite el header Authorization (login, registro, refresh, logout).
 async function request(path, options = {}) {
@@ -57,17 +71,25 @@ async function request(path, options = {}) {
 
   // `...rest` va primero: así nada de lo que venga en options puede pisar
   // el método, los headers, las cookies ni el cuerpo ya preparados
-  const res = await fetch(`${API_URL}${path}`, {
-    ...rest,
-    method,
-    headers: finalHeaders,
-    credentials: 'include',
-    body: isFormData
-      ? body
-      : body !== undefined
-        ? JSON.stringify(body)
-        : undefined,
-  });
+  let res;
+  try {
+    res = await fetch(`${API_URL}${path}`, {
+      ...rest,
+      method,
+      headers: finalHeaders,
+      credentials: 'include',
+      body: isFormData
+        ? body
+        : body !== undefined
+          ? JSON.stringify(body)
+          : undefined,
+    });
+  } catch (err) {
+    // una cancelación (TanStack Query al cambiar de página o de filtro) se
+    // deja pasar tal cual: no es un error para mostrar
+    if (err?.name === 'AbortError') throw err;
+    throw errorSinConexion(err);
+  }
 
   if (res.ok) {
     if (res.status === 204) return null;
