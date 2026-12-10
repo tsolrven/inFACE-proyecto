@@ -142,7 +142,7 @@ export default function HiloCard({
               {hilo.hashtags.map((tag) => (
                 <Link
                   key={tag}
-                  to={rutaHashtag(tag, 'foro')}
+                  to={rutaHashtag(tag, 'foro', hilo.ramo?.carreras)}
                   onClick={(e) => e.stopPropagation()}
                   className='mr-1.5 text-blue-400 hover:underline'
                 >

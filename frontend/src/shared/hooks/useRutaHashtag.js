@@ -15,16 +15,27 @@ function carreraDeContexto(loc) {
   return null;
 }
 
-// Devuelve una función con la misma forma que rutaHashtag(tag, pestana) que ya
-// incluye la carrera del contexto. Dentro de un modal de detalle, el contexto
-// es la página de fondo.
+// Devuelve rutaHashtag(tag, pestana, carreras). `carreras`: código o códigos
+// de las carreras de la publicación (ramo.carreras en hilos y materiales,
+// carrera.codigo en anuncios). Se usa la carrera de la página si la
+// publicación pertenece a ella; si no, la de la publicación (perfil de alguien
+// de otra carrera, enlace directo, notificación). Sin ninguna, la página del
+// hashtag usa la carrera de quien mira. Dentro de un modal de detalle, la
+// página es la de fondo.
 export function useRutaHashtag() {
   const location = useLocation();
   const contexto = location.state?.backgroundLocation ?? location;
-  const carrera = carreraDeContexto(contexto);
+  const carrera = carreraDeContexto(contexto)?.toLowerCase() ?? null;
 
   return useCallback(
-    (tag, pestana) => armarRuta(tag, pestana, carrera),
+    (tag, pestana, carreras) => {
+      const propias = [].concat(carreras ?? []).map((c) => c.toLowerCase());
+      const elegida =
+        carrera && (propias.length === 0 || propias.includes(carrera))
+          ? carrera
+          : (propias[0] ?? carrera);
+      return armarRuta(tag, pestana, elegida);
+    },
     [carrera],
   );
 }

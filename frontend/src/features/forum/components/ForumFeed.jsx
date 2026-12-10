@@ -5,6 +5,7 @@ import { useCentinela } from '@/shared/hooks/useCentinela';
 import ForumTopbar from '@/features/forum/components/ForumTopbar';
 import HiloCard from '@/features/forum/components/HiloCard';
 import { MODULOS } from '@/shared/config/modulos';
+import { mensajeDeError } from '@/shared/lib/errores';
 
 // `busqueda` (opcional): texto ya filtrado por useBusqueda
 export default function ForumFeed({
@@ -31,6 +32,7 @@ export default function ForumFeed({
     data,
     isPending,
     error,
+    refetch,
     hasNextPage,
     fetchNextPage,
     isFetchingNextPage,
@@ -90,8 +92,15 @@ export default function ForumFeed({
         />
 
         {error && (
-          <div className='mb-3 rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2 text-[12.5px] text-red-400'>
-            {error.message}
+          <div className='mb-3 flex items-center justify-between gap-3 rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2 text-[12.5px] text-red-400'>
+            <span>{mensajeDeError(error, 'No se pudieron cargar los hilos.')}</span>
+            <button
+              type='button'
+              onClick={() => refetch()}
+              className='flex-shrink-0 font-semibold underline-offset-2 hover:underline'
+            >
+              Reintentar
+            </button>
           </div>
         )}
 

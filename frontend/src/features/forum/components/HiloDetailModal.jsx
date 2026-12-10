@@ -225,7 +225,7 @@ export default function HiloDetailModal() {
                 {hilo.hashtags.map((tag) => (
                   <Link
                     key={tag}
-                    to={rutaHashtag(tag, 'foro')}
+                    to={rutaHashtag(tag, 'foro', hilo.ramo?.carreras)}
                     className='text-[11.5px] text-blue-400 hover:underline'
                   >
                     #{tag}

@@ -1,16 +1,16 @@
 import { useState } from 'react';
 import { Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { useBusqueda } from '@/shared/hooks/useBusqueda';
+import { useCarreras } from '@/shared/hooks/useCarreras';
+import { mensajeDeError } from '@/shared/lib/errores';
 import { BUSQUEDA_MAX } from '@/shared/lib/busqueda';
-import { useQuery } from '@tanstack/react-query';
 import PageBanner from '@/shared/components/layout/PageBanner';
 import Pestanas from '@/shared/components/ui/Pestanas';
 import { MaterialFeed } from '@/features/materials';
 import { ForumFeed } from '@/features/forum';
 import { AnnouncementsFeed } from '@/features/announcements';
-import { listarCarreras } from '@/shared/api/catalog.api';
 import { useAuthStore } from '@/shared/auth/authStore';
-import { ROLES } from '@/shared/auth/roles';
+import { ROLES, esDocenteBase } from '@/shared/auth/roles';
 import { normalizarHashtag, rutaHashtag } from '@/shared/lib/hashtags';
 import SelectorCarrera from '@/features/hashtags/components/SelectorCarrera';
 import { ANCHO_FEED } from '@/shared/components/layout/anchosFeed';
@@ -28,16 +28,17 @@ export default function HashtagPage() {
   const [params, setParams] = useSearchParams();
   const usuario = useAuthStore((s) => s.usuario);
   const esSuperadmin = usuario?.rol === ROLES.SUPERADMIN;
+  // sin apartado Académico, igual que en la barra lateral: todo superadmin y
+  // el docente (que entra a lo académico por las comunidades)
+  const sinAcademico = esSuperadmin || esDocenteBase(usuario);
 
   const {
     data: carreras = [],
     isPending: cargandoCarreras,
     isError: errorCarreras,
-  } = useQuery({
-    queryKey: ['carreras'],
-    queryFn: () => listarCarreras(),
-    staleTime: 10 * 60 * 1000,
-  });
+    error,
+    refetch,
+  } = useCarreras();
 
   const hashtag = normalizarHashtag(nombre);
 
@@ -119,7 +120,7 @@ export default function HashtagPage() {
       { label: carrera.nombre, to: rutaComunidad },
       { label: `#${hashtag}` },
     ];
-  } else if (esSuperadmin) {
+  } else if (sinAcademico) {
     breadcrumb = [
       { label: 'Inicio', to: '/' },
       { label: 'Comunidades' },
@@ -165,10 +166,21 @@ export default function HashtagPage() {
         </div>
       )}
       {!cargandoCarreras && !carrera && (
-        <div className='flex flex-1 items-center justify-center px-6 text-center text-[13px] text-neutral-500'>
-          {errorCarreras
-            ? 'No se pudieron cargar las carreras.'
-            : `Elige una carrera para ver las publicaciones con #${hashtag}.`}
+        <div className='flex flex-1 flex-col items-center justify-center gap-2 px-6 text-center text-[13px] text-neutral-500'>
+          {errorCarreras ? (
+            <>
+              <p>{mensajeDeError(error, 'No se pudieron cargar las carreras.')}</p>
+              <button
+                type='button'
+                onClick={() => refetch()}
+                className='font-semibold text-neutral-300 underline-offset-2 hover:underline'
+              >
+                Reintentar
+              </button>
+            </>
+          ) : (
+            `Elige una carrera para ver las publicaciones con #${hashtag}.`
+          )}
         </div>
       )}
       {/* zona con scroll de los feeds (barra en el borde derecho) */}

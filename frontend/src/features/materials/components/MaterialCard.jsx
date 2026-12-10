@@ -172,7 +172,7 @@ export default function MaterialCard({
               {apunte.hashtags.map((tag) => (
                 <Link
                   key={tag}
-                  to={rutaHashtag(tag, 'materiales')}
+                  to={rutaHashtag(tag, 'materiales', apunte.ramo?.carreras)}
                   onClick={(e) => e.stopPropagation()}
                   className='mr-1.5 text-blue-400 hover:underline'
                 >

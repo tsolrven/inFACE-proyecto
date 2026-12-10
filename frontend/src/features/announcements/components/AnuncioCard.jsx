@@ -121,7 +121,7 @@ export default function AnuncioCard({
             {anuncio.hashtags.map((tag) => (
               <Link
                 key={tag}
-                to={rutaHashtag(tag, 'anuncios')}
+                to={rutaHashtag(tag, 'anuncios', anuncio.carrera?.codigo)}
                 onClick={(e) => e.stopPropagation()}
                 className='text-[11px] text-blue-400 hover:underline'
               >

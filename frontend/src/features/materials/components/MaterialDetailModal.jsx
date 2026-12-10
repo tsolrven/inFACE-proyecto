@@ -137,7 +137,7 @@ export default function MaterialDetailModal() {
                 {apunte.hashtags.map((tag) => (
                   <Link
                     key={tag}
-                    to={rutaHashtag(tag, 'materiales')}
+                    to={rutaHashtag(tag, 'materiales', apunte.ramo?.carreras)}
                     className='text-[11.5px] text-blue-400 hover:underline'
                   >
                     #{tag}

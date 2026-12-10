@@ -121,7 +121,7 @@ export default function AnuncioDetailModal() {
                 {anuncio.hashtags.map((tag) => (
                   <Link
                     key={tag}
-                    to={rutaHashtag(tag, 'anuncios')}
+                    to={rutaHashtag(tag, 'anuncios', anuncio.carrera?.codigo)}
                     className='text-[11.5px] text-blue-400 hover:underline'
                   >
                     #{tag}
