@@ -324,8 +324,9 @@ async function hidratarGuardados(tipo_contenido, ids, usuario_id) {
 // ────────────────────────────────────────────────────────────────────────────────────────
 // Cada módulo registra cómo filtra una lista de ids de SUS contenidos
 // (pestaña Guardados y comentarios guardados de una comunidad). El filtro
-// recibe (ids, { consulta, carrera_id }) — consulta de interpretarBusqueda o
-// null; carrera_id o undefined — y devuelve los ids que cumplen ambos, en
+// recibe (ids, { consulta, busqueda, carrera_id }) — consulta de
+// interpretarBusqueda o null; busqueda, el texto original (para buscar por
+// palabras); carrera_id o undefined — y devuelve los ids que cumplen, en
 // cualquier orden. Un contenido que ya no existe nunca cumple.
 function registrarFiltroGuardados(tipo_contenido, filtro) {
   obtenerEntradaRegistro(tipo_contenido).filtrarGuardados = filtro;

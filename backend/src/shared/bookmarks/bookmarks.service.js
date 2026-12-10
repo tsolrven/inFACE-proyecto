@@ -67,6 +67,7 @@ async function listarIdsGuardadosFiltrados({
   tipo_contenido,
   ocultos,
   consulta,
+  busqueda,
   carrera_id,
   pagina,
   limite,
@@ -83,7 +84,13 @@ async function listarIdsGuardadosFiltrados({
   if (todos.length === 0) return { ids: [], total: 0 };
 
   const cumplen = new Set(
-    await filtrarGuardados(tipo_contenido, todos, { consulta, carrera_id }),
+    // consulta (interpretada) y busqueda (texto original): cada módulo usa la
+    // que necesita; foro, materiales y anuncios buscan por palabras
+    await filtrarGuardados(tipo_contenido, todos, {
+      consulta,
+      busqueda,
+      carrera_id,
+    }),
   );
   const filtrados = todos.filter((id) => cumplen.has(id));
 
@@ -218,6 +225,7 @@ async function listarGuardados({
           ocultos,
           tipo_contenido,
           consulta,
+          busqueda,
           carrera_id,
           pagina,
           limite,

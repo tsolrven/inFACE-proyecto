@@ -130,7 +130,6 @@ async function buscarMateriales(texto, { pagina, limite, usuario }) {
   const { apuntes, total } = await listarApuntes({
     busqueda: texto,
     alcance: 'facultad',
-    porPalabras: true,
     pagina,
     limite,
     usuario_id: usuario.id,
@@ -154,7 +153,6 @@ async function buscarForo(texto, { pagina, limite, usuario }) {
   const { hilos, total } = await listarHilos({
     busqueda: texto,
     alcance: 'facultad',
-    porPalabras: true,
     pagina,
     limite,
     usuario_id: usuario.id,
@@ -180,7 +178,6 @@ async function buscarAnuncios(texto, { pagina, limite, usuario }) {
     // todas las carreras, como foro y materiales (y el docente, sin carrera,
     // también encuentra anuncios)
     alcance: 'facultad',
-    porPalabras: true,
     pagina,
     limite,
     usuario_id: usuario.id,

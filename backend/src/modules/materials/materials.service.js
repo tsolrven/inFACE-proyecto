@@ -32,10 +32,8 @@ import {
   nombresDeHashtags,
 } from '../../shared/hashtags/hashtags.service.js';
 import {
-  interpretarBusqueda,
   condicionTexto,
   restringirIds,
-  aplicarBusqueda,
   aplicarBusquedaPorPalabras,
 } from '../../shared/search/busqueda.helper.js';
 import { notificarReportesCerrados } from '../../shared/moderation/reports.notifications.js';
@@ -189,8 +187,6 @@ async function listarApuntes({
   usuario_id,
   carrera_id,
   alcance = 'carrera',
-  // búsqueda global: cada palabra (ver aplicarBusquedaPorPalabras)
-  porPalabras = false,
 }) {
   const facultad = alcance === 'facultad';
   if (!carrera_id && !facultad) {
@@ -218,13 +214,13 @@ async function listarApuntes({
     }
   }
 
-  // barra de búsqueda: "#prefijo" busca por hashtag; si no, por texto.
-  // En AND: no pisa el filtro ?hashtag= ni el de tipo_archivo.
-  const buscarIds = (texto) =>
-    idsPorBusquedaTexto(texto, facultad ? null : carrera_id);
-  const hayResultados = porPalabras
-    ? await aplicarBusquedaPorPalabras(where, busqueda, buscarIds)
-    : await aplicarBusqueda(where, interpretarBusqueda(busqueda), buscarIds);
+  // barra de búsqueda: cada palabra, en el texto o como comienzo de un
+  // hashtag (con # solo hashtag). En AND: no pisa ?hashtag= ni tipo_archivo.
+  const hayResultados = await aplicarBusquedaPorPalabras(
+    where,
+    busqueda,
+    (texto) => idsPorBusquedaTexto(texto, facultad ? null : carrera_id),
+  );
   if (!hayResultados) {
     return { apuntes: [], total: 0 };
   }
@@ -494,10 +490,12 @@ registrarHidratadorGuardados('apunte', hidratarApuntesGuardados);
 // ────────────────────────────────────────────────────────────────────────────────────────
 // Guardados: búsqueda (mismas reglas que el listado) y carrera (la del ramo;
 // un ramo compartido pertenece a todas sus carreras, igual que en el listado)
-registrarFiltroGuardados('apunte', async (ids, { consulta, carrera_id }) => {
+registrarFiltroGuardados('apunte', async (ids, { busqueda, carrera_id }) => {
   const where = { id: { in: ids } };
   if (carrera_id) where.ramo = { ramo_carrera: { some: { carrera_id } } };
-  if (!(await aplicarBusqueda(where, consulta, idsPorBusquedaTexto))) return [];
+  if (!(await aplicarBusquedaPorPalabras(where, busqueda, idsPorBusquedaTexto))) {
+    return [];
+  }
   const filas = await prisma.apunte.findMany({ where, select: { id: true } });
   return filas.map((f) => f.id);
 });

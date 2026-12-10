@@ -35,9 +35,7 @@ import {
   nombresDeHashtags,
 } from '../../shared/hashtags/hashtags.service.js';
 import {
-  interpretarBusqueda,
   condicionTexto,
-  aplicarBusqueda,
   aplicarBusquedaPorPalabras,
 } from '../../shared/search/busqueda.helper.js';
 import { notificarReportesCerrados } from '../../shared/moderation/reports.notifications.js';
@@ -129,8 +127,6 @@ async function listarAnuncios({
   limite = 20,
   usuario_id,
   alcance = 'carrera',
-  // búsqueda global: cada palabra (ver aplicarBusquedaPorPalabras)
-  porPalabras = false,
 }) {
   const facultad = alcance === 'facultad';
   if (!carrera_id && !facultad) {
@@ -146,13 +142,13 @@ async function listarAnuncios({
   // lo que este usuario reportó no le aparece (los demás lo siguen viendo)
   await excluirReportados(where, usuario_id, 'anuncio');
 
-  // barra de búsqueda: "#prefijo" busca por hashtag; si no, por texto.
-  // En AND: no pisa el filtro ?hashtag= si viene también.
-  const buscarIds = (texto) =>
-    idsPorBusquedaTexto(texto, facultad ? null : carrera_id);
-  const hayResultados = porPalabras
-    ? await aplicarBusquedaPorPalabras(where, busqueda, buscarIds)
-    : await aplicarBusqueda(where, interpretarBusqueda(busqueda), buscarIds);
+  // barra de búsqueda: cada palabra, en el texto o como comienzo de un
+  // hashtag (con # solo hashtag). En AND: no pisa el filtro ?hashtag=.
+  const hayResultados = await aplicarBusquedaPorPalabras(
+    where,
+    busqueda,
+    (texto) => idsPorBusquedaTexto(texto, facultad ? null : carrera_id),
+  );
   if (!hayResultados) {
     return { anuncios: [], total: 0 };
   }
@@ -504,10 +500,12 @@ function formatearAnuncio(
 registrarHidratadorGuardados('anuncio', hidratarAnunciosGuardados);
 
 // Guardados: búsqueda (mismas reglas que el listado) y carrera del anuncio
-registrarFiltroGuardados('anuncio', async (ids, { consulta, carrera_id }) => {
+registrarFiltroGuardados('anuncio', async (ids, { busqueda, carrera_id }) => {
   const where = { id: { in: ids } };
   if (carrera_id) where.carrera_id = carrera_id;
-  if (!(await aplicarBusqueda(where, consulta, idsPorBusquedaTexto))) return [];
+  if (!(await aplicarBusquedaPorPalabras(where, busqueda, idsPorBusquedaTexto))) {
+    return [];
+  }
   const filas = await prisma.anuncio.findMany({ where, select: { id: true } });
   return filas.map((f) => f.id);
 });
