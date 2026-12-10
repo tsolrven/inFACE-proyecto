@@ -85,6 +85,40 @@ async function aplicarBusqueda(where, consulta, buscarIdsPorTexto) {
   }
   return true;
 }
+
+// ────────────────────────────────────────────────────────────────────────────────────────
+// Búsqueda por palabras (por ahora la búsqueda global; después también los
+// feeds). Cada palabra debe aparecer (AND): en el texto que decide
+// `buscarIdsPorTexto` o como comienzo de un hashtag, así no hace falta
+// escribir #. Una palabra con # busca solo en los hashtags. Las más cortas
+// que BUSQUEDA_MIN se ignoran y, si no queda ninguna, no hay resultados.
+// Hasta MAX_PALABRAS (cada palabra es una consulta).
+const MAX_PALABRAS = 5;
+
+async function aplicarBusquedaPorPalabras(where, busqueda, buscarIdsPorTexto) {
+  const palabras = (busqueda ?? '').trim().split(/\s+/).filter(Boolean);
+  if (palabras.length === 0) return true;
+
+  let aplicadas = 0;
+  for (const palabra of palabras) {
+    if (aplicadas === MAX_PALABRAS) break;
+    const prefijo = normalizarHashtag(palabra); // sin '#', minúsculas, sin tildes
+    if (prefijo.length < BUSQUEDA_MIN) continue;
+    const porHashtag = { hashtags: filtroPorPrefijoHashtag(prefijo) };
+
+    if (palabra.startsWith('#')) {
+      restringirWhere(where, porHashtag);
+    } else {
+      const ids = await buscarIdsPorTexto(palabra);
+      restringirWhere(
+        where,
+        ids.length > 0 ? { OR: [{ id: { in: ids } }, porHashtag] } : porHashtag,
+      );
+    }
+    aplicadas += 1;
+  }
+  return aplicadas > 0;
+}
 // ────────────────────────────────────────────────────────────────────────────────────────
 export {
   interpretarBusqueda,
@@ -92,4 +126,5 @@ export {
   restringirWhere,
   restringirIds,
   aplicarBusqueda,
+  aplicarBusquedaPorPalabras,
 };

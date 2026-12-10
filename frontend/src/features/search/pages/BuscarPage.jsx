@@ -4,6 +4,7 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { buscarGlobal } from '@/features/search/api/search.api';
 import ResultadoFila from '@/features/search/components/ResultadoFila';
 import { GRUPOS } from '@/features/search/grupos';
+import { mensajeDeError } from '@/shared/lib/errores';
 
 const MIN = 2;
 const ORDEN = Object.keys(GRUPOS);
@@ -109,34 +110,34 @@ export default function BuscarPage() {
                 onScroll={(e) => setBordes(medirBordes(e.currentTarget))}
                 className='flex gap-2 overflow-x-auto scroll-smooth px-3 [scrollbar-width:none] sm:px-0 [&::-webkit-scrollbar]:hidden'
               >
-              <button
-                type='button'
-                onClick={() => elegir('todo')}
-                className={chip(categoria === 'todo')}
-              >
-                <i className='ti ti-search' /> Todo
-                {resumen.data && (
-                  <span className='tabular-nums text-neutral-500'>
-                    {totalGeneral}
-                  </span>
-                )}
-              </button>
-              {ORDEN.map((g) => (
                 <button
-                  key={g}
                   type='button'
-                  onClick={() => elegir(g)}
-                  className={chip(categoria === g)}
+                  onClick={() => elegir('todo')}
+                  className={chip(categoria === 'todo')}
                 >
-                  <i className={`ti ${GRUPOS[g].icono}`} />
-                  {GRUPOS[g].etiqueta}
+                  <i className='ti ti-search' /> Todo
                   {resumen.data && (
                     <span className='tabular-nums text-neutral-500'>
-                      {grupos[g]?.total ?? 0}
+                      {totalGeneral}
                     </span>
                   )}
                 </button>
-              ))}
+                {ORDEN.map((g) => (
+                  <button
+                    key={g}
+                    type='button'
+                    onClick={() => elegir(g)}
+                    className={chip(categoria === g)}
+                  >
+                    <i className={`ti ${GRUPOS[g].icono}`} />
+                    {GRUPOS[g].etiqueta}
+                    {resumen.data && (
+                      <span className='tabular-nums text-neutral-500'>
+                        {grupos[g]?.total ?? 0}
+                      </span>
+                    )}
+                  </button>
+                ))}
               </div>
 
               {bordes.izq && (
@@ -169,7 +170,8 @@ export default function BuscarPage() {
               <VistaTodo
                 q={q}
                 cargando={resumen.isPending}
-                error={resumen.isError}
+                error={resumen.error}
+                onReintentar={() => resumen.refetch()}
                 grupos={grupos}
                 totalGeneral={totalGeneral}
                 alElegir={elegir}
@@ -210,13 +212,37 @@ function SinResultados({ q }) {
   );
 }
 
-function VistaTodo({ q, cargando, error, grupos, totalGeneral, alElegir }) {
+function ErrorBusqueda({ error, onReintentar }) {
+  return (
+    <div className='flex items-center justify-between gap-3 rounded-[12px] border border-red-500/30 bg-red-500/10 p-4 text-[13px] text-red-400'>
+      <span>{mensajeDeError(error, 'No se pudo buscar.')}</span>
+      <button
+        type='button'
+        onClick={onReintentar}
+        className='flex-shrink-0 font-semibold underline-offset-2 hover:underline'
+      >
+        Reintentar
+      </button>
+    </div>
+  );
+}
+
+function VistaTodo({
+  q,
+  cargando,
+  error,
+  onReintentar,
+  grupos,
+  totalGeneral,
+  alElegir,
+}) {
   if (cargando) return <Cargando />;
   if (error)
     return (
-      <p className='rounded-[12px] border border-red-500/30 bg-red-500/10 p-4 text-[13px] text-red-400'>
-        No se pudo buscar. Intenta de nuevo.
-      </p>
+      <ErrorBusqueda
+        error={error}
+        onReintentar={onReintentar}
+      />
     );
   if (totalGeneral === 0) return <SinResultados q={q} />;
 
@@ -269,9 +295,10 @@ function VistaGrupo({ q, grupo, consulta }) {
   if (consulta.isPending) return <Cargando />;
   if (consulta.isError)
     return (
-      <p className='rounded-[12px] border border-red-500/30 bg-red-500/10 p-4 text-[13px] text-red-400'>
-        No se pudo buscar. Intenta de nuevo.
-      </p>
+      <ErrorBusqueda
+        error={consulta.error}
+        onReintentar={() => consulta.refetch()}
+      />
     );
 
   const items = consulta.data.pages.flatMap((p) => p.grupos[grupo]?.items ?? []);

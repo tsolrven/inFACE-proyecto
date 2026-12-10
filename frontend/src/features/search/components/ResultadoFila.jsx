@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import AvatarUsuario from '@/shared/mascota/AvatarUsuario';
 import Resaltado from '@/features/search/components/Resaltado';
 import { GRUPOS } from '@/features/search/grupos';
@@ -9,6 +9,9 @@ const ICONO_BASE =
 
 export default function ResultadoFila({ grupo, resultado, busqueda }) {
   const cfg = GRUPOS[grupo];
+  const location = useLocation();
+  // foro, materiales y anuncios: detalle como modal con la búsqueda de fondo
+  const estado = cfg.modal ? { backgroundLocation: location } : undefined;
 
   if (grupo === 'usuarios') {
     return (
@@ -44,6 +47,7 @@ export default function ResultadoFila({ grupo, resultado, busqueda }) {
   return (
     <Link
       to={cfg.ruta(resultado)}
+      state={estado}
       className='flex items-start gap-3 rounded-[12px] px-3 py-2.5 transition hover:bg-white/[0.04]'
     >
       <div className={ICONO_BASE}>
@@ -72,6 +76,11 @@ export default function ResultadoFila({ grupo, resultado, busqueda }) {
                 texto={autor}
                 busqueda={busqueda}
               />
+            </span>
+          )}
+          {resultado.carreras?.length > 0 && (
+            <span className='font-semibold text-neutral-400'>
+              · {resultado.carreras.join(' · ')}
             </span>
           )}
           {resultado.detalle && <span>· {resultado.detalle}</span>}

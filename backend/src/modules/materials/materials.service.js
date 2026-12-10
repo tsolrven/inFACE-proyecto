@@ -36,6 +36,7 @@ import {
   condicionTexto,
   restringirIds,
   aplicarBusqueda,
+  aplicarBusquedaPorPalabras,
 } from '../../shared/search/busqueda.helper.js';
 import { notificarReportesCerrados } from '../../shared/moderation/reports.notifications.js';
 import { avisarComentario } from '../../shared/notifications/notificarComentario.js';
@@ -188,6 +189,8 @@ async function listarApuntes({
   usuario_id,
   carrera_id,
   alcance = 'carrera',
+  // búsqueda global: cada palabra (ver aplicarBusquedaPorPalabras)
+  porPalabras = false,
 }) {
   const facultad = alcance === 'facultad';
   if (!carrera_id && !facultad) {
@@ -217,11 +220,11 @@ async function listarApuntes({
 
   // barra de búsqueda: "#prefijo" busca por hashtag; si no, por texto.
   // En AND: no pisa el filtro ?hashtag= ni el de tipo_archivo.
-  const hayResultados = await aplicarBusqueda(
-    where,
-    interpretarBusqueda(busqueda),
-    (texto) => idsPorBusquedaTexto(texto, facultad ? null : carrera_id),
-  );
+  const buscarIds = (texto) =>
+    idsPorBusquedaTexto(texto, facultad ? null : carrera_id);
+  const hayResultados = porPalabras
+    ? await aplicarBusquedaPorPalabras(where, busqueda, buscarIds)
+    : await aplicarBusqueda(where, interpretarBusqueda(busqueda), buscarIds);
   if (!hayResultados) {
     return { apuntes: [], total: 0 };
   }

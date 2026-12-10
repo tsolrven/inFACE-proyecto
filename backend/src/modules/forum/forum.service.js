@@ -35,6 +35,7 @@ import {
   interpretarBusqueda,
   condicionTexto,
   aplicarBusqueda,
+  aplicarBusquedaPorPalabras,
 } from '../../shared/search/busqueda.helper.js';
 import { notificarReportesCerrados } from '../../shared/moderation/reports.notifications.js';
 import { avisarComentario } from '../../shared/notifications/notificarComentario.js';
@@ -110,6 +111,8 @@ async function listarHilos({
   usuario_id,
   carrera_id,
   alcance = 'carrera',
+  // búsqueda global: cada palabra (ver aplicarBusquedaPorPalabras)
+  porPalabras = false,
 }) {
   const facultad = alcance === 'facultad';
   if (!carrera_id && !facultad) {
@@ -130,11 +133,11 @@ async function listarHilos({
 
   // barra de búsqueda: "#prefijo" busca por hashtag; si no, por texto.
   // En AND: no pisa el filtro ?hashtag= si viene también.
-  const hayResultados = await aplicarBusqueda(
-    where,
-    interpretarBusqueda(busqueda),
-    (texto) => idsPorBusquedaTexto(texto, facultad ? null : carrera_id),
-  );
+  const buscarIds = (texto) =>
+    idsPorBusquedaTexto(texto, facultad ? null : carrera_id);
+  const hayResultados = porPalabras
+    ? await aplicarBusquedaPorPalabras(where, busqueda, buscarIds)
+    : await aplicarBusqueda(where, interpretarBusqueda(busqueda), buscarIds);
   if (!hayResultados) {
     return { hilos: [], total: 0, pagina, paginas: 0 };
   }

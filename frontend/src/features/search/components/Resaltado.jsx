@@ -5,7 +5,7 @@ const base = (c) => c.normalize('NFD')[0].toLowerCase();
 export default function Resaltado({ texto = '', busqueda = '' }) {
   const palabras = busqueda
     .split(/\s+/)
-    .map((p) => p.replace(/^#/, ''))
+    .map((p) => p.replace(/^[#@]+/, ''))
     .filter((p) => p.length >= 2)
     .map((p) => p.split('').map(base).join(''));
   if (!texto || palabras.length === 0) return texto;

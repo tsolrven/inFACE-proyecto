@@ -26,14 +26,21 @@ const CATEGORIAS = [
 
 const resumen = (texto, max = 160) => {
   const limpio = String(texto ?? '')
-    .replace(/[#*_`>~\[\]]/g, '')
+    .replace(/[#*_`>~[\]]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
   return limpio.length > max ? `${limpio.slice(0, max).trimEnd()}…` : limpio;
 };
 
 async function buscarUsuarios(texto, { pagina, limite }) {
-  const palabras = texto.split(/\s+/).filter(Boolean).slice(0, 5);
+  // los resultados muestran el nombre de usuario: un @ inicial no es parte de él
+  const palabras = texto
+    .split(/\s+/)
+    .map((p) => p.replace(/^@+/, ''))
+    .filter(Boolean)
+    .slice(0, 5);
+  // ej. «@@»: no queda nada que buscar (y Prisma.join no acepta una lista vacía)
+  if (palabras.length === 0) return { items: [], total: 0 };
   const condiciones = palabras.map(
     (p) =>
       Prisma.sql`${condicionTexto(['pf.nombre_usuario', 'pf.nombre_completo'], p)}`,
@@ -123,6 +130,7 @@ async function buscarMateriales(texto, { pagina, limite, usuario }) {
   const { apuntes, total } = await listarApuntes({
     busqueda: texto,
     alcance: 'facultad',
+    porPalabras: true,
     pagina,
     limite,
     usuario_id: usuario.id,
@@ -133,8 +141,9 @@ async function buscarMateriales(texto, { pagina, limite, usuario }) {
       id: a.id,
       titulo: a.titulo,
       resumen: resumen(a.descripcion),
-      subtipo: a.tipo,
       detalle: a.ramo?.nombre ?? null,
+      // siglas de la carrera (las del ramo; uno compartido tiene varias)
+      carreras: a.ramo?.carreras ?? [],
       autor: a.autor,
       fecha: a.creado_en,
     })),
@@ -145,6 +154,7 @@ async function buscarForo(texto, { pagina, limite, usuario }) {
   const { hilos, total } = await listarHilos({
     busqueda: texto,
     alcance: 'facultad',
+    porPalabras: true,
     pagina,
     limite,
     usuario_id: usuario.id,
@@ -156,6 +166,7 @@ async function buscarForo(texto, { pagina, limite, usuario }) {
       titulo: h.titulo,
       resumen: resumen(h.contenido),
       detalle: h.ramo?.nombre ?? null,
+      carreras: h.ramo?.carreras ?? [],
       subtipo: h.resuelto ? 'resuelto' : null,
       autor: h.autor,
       fecha: h.creado_en,
@@ -166,7 +177,10 @@ async function buscarForo(texto, { pagina, limite, usuario }) {
 async function buscarAnuncios(texto, { pagina, limite, usuario }) {
   const { anuncios, total } = await listarAnuncios({
     busqueda: texto,
-    carrera_id: usuario.carrera_id,
+    // todas las carreras, como foro y materiales (y el docente, sin carrera,
+    // también encuentra anuncios)
+    alcance: 'facultad',
+    porPalabras: true,
     pagina,
     limite,
     usuario_id: usuario.id,
@@ -177,6 +191,7 @@ async function buscarAnuncios(texto, { pagina, limite, usuario }) {
       id: a.id,
       titulo: a.titulo,
       resumen: resumen(a.contenido),
+      carreras: a.carrera ? [a.carrera.codigo] : [],
       autor: a.autor,
       fecha: a.creado_en,
     })),

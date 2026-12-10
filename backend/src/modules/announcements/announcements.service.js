@@ -38,6 +38,7 @@ import {
   interpretarBusqueda,
   condicionTexto,
   aplicarBusqueda,
+  aplicarBusquedaPorPalabras,
 } from '../../shared/search/busqueda.helper.js';
 import { notificarReportesCerrados } from '../../shared/moderation/reports.notifications.js';
 import { avisarComentario } from '../../shared/notifications/notificarComentario.js';
@@ -115,7 +116,7 @@ async function idsPorBusquedaTexto(texto, carrera_id = null) {
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
 // Cualquier usuario con sesión ve los anuncios de cualquier carrera; por defecto
-// el controlador pasa la suya.
+// el controlador pasa la suya. alcance 'facultad': todas (búsqueda global).
 async function listarAnuncios({
   carrera_id,
   flair_id,
@@ -127,12 +128,16 @@ async function listarAnuncios({
   pagina = 1,
   limite = 20,
   usuario_id,
+  alcance = 'carrera',
+  // búsqueda global: cada palabra (ver aplicarBusquedaPorPalabras)
+  porPalabras = false,
 }) {
-  if (!carrera_id) {
+  const facultad = alcance === 'facultad';
+  if (!carrera_id && !facultad) {
     return { anuncios: [], total: 0, pagina, paginas: 0 };
   }
 
-  const where = { carrera_id };
+  const where = facultad ? {} : { carrera_id };
   if (flair_id) where.flair_id = flair_id;
   if (cargo) where.cargo_autor = cargo;
   if (hashtag) where.hashtags = filtroPorHashtag(hashtag);
@@ -143,11 +148,11 @@ async function listarAnuncios({
 
   // barra de búsqueda: "#prefijo" busca por hashtag; si no, por texto.
   // En AND: no pisa el filtro ?hashtag= si viene también.
-  const hayResultados = await aplicarBusqueda(
-    where,
-    interpretarBusqueda(busqueda),
-    (texto) => idsPorBusquedaTexto(texto, carrera_id),
-  );
+  const buscarIds = (texto) =>
+    idsPorBusquedaTexto(texto, facultad ? null : carrera_id);
+  const hayResultados = porPalabras
+    ? await aplicarBusquedaPorPalabras(where, busqueda, buscarIds)
+    : await aplicarBusqueda(where, interpretarBusqueda(busqueda), buscarIds);
   if (!hayResultados) {
     return { anuncios: [], total: 0 };
   }

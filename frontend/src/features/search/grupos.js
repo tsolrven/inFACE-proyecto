@@ -19,16 +19,19 @@ export const GRUPOS = {
     etiqueta: 'Materiales',
     icono: 'ti-books',
     ruta: (r) => `/repositorio-materiales/${r.id}`,
+    modal: true,
   },
   foro: {
     etiqueta: 'Foro',
     icono: 'ti-messages',
     ruta: (r) => `/foro-por-ramos/${r.id}`,
+    modal: true,
   },
   anuncios: {
     etiqueta: 'Anuncios',
     icono: 'ti-speakerphone',
     ruta: (r) => `/anuncios-oficiales/${r.id}`,
+    modal: true,
   },
   marketplace: {
     etiqueta: 'Marketplace',
