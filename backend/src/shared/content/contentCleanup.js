@@ -8,10 +8,10 @@ import {
 } from '../moderation/adminActions.js';
 import {
   bloquearContenido,
-  copiarCuerpoContenido,
   obtenerPreviewsContenido,
   obtenerPropietarioContenido,
 } from './contentRegistry.js';
+import { copiarContenido } from './copiaContenido.js';
 import { recortar } from './extracto.js';
 import { avisarEliminacionAlAutor } from '../moderation/moderation.notices.js';
 import {
@@ -111,7 +111,7 @@ async function eliminarContenido(
   // después de cerrar los reportes: la acción guarda cuáles cerró
   if (comoModeracion) {
     const previews = await obtenerPreviewsContenido(tipo_contenido, [id], tx);
-    const copia = await copiarCuerpoContenido(tipo_contenido, id, tx);
+    const copiado = await copiarContenido(tipo_contenido, id, tx);
     await registrarAccionAdmin(tx, {
       admin_id: revisor_id,
       tipo: TIPOS_ACCION_ADMIN.CONTENIDO_ELIMINADO,
@@ -123,7 +123,7 @@ async function eliminarContenido(
         comentarios: idsComentarios.length,
         ...detalleEliminacion(respuesta, {
           reportes: reportes_a_notificar,
-          copia,
+          copia: copiado?.copia ?? null,
         }),
       },
     });

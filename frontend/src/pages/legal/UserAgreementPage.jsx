@@ -53,6 +53,11 @@ export default function UserAgreementPage() {
           incumpla estas reglas puede ser ocultado o eliminado y las cuentas,
           suspendidas.
         </p>
+        <p>
+          Para revisar los reportes, guardamos una copia del contenido
+          reportado, aunque luego se edite o elimine. El detalle está en la
+          Política de Privacidad.
+        </p>
       </Seccion>
       <Seccion titulo='6. Recomendaciones automáticas'>
         <p>

@@ -148,14 +148,15 @@ async function registrar({
   return formatearUsuario(usuario);
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
-async function aceptarTerminos(id, { acepta_investigacion = false } = {}) {
+// Aceptar una versión nueva de los términos. No toca el consentimiento de
+// investigación: es una decisión aparte, que se da al registrarse y se cambia en
+// Ajustes (cuentaAjustes.service.js).
+async function aceptarTerminos(id) {
   await prisma.usuario.update({
     where: { id },
     data: {
       terminos_version: VERSION_TERMINOS,
       terminos_aceptados_en: new Date(),
-      consentimiento_investigacion: acepta_investigacion,
-      consentimiento_investigacion_en: acepta_investigacion ? new Date() : null,
     },
   });
   return obtenerUsuarioActual(id);

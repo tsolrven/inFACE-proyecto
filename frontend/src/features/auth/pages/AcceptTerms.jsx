@@ -8,7 +8,6 @@ export default function AcceptTerms() {
   const setUsuario = useAuthStore((s) => s.actualizarUsuario);
   const logout = useAuthStore((s) => s.logout);
   const [acepta, setAcepta] = useState(false);
-  const [investigacion, setInvestigacion] = useState(false);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
 
@@ -23,10 +22,7 @@ export default function AcceptTerms() {
     setLoading(true);
     setError(null);
     try {
-      const usuario = await aceptarTerminos({
-        acepta_terminos: true,
-        acepta_investigacion: investigacion,
-      });
+      const usuario = await aceptarTerminos({ acepta_terminos: true });
       setUsuario(usuario);
       navigate('/', { replace: true });
     } catch (err) {
@@ -80,19 +76,11 @@ export default function AcceptTerms() {
             .
           </span>
         </label>
-        <label className='mt-3 flex items-start gap-2.5 text-[12.5px] text-neutral-400'>
-          <input
-            type='checkbox'
-            checked={investigacion}
-            onChange={(e) => setInvestigacion(e.target.checked)}
-            className='mt-0.5'
-          />
-          <span>
-            (Opcional) Acepto que mi actividad en el Match de proyectos se use,
-            de forma seudonimizada, para evaluar los algoritmos de recomendación
-            de una tesis.
-          </span>
-        </label>
+        {/* el consentimiento de investigación es aparte: no se vuelve a pedir */}
+        <p className='mt-3 text-[12px] text-neutral-500'>
+          Tu elección sobre el uso de tu actividad para la investigación de la
+          tesis no cambia. Puedes revisarla en Ajustes.
+        </p>
         <button
           type='submit'
           disabled={loading}

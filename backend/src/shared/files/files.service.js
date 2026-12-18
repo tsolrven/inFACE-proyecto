@@ -15,6 +15,7 @@ import {
   evaluarPermisoAdjuntos,
   evaluarPermisoLectura,
 } from '../content/contentRegistry.js';
+import { rutasRetenidas } from '../moderation/evidencia.js';
 import { resolverRutaFisica } from './uploadsPath.js';
 import { obtenerMimePorExtension } from './fileMime.helper.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
@@ -114,19 +115,30 @@ async function exigirLectura(id, usuario) {
   if (!permitido) throw new NotFoundError('Archivo');
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
+// Lo que necesita el controlador para enviar un archivo. Sin permisos: los
+// revisa quien llama.
+function prepararDescarga(archivo) {
+  const rutaFisica = resolverRutaFisica(archivo.ruta_url);
+  if (!fs.existsSync(rutaFisica)) {
+    logger.warn('Archivo físico no encontrado al descargar', {
+      archivo_id: archivo.id,
+      ruta: rutaFisica,
+    });
+    throw new NotFoundError('Archivo');
+  }
+  return {
+    rutaFisica,
+    nombre_archivo: archivo.nombre_archivo,
+    tipo_mime: archivo.tipo_mime,
+  };
+}
+// ────────────────────────────────────────────────────────────────────────────────────────
 async function descargarArchivo(id, usuario) {
   await exigirLectura(id, usuario);
   const archivo = await prisma.archivo.findUnique({ where: { id } });
   if (!archivo) throw new NotFoundError('Archivo');
 
-  const rutaFisica = resolverRutaFisica(archivo.ruta_url);
-  if (!fs.existsSync(rutaFisica)) {
-    logger.warn('Archivo físico no encontrado al descargar', {
-      archivo_id: id,
-      ruta: rutaFisica,
-    });
-    throw new NotFoundError('Archivo');
-  }
+  const descarga = prepararDescarga(archivo);
 
   // Una descarga por usuario: el contador sube solo la primera vez. Con
   // skipDuplicates el insert es un ON CONFLICT DO NOTHING; si dos descargas
@@ -144,11 +156,7 @@ async function descargarArchivo(id, usuario) {
     }
   });
 
-  return {
-    rutaFisica,
-    nombre_archivo: archivo.nombre_archivo,
-    tipo_mime: archivo.tipo_mime,
-  };
+  return descarga;
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
 async function eliminarArchivo(id, usuario) {
@@ -195,20 +203,38 @@ async function eliminarArchivo(id, usuario) {
   return { mensaje: 'Archivo eliminado' };
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
+// Todos los módulos borran del disco con esta función, siempre después del
+// commit. Lo que un reporte conserva como evidencia no se borra: lo hace
+// limpiarEvidenciaVencida al cumplirse el plazo.
 async function borrarArchivosFisicos(archivos) {
+  if (archivos.length === 0) return;
+  let retenidas;
+  try {
+    retenidas = await rutasRetenidas(archivos.map((a) => a.ruta_url));
+  } catch (err) {
+    // ante la duda no se borra: es preferible un archivo huérfano a perder
+    // evidencia
+    logger.error('No se borraron archivos: falló la revisión de evidencia', {
+      rutas: archivos.map((a) => a.ruta_url),
+      error: err.message,
+    });
+    return;
+  }
   await Promise.all(
-    archivos.map(async (archivo) => {
-      try {
-        await fs.promises.unlink(resolverRutaFisica(archivo.ruta_url));
-      } catch (err) {
-        const nivel = err.code === 'ENOENT' ? 'warn' : 'error';
-        logger[nivel]('No se pudo borrar archivo físico', {
-          archivo_id: archivo.id,
-          ruta: archivo.ruta_url,
-          code: err.code,
-        });
-      }
-    }),
+    archivos
+      .filter((a) => !retenidas.has(a.ruta_url))
+      .map(async (archivo) => {
+        try {
+          await fs.promises.unlink(resolverRutaFisica(archivo.ruta_url));
+        } catch (err) {
+          const nivel = err.code === 'ENOENT' ? 'warn' : 'error';
+          logger[nivel]('No se pudo borrar archivo físico', {
+            archivo_id: archivo.id,
+            ruta: archivo.ruta_url,
+            code: err.code,
+          });
+        }
+      }),
   );
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
@@ -230,6 +256,11 @@ async function obtenerImagenParaVer(id, usuario) {
   await exigirLectura(id, usuario);
   const archivo = await prisma.archivo.findUnique({ where: { id } });
   if (!archivo) throw new NotFoundError('Archivo');
+  return prepararVista(archivo);
+}
+
+// Igual que prepararDescarga, para lo que se puede ver en el navegador.
+function prepararVista(archivo) {
   // PDF y texto también: se abren en otra pestaña (visor del navegador)
   const esTexto = esMimeTexto(archivo.tipo_mime);
   if (
@@ -260,4 +291,6 @@ export {
   formatearArchivo,
   datosArchivo,
   obtenerImagenParaVer,
+  prepararVista,
+  prepararDescarga,
 };

@@ -17,12 +17,13 @@ queryClient.getQueryCache().subscribe((evento) => {
 /**
  * Descarga una imagen adjunta con la sesión del usuario y devuelve una URL
  * utilizable en <img src>. Las imágenes no cambian por id: no se vuelven a pedir.
+ * `base`: de dónde pedirla, si no es /archivos (evidencia de un reporte).
  */
-export function useImagenAutenticada(archivoId, { enabled = true } = {}) {
+export function useImagenAutenticada(archivoId, { enabled = true, base } = {}) {
   return useQuery({
-    queryKey: [CLAVE, archivoId],
+    queryKey: [CLAVE, archivoId, base ?? null],
     queryFn: async ({ signal }) => {
-      const blob = await obtenerImagen(archivoId, signal);
+      const blob = await obtenerImagen(archivoId, signal, base);
       if (!blob.type.startsWith('image/')) {
         throw new Error('El archivo no es una imagen');
       }

@@ -11,6 +11,8 @@ import {
   cerrarContenido,
   eliminarDirecto,
   reintentarCorreo,
+  verEvidencia,
+  descargarEvidencia,
 } from './reports.moderation.controller.js';
 import { autenticar, autorizar } from '../../middlewares/auth.middleware.js';
 import validate from '../../middlewares/validate.js';
@@ -20,6 +22,7 @@ import {
   listarReportesQuerySchema,
   cerrarReporteSchema,
   eliminarContenidoSchema,
+  evidenciaParamSchema,
 } from './reports.validation.js';
 import {
   contenidoParamSchema,
@@ -76,6 +79,18 @@ router.post(
   ...soloSuperadmin,
   validate(idParamSchema, 'params'),
   reintentarCorreo,
+);
+router.get(
+  '/:id/evidencia/:archivo_id/ver',
+  ...soloSuperadmin,
+  validate(evidenciaParamSchema, 'params'),
+  verEvidencia,
+);
+router.get(
+  '/:id/evidencia/:archivo_id/descargar',
+  ...soloSuperadmin,
+  validate(evidenciaParamSchema, 'params'),
+  descargarEvidencia,
 );
 
 // ── crear un reporte (todos menos el superadmin; tipos reportables)

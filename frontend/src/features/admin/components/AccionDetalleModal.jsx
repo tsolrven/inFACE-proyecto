@@ -1,6 +1,6 @@
 import Modal, { ModalHeader, ModalBody } from '@/shared/components/ui/Modal';
 import AutorPanel from '@/features/admin/components/AutorPanel';
-import CopiaContenido from '@/features/admin/components/CopiaContenido';
+import CopiaAlEliminar from '@/features/admin/components/CopiaAlEliminar';
 import EncabezadoAccion from '@/features/admin/components/EncabezadoAccion';
 import ReportesContenidoDetalle from '@/features/admin/components/ReportesContenidoDetalle';
 import RevocarSancion from '@/features/admin/components/RevocarSancion';
@@ -51,7 +51,7 @@ function DetalleContenido({ accion }) {
         <p className='text-[11px] font-semibold uppercase tracking-wide text-neutral-500'>
           Contenido eliminado
         </p>
-        <CopiaContenido
+        <CopiaAlEliminar
           copia={copia}
           tipo={tipo}
         />

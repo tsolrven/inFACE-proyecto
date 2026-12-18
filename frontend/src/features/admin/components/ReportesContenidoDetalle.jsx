@@ -3,7 +3,8 @@ import Button from '@/shared/components/ui/Button';
 import PanelCierre from '@/features/admin/components/PanelCierre';
 import ReporteItem from '@/features/admin/components/ReporteItem';
 import AutorPanel from '@/features/admin/components/AutorPanel';
-import CopiaContenido from '@/features/admin/components/CopiaContenido';
+import CopiaAlEliminar from '@/features/admin/components/CopiaAlEliminar';
+import VersionesReportadas from '@/features/admin/components/VersionesReportadas';
 import { useReportesDeContenido } from '@/features/admin/hooks/useModeracion';
 import { useAuthStore } from '@/shared/auth/authStore';
 import {
@@ -40,8 +41,8 @@ function ListaReportes({ titulo, reportes }) {
 //              reportes, pero sí se puede sancionar y reintentar correos.
 //   decision:  ids de los reportes que cerró una decisión del Historial; los
 //              demás se listan aparte. null si el registro no los guardó.
-//   copia:     texto guardado al eliminar (ver CopiaContenido). undefined si no
-//              corresponde mostrarlo.
+//   copia:     la que se guardó al eliminar (ver CopiaAlEliminar). undefined si
+//              no corresponde mostrarla.
 export default function ReportesContenidoDetalle({
   tipo,
   id,
@@ -103,8 +104,26 @@ export default function ReportesContenidoDetalle({
   const otros = decision
     ? (data?.reportes.filter((r) => !decision.includes(r.id)) ?? [])
     : [];
+  // con la copia del reporte, el título y la imagen actuales sobran: se ve cómo
+  // estaba, y «Ver contenido» lleva a cómo está
+  const versiones = data?.versiones ?? [];
+  const conVersiones = versiones.length > 0;
   // la copia de un comentario es su texto completo: no se repite el extracto
-  const ocultaTitulo = tipo === 'comentario' && !!copia;
+  const ocultaTitulo = conVersiones || (tipo === 'comentario' && !!copia);
+  let textoVer = 'Ver publicación';
+  if (tipo === 'comentario') textoVer = 'Ver en su publicación';
+  else if (versiones.some((v) => v.editado_despues)) {
+    textoVer = 'Ver versión actual';
+  }
+  const botonVer = ruta && (
+    <Button
+      size='sm'
+      icon='ti-external-link'
+      onClick={verContenido}
+    >
+      {textoVer}
+    </Button>
+  );
 
   return (
     <>
@@ -149,35 +168,34 @@ export default function ReportesContenidoDetalle({
                 )}
               </p>
             )}
-            {contenido.imagen && (
+            {!conVersiones && contenido.imagen && (
               <div className='mt-2 w-[200px]'>
                 <GaleriaImagenes archivos={[contenido.imagen]} />
               </div>
             )}
-            {contenido.tenia_imagen && (
+            {!conVersiones && contenido.tenia_imagen && (
               <p className='mt-1.5 flex items-center gap-1 text-[11.5px] text-neutral-500'>
                 <i className='ti ti-photo-off' />
                 Tenía una imagen, eliminada junto con el comentario
               </p>
             )}
-            {copia !== undefined && (
-              <CopiaContenido
-                copia={copia}
+            {conVersiones && (
+              <VersionesReportadas
+                versiones={versiones}
+                reportes={data.reportes}
                 tipo={tipo}
+                accionActual={botonVer}
               />
             )}
-            {ruta && (
-              <div className='mt-2.5 flex justify-end'>
-                <Button
-                  size='sm'
-                  icon='ti-external-link'
-                  onClick={verContenido}
-                >
-                  {tipo === 'comentario'
-                    ? 'Ver en su publicación'
-                    : 'Ver contenido'}
-                </Button>
-              </div>
+            {copia !== undefined && (
+              <CopiaAlEliminar
+                copia={copia}
+                tipo={tipo}
+                versiones={versiones}
+              />
+            )}
+            {!conVersiones && botonVer && (
+              <div className='mt-2.5 flex justify-end'>{botonVer}</div>
             )}
           </section>
 

@@ -6,6 +6,11 @@ import {
   eliminarContenidoDirecto,
   reintentarCorreoReporte,
 } from './reports.moderation.service.js';
+import {
+  descargarArchivoDeEvidencia,
+  verArchivoDeEvidencia,
+} from './reports.evidence.service.js';
+import { enviarDescarga, enviarVista } from '../files/files.controller.js';
 import ApiResponse from '../../utils/apiResponse.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
 function respuestasPredeterminadas(req, res, next) {
@@ -86,6 +91,28 @@ async function reintentarCorreo(req, res, next) {
   }
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
+// Archivos de la publicación tal como estaban al reportarla.
+async function verEvidencia(req, res, next) {
+  try {
+    const { id, archivo_id } = req.params;
+    return enviarVista(res, await verArchivoDeEvidencia(id, archivo_id));
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function descargarEvidencia(req, res, next) {
+  try {
+    const { id, archivo_id } = req.params;
+    return enviarDescarga(
+      res,
+      await descargarArchivoDeEvidencia(id, archivo_id),
+    );
+  } catch (err) {
+    next(err);
+  }
+}
+// ────────────────────────────────────────────────────────────────────────────────────────
 export {
   respuestasPredeterminadas,
   listarParaModeracion,
@@ -93,4 +120,6 @@ export {
   cerrarContenido,
   eliminarDirecto,
   reintentarCorreo,
+  verEvidencia,
+  descargarEvidencia,
 };

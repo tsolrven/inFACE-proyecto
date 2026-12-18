@@ -166,7 +166,14 @@ const eliminarContenidoSchema = z
     },
   );
 // ─────────────────────────────────────────────────────────────────────────────
+// Archivo guardado como evidencia de un reporte
+const evidenciaParamSchema = z.object({
+  id: z.string().uuid('El id no es válido'),
+  archivo_id: z.string().uuid('El id del archivo no es válido'),
+});
+// ─────────────────────────────────────────────────────────────────────────────
 export {
+  evidenciaParamSchema,
   eliminarContenidoSchema,
   reportarParamSchema,
   crearReporteSchema,

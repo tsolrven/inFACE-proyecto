@@ -29,6 +29,7 @@ export default function FilaCola({ grupo, onAbrir }) {
     correos_enviados,
     ultimo_en,
     en_cuarentena,
+    editado_despues,
   } = grupo;
 
   // en la vista Pendientes todos son "pendiente": solo se muestra el resultado
@@ -62,6 +63,14 @@ export default function FilaCola({ grupo, onAbrir }) {
             >
               <i className='ti ti-eye-off text-[12px]' />
               En cuarentena
+            </span>
+          )}
+          {editado_despues && (
+            <span
+              title='El contenido cambió después de un reporte. El detalle muestra cómo estaba.'
+              className='rounded-full bg-sky-400/10 px-2 py-0.5 text-[10.5px] font-semibold text-sky-400'
+            >
+              Editado después del reporte
             </span>
           )}
           {!contenido_existe && (

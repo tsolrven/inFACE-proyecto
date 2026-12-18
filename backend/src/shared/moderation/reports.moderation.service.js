@@ -26,6 +26,10 @@ import {
 } from './reports.constants.js';
 import { registrarAccionAdmin, TIPOS_ACCION_ADMIN } from './adminActions.js';
 import { contextoDirecto } from './eliminacion.js';
+import {
+  fueEditadoTrasReportes,
+  obtenerVersionesReportadas,
+} from './reports.evidence.service.js';
 import { formatearArchivo } from '../files/files.service.js';
 import { UMBRAL_CUARENTENA } from './reportesOcultos.js';
 
@@ -109,6 +113,7 @@ async function listarReportesAgrupados({
       eliminado_por: true,
       notificacion_estado: true,
       contenido_snapshot: true,
+      creado_en: true,
     },
   });
 
@@ -124,7 +129,7 @@ async function listarReportesAgrupados({
     }),
   );
 
-  const items = grupos.map((g) => {
+  const items = await Promise.all(grupos.map(async (g) => {
     const propios = reportes.filter(
       (r) =>
         r.tipo_contenido === g.tipo_contenido &&
@@ -169,13 +174,22 @@ async function listarReportesAgrupados({
       correos_con_problema,
       correos_enviados,
       contenido_existe: existe,
+      // solo en pendientes: en el historial ya no ayuda a decidir
+      editado_despues:
+        !esHistorial && existe
+          ? await fueEditadoTrasReportes(
+            g.tipo_contenido,
+            g.contenido_id,
+            propios,
+          )
+          : false,
       eliminado_por:
         propios.find((r) => r.eliminado_por)?.eliminado_por ?? null,
       titulo: existe
         ? extracto(vivo.texto)
         : (snapshot?.titulo ?? (vivo?.texto ? extracto(vivo.texto) : null)),
     };
-  });
+  }));
 
   return { items, total };
 }
@@ -264,6 +278,12 @@ async function obtenerReportesDeContenido(tipo_contenido, contenido_id) {
   return {
     tipo_contenido,
     contenido_id,
+    // cómo estaba al reportarse (vacío en reportes anteriores a la copia)
+    versiones: await obtenerVersionesReportadas(
+      tipo_contenido,
+      contenido_id,
+      reportes,
+    ),
     contenido: {
       existe,
       titulo: existe

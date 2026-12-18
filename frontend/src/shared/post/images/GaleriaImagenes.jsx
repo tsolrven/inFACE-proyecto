@@ -34,7 +34,7 @@ function Miniatura({ archivo, onAbrir }) {
     isError,
     isFetching,
     refetch,
-  } = useImagenAutenticada(archivo.id);
+  } = useImagenAutenticada(archivo.id, { base: archivo.base });
 
   return (
     <div className='relative aspect-square overflow-hidden rounded-[10px] border border-white/[0.07] bg-[#17171B]'>
@@ -72,7 +72,7 @@ function Visor({ imagenes, indice, onCambiar, onCerrar }) {
     isError,
     isFetching,
     refetch,
-  } = useImagenAutenticada(archivo.id);
+  } = useImagenAutenticada(archivo.id, { base: archivo.base });
   const varias = imagenes.length > 1;
 
   useEffect(() => {

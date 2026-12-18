@@ -10,7 +10,6 @@ import {
   bloquearContenido,
   registrarHidratadorGuardados,
   obtenerPreviewsContenido,
-  copiarCuerpoContenido,
   ejecutarAlEliminarComentario,
   notificarInteraccion,
   registrarEliminadorModeracion,
@@ -18,6 +17,7 @@ import {
   obtenerEntradaRegistro,
   textoPreview,
 } from '../content/contentRegistry.js';
+import { copiarContenido } from '../content/copiaContenido.js';
 import { eliminarInteracciones } from '../content/contentCleanup.js';
 import {
   cerrarReportesPorEliminacion,
@@ -626,6 +626,7 @@ async function eliminarComentario(
     );
 
     if (!esAutor) {
+      const copiado = await copiarContenido('comentario', comentario_id, tx);
       await registrarAccionAdmin(tx, {
         admin_id: usuario_id,
         tipo: TIPOS_ACCION_ADMIN.COMENTARIO_ELIMINADO,
@@ -636,7 +637,7 @@ async function eliminarComentario(
           extracto: recortar(vistaPrevia, 280).texto,
           ...detalleEliminacion(respuesta, {
             reportes: cierre.reportes_a_notificar,
-            copia: await copiarCuerpoContenido('comentario', comentario_id, tx),
+            copia: copiado?.copia ?? null,
           }),
         },
       });
@@ -653,7 +654,8 @@ async function eliminarComentario(
       where: { tipo_contenido: 'comentario', contenido_id: comentario_id },
     });
     // el fantasma no conserva la imagen, ni si lo elimina el autor ni si
-    // lo elimina moderación (decisión: no guardar contenido dañino)
+    // lo elimina moderación. Si estaba reportada, el archivo queda como
+    // evidencia hasta su plazo (borrarArchivosFisicos)
     const archivos = await quitarImagenes(tx, [comentario_id]);
     const actualizado = await tx.comentario.update({
       where: { id: comentario_id },

@@ -2,6 +2,7 @@ import {
   obtenerEntradaRegistro,
   textoPreview,
 } from '../content/contentRegistry.js';
+import { copiarContenido } from '../content/copiaContenido.js';
 import { ConflictError } from '../../errors/appError.js';
 import {
   ESTADOS_REPORTE,
@@ -18,11 +19,30 @@ function recortar(texto) {
   return `${caracteres.slice(0, MAX_EXTRACTO - 1).join('')}…`;
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
-// Copia mínima del contenido, para conservar el historial de moderación cuando
-// el original ya no exista. Sin cuerpo completo ni archivos. El alcance depende
-// del tipo: apunte e hilo cuelgan de un ramo (que puede estar en varias
-// carreras), el anuncio tiene carrera, el comentario tiene a su padre.
-async function armarSnapshot(tx, tipo_contenido, contenido_id) {
+// Título con que se guarda un contenido. Un comentario que es solo imagen se
+// guarda como "[Imagen]", no vacío.
+function tituloDeCopia(entrada, fila) {
+  return recortar(
+    entrada.eliminadoField && fila[entrada.eliminadoField]
+      ? fila[entrada.previewField]
+      : textoPreview(entrada, fila[entrada.previewField]),
+  );
+}
+
+// Datos del contenido que guarda cada reporte, para conservar el historial de
+// moderación cuando el original cambie o ya no exista.
+//   conCopia: al reportar. Agrega la copia completa y las rutas de sus archivos,
+//   que desde ese momento son evidencia (ver evidencia.js). Al cerrar por
+//   eliminación no: solo completa los reportes anteriores a la copia.
+// El alcance depende del tipo: apunte e hilo cuelgan de un ramo (que puede
+// estar en varias carreras), el anuncio tiene carrera, el comentario tiene a
+// su padre.
+async function armarSnapshot(
+  tx,
+  tipo_contenido,
+  contenido_id,
+  { conCopia = false } = {},
+) {
   const entrada = obtenerEntradaRegistro(tipo_contenido);
   const fila = await tx[entrada.modelName].findUnique({
     where: { id: contenido_id },
@@ -35,12 +55,7 @@ async function armarSnapshot(tx, tipo_contenido, contenido_id) {
 
   return {
     tipo: tipo_contenido,
-    // un comentario que es solo imagen se guarda como "[Imagen]", no vacío
-    titulo: recortar(
-      entrada.eliminadoField && fila[entrada.eliminadoField]
-        ? fila[entrada.previewField]
-        : textoPreview(entrada, fila[entrada.previewField]),
-    ),
+    titulo: tituloDeCopia(entrada, fila),
     autor_id: fila[entrada.ownerField],
     creado_en: fila[entrada.createdField ?? 'creado_en'].toISOString(),
     archivos,
@@ -49,6 +64,7 @@ async function armarSnapshot(tx, tipo_contenido, contenido_id) {
     ...(tipo_contenido === 'comentario' && {
       padre: { tipo: fila.tipo_contenido, id: fila.contenido_id },
     }),
+    ...(conCopia && (await copiarContenido(tipo_contenido, contenido_id, tx))),
   };
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
@@ -166,4 +182,9 @@ async function cerrarReportesPorEliminacion(
   return { reportes_a_notificar };
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
-export { cerrarReportesPorEliminacion, exigirReportesPendientes };
+export {
+  armarSnapshot,
+  tituloDeCopia,
+  cerrarReportesPorEliminacion,
+  exigirReportesPendientes,
+};

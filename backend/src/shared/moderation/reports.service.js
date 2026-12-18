@@ -16,6 +16,7 @@ import {
 } from '../content/contentRegistry.js';
 import { UMBRAL_CUARENTENA } from './reportesOcultos.js';
 import { avisarCuarentenaAlAutor } from './moderation.notices.js';
+import { armarSnapshot } from './reports.closure.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
 // El objetivo del acoso no tiene columna propia: va como prefijo dentro de
 // Reporte.detalle (así lo lee el panel de moderación). construirDetalle lo
@@ -105,6 +106,13 @@ async function crearReporte({
         contenido_autor_id: autor_id,
         motivo,
         detalle: construirDetalle({ objetivo, detalle }),
+        // cómo está ahora: lo que el autor cambie después no altera la evidencia
+        contenido_snapshot: await armarSnapshot(
+          tx,
+          tipo_contenido,
+          contenido_id,
+          { conCopia: true },
+        ),
       },
     });
 

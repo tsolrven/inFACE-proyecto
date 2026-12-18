@@ -29,7 +29,8 @@ export default function PrivacyPolicyPage() {
             Moderación: los reportes que hagas o recibas (motivo y, si lo
             escribes, un detalle libre), los mensajes de cierre, las sanciones
             aplicadas a una cuenta (tipo, duración y motivo escrito por el
-            moderador) y los correos que te enviamos por estos motivos.
+            moderador), una copia del contenido reportado o eliminado por
+            moderación y los correos que te enviamos por estos motivos.
           </li>
           <li>
             Recomendaciones: qué proyectos te mostramos, con qué algoritmo y qué
@@ -89,10 +90,12 @@ export default function PrivacyPolicyPage() {
         </p>
         <ul className='list-disc space-y-1 pl-5'>
           <li>
-            Reportes: motivo, detalle, mensaje de cierre y un extracto de hasta
-            280 caracteres del contenido reportado (su título o el inicio de su
-            texto), aunque ese contenido se elimine. No se conserva el
-            contenido completo ni sus archivos.
+            Reportes: motivo, detalle, mensaje de cierre y una copia del
+            contenido tal como estaba al ser reportado: su texto, sus datos (por
+            ejemplo, hashtags, enlaces o precio) y sus archivos. La copia se
+            guarda aunque después lo edites o elimines. Sus archivos se borran
+            30 días después de cerrarse el último reporte, salvo que sigan
+            publicados; el resto se conserva como registro.
           </li>
           <li>
             Sanciones: tipo, duración, fechas y el motivo escrito por el
@@ -100,14 +103,14 @@ export default function PrivacyPolicyPage() {
           </li>
           <li>
             Historial de administración: qué decisión de moderación o de cargos
-            se tomó, quién la tomó y cuándo, y un extracto de hasta 280
-            caracteres del contenido eliminado por moderación (su título o el
-            inicio de su texto), aunque no haya sido reportado.
+            se tomó, quién la tomó, cuándo y por qué motivo, y una copia del
+            texto y los datos del contenido eliminado por moderación, sin sus
+            archivos, aunque no haya sido reportado.
           </li>
           <li>
-            Estos textos son libres: si quien reportó o moderó escribió en ellos
-            información que te identifique, esa información se conserva. Los
-            consulta el equipo de moderación.
+            Estas copias y textos pueden incluir información que te identifique,
+            si tú u otra persona la escribió en ellos. Solo los consulta el
+            equipo de moderación.
           </li>
         </ul>
       </Seccion>

@@ -8,6 +8,19 @@ import ApiResponse from '../../utils/apiResponse.js';
 import { BadRequestError } from '../../errors/appError.js';
 import { obtenerImagenParaVer } from './files.service.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
+// Envío de un archivo ya autorizado. También los usa la evidencia de reportes.
+function enviarDescarga(res, { rutaFisica, nombre_archivo, tipo_mime }) {
+  if (tipo_mime) res.type(tipo_mime);
+  return res.download(rutaFisica, nombre_archivo);
+}
+
+function enviarVista(res, { rutaFisica, tipo_mime }) {
+  res.type(tipo_mime);
+  res.set('Cache-Control', 'private, max-age=3600');
+  // dotfiles: 'allow' evita un 404 si alguna carpeta de la ruta empieza con "."
+  return res.sendFile(rutaFisica, { dotfiles: 'allow' });
+}
+// ────────────────────────────────────────────────────────────────────────────────────────
 async function subir(req, res, next) {
   try {
     if (!req.file) {
@@ -39,12 +52,8 @@ async function eliminar(req, res, next) {
 // ────────────────────────────────────────────────────────────────────────────────────────
 async function descargar(req, res, next) {
   try {
-    const { rutaFisica, nombre_archivo, tipo_mime } = await descargarArchivo(
-      req.params.id,
-      req.usuario,
-    );
-    if (tipo_mime) res.type(tipo_mime);
-    return res.download(rutaFisica, nombre_archivo);
+    const archivo = await descargarArchivo(req.params.id, req.usuario);
+    return enviarDescarga(res, archivo);
   } catch (err) {
     next(err);
   }
@@ -52,17 +61,11 @@ async function descargar(req, res, next) {
 // ────────────────────────────────────────────────────────────────────────────────────────
 async function ver(req, res, next) {
   try {
-    const { rutaFisica, tipo_mime } = await obtenerImagenParaVer(
-      req.params.id,
-      req.usuario,
-    );
-    res.type(tipo_mime);
-    res.set('Cache-Control', 'private, max-age=3600');
-    // dotfiles: 'allow' evita un 404 si alguna carpeta de la ruta empieza con "."
-    return res.sendFile(rutaFisica, { dotfiles: 'allow' });
+    const archivo = await obtenerImagenParaVer(req.params.id, req.usuario);
+    return enviarVista(res, archivo);
   } catch (err) {
     next(err);
   }
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
-export { subir, eliminar, descargar, ver };
+export { subir, eliminar, descargar, ver, enviarDescarga, enviarVista };

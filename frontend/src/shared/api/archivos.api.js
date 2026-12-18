@@ -122,16 +122,21 @@ export async function sincronizarArchivos(
   };
 }
 
+// De dónde se piden los archivos. La evidencia de un reporte usa otra ruta:
+// viaja como `archivo.base`.
+const BASE_ARCHIVOS = '/archivos';
+
 // Imagen para mostrar en pantalla (GET /archivos/:id/ver). A diferencia de
 // /descargar, NO incrementa el contador de descargas. Devuelve un Blob.
-export function obtenerImagen(id, signal) {
-  return apiFetch(`/archivos/${id}/ver`, { responseType: 'blob', signal });
+export function obtenerImagen(id, signal, base = BASE_ARCHIVOS) {
+  return apiFetch(`${base}/${id}/ver`, { responseType: 'blob', signal });
 }
 
 // Descarga el archivo al equipo (GET /archivos/:id/descargar, que sí cuenta
 // la descarga). Recibe el objeto archivo tal como viene del backend.
 export async function descargarArchivo(archivo) {
-  const blob = await apiFetch(`/archivos/${archivo.id}/descargar`, {
+  const { id, base = BASE_ARCHIVOS } = archivo;
+  const blob = await apiFetch(`${base}/${id}/descargar`, {
     responseType: 'blob',
   });
 
@@ -161,7 +166,7 @@ export function esMimeTexto(mime = '') {
 export async function abrirArchivoEnPestana(archivo) {
   const pestana = window.open('', '_blank');
   try {
-    const original = await obtenerImagen(archivo.id);
+    const original = await obtenerImagen(archivo.id, undefined, archivo.base);
     const blob = esMimeTexto(archivo.tipo_mime)
       ? new Blob([original], { type: 'text/plain;charset=utf-8' })
       : original;

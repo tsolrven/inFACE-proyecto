@@ -1,4 +1,4 @@
-export const VERSION_TERMINOS = '2026-10-v1';
+export const VERSION_TERMINOS = '2026-12-v1';
 
 export const RESPONSABLE = {
   nombres: 'Valentina Martínez y Silvana Araya',
