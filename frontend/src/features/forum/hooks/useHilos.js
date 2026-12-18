@@ -21,6 +21,10 @@ import {
   parchearContenido,
   quitarContenido,
 } from '@/shared/post/cache';
+import {
+  eliminarContenido,
+  invalidarTrasModerar,
+} from '@/shared/moderation/eliminacion';
 import { mostrarToast } from '@/shared/stores/toastStore';
 
 // La clave empieza con 'hilo': así votos y guardados (shared/post/cache.js)
@@ -165,14 +169,16 @@ export function useEditarHilo() {
 export function useEliminarHilo() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (id) => eliminarHilo(id),
-    onSuccess: (_data, id) => {
+    // { id, moderacion }: con `moderacion` elimina como administradora
+    mutationFn: (datos) => eliminarContenido('hilo', datos, eliminarHilo),
+    onSuccess: (_data, { id, moderacion }) => {
       quitarContenido(qc, 'hilo', id);
       qc.invalidateQueries({
         queryKey: hiloKeys.detail(id),
         refetchType: 'none',
       });
       qc.invalidateQueries({ queryKey: ['guardados', 'hilo'] });
+      if (moderacion) invalidarTrasModerar(qc);
     },
   });
 }

@@ -20,6 +20,10 @@ import {
   parchearContenido,
   quitarContenido,
 } from '@/shared/post/cache';
+import {
+  eliminarContenido,
+  invalidarTrasModerar,
+} from '@/shared/moderation/eliminacion';
 
 // Las claves empiezan con 'anuncio': así votos y guardados (shared/post/cache.js)
 // actualizan listas y detalle sin código extra.
@@ -126,8 +130,9 @@ export function useEditarAnuncio() {
 export function useEliminarAnuncio() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (id) => eliminarAnuncio(id),
-    onSuccess: (_data, id) => {
+    // { id, moderacion }: con `moderacion` elimina como administradora
+    mutationFn: (datos) => eliminarContenido('anuncio', datos, eliminarAnuncio),
+    onSuccess: (_data, { id, moderacion }) => {
       quitarContenido(qc, 'anuncio', id);
       // quitarContenido solo limpia listas paginadas: los destacados se recargan
       qc.invalidateQueries({ queryKey: ['anuncio', 'fijados'] });
@@ -136,6 +141,7 @@ export function useEliminarAnuncio() {
         refetchType: 'none',
       });
       qc.invalidateQueries({ queryKey: ['guardados', 'anuncio'] });
+      if (moderacion) invalidarTrasModerar(qc);
     },
   });
 }

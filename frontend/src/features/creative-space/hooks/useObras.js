@@ -19,6 +19,10 @@ import {
   parchearContenido,
   quitarContenido,
 } from '@/shared/post/cache';
+import {
+  eliminarContenido,
+  invalidarTrasModerar,
+} from '@/shared/moderation/eliminacion';
 
 export const obraKeys = {
   list: (filtros) => ['obra', 'list', filtros],
@@ -129,14 +133,16 @@ export function useEditarObra() {
 export function useEliminarObra() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (id) => eliminarObra(id),
-    onSuccess: (_data, id) => {
+    // { id, moderacion }: con `moderacion` elimina como administradora
+    mutationFn: (datos) => eliminarContenido('obra', datos, eliminarObra),
+    onSuccess: (_data, { id, moderacion }) => {
       quitarContenido(qc, 'obra', id);
       qc.invalidateQueries({
         queryKey: obraKeys.detail(id),
         refetchType: 'none',
       });
       qc.invalidateQueries({ queryKey: ['guardados', 'obra'] });
+      if (moderacion) invalidarTrasModerar(qc);
     },
   });
 }

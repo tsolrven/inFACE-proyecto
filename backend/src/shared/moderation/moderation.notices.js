@@ -19,7 +19,12 @@ const NOMBRE_TIPO = {
 // de la misma transacción del borrado: si el borrado se revierte, el aviso
 // también. El texto es fijo a propósito: la respuesta del moderador está
 // escrita para quienes reportaron y no se le muestra al autor.
-async function avisarEliminacionAlAutor(tx, { autor_id, tipo_contenido, texto }) {
+// El motivo y la nota interna tampoco se le muestran: solo si fue por
+// limpieza (no incumplió nada).
+async function avisarEliminacionAlAutor(
+  tx,
+  { autor_id, tipo_contenido, texto, por_limpieza = false },
+) {
   if (!autor_id) return;
 
   const nombre = NOMBRE_TIPO[tipo_contenido] ?? 'contenido';
@@ -29,9 +34,13 @@ async function avisarEliminacionAlAutor(tx, { autor_id, tipo_contenido, texto })
     data: {
       usuario_id: autor_id,
       tipo: TIPO_AVISO_ELIMINACION,
-      titulo: `Un administrador eliminó tu ${nombre}`,
-      mensaje: `${extracto ? `«${extracto}». ` : ''}Se eliminó por incumplir las normas de la plataforma.`,
-      enlace: '/reglas',
+      titulo: `Un administrador ${por_limpieza ? 'retiró' : 'eliminó'} tu ${nombre}`,
+      mensaje: `${extracto ? `«${extracto}». ` : ''}${por_limpieza
+          ? 'Se retiró como parte del mantenimiento de la plataforma, no por incumplir las normas.'
+          : 'Se eliminó por incumplir las normas de la plataforma.'
+        }`,
+      // por limpieza no hay norma que consultar
+      enlace: por_limpieza ? null : '/reglas',
     },
   });
 }

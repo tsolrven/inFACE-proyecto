@@ -1,5 +1,9 @@
 import { ETIQUETA_TIPO, nombreDeUsuario } from '@/shared/moderation/reportUi';
 import {
+  ETIQUETA_CLASE,
+  obtenerMotivoEliminacion,
+} from '@/shared/moderation/eliminacion';
+import {
   ETIQUETA_SANCION,
   formatearFechaSancion,
 } from '@/shared/moderation/sancionUi';
@@ -66,10 +70,14 @@ export const TIPOS_HISTORIAL = {
   },
 };
 
+// [un reporte, varios]
 const RESULTADO = {
-  resuelto: 'resueltos',
-  descartado: 'descartados',
-  contenido_eliminado: 'con el contenido eliminado',
+  resuelto: ['resuelto', 'resueltos'],
+  descartado: ['descartado', 'descartados'],
+  contenido_eliminado: [
+    'con el contenido eliminado',
+    'con el contenido eliminado',
+  ],
 };
 
 function entreComillas(texto) {
@@ -113,7 +121,9 @@ export function describirAccion(accion) {
     }
     case 'reportes_cerrados': {
       const n = d.cantidad ?? 0;
-      return `${n} reporte${n === 1 ? '' : 's'} de ${tipoContenido} ${RESULTADO[d.resultado] ?? d.resultado ?? ''}`.trim();
+      const resultado =
+        RESULTADO[d.resultado]?.[n === 1 ? 0 : 1] ?? d.resultado ?? '';
+      return `${n} reporte${n === 1 ? '' : 's'} de ${tipoContenido} ${resultado}`.trim();
     }
     case 'contenido_eliminado':
       return `${tipoContenido} de ${afectado}:${entreComillas(d.titulo)}`;
@@ -135,4 +145,25 @@ export function describirAccion(accion) {
     default:
       return accion.tipo;
   }
+}
+
+// «Desde reportes» o «Moderación directa» (con los reportes que cerró, si
+// tenía). null en las demás acciones y en las eliminaciones anteriores a que
+// se guardara el origen.
+export function describirOrigen({ detalle }) {
+  if (detalle?.origen === 'reportes') return 'Desde reportes';
+  if (detalle?.origen !== 'directa') return null;
+  const n = detalle.reportes?.length ?? 0;
+  if (n === 0) return 'Moderación directa';
+  return `Moderación directa · cerró ${n} reporte${n === 1 ? '' : 's'}`;
+}
+
+// «Desactualizado (limpieza) · nota» de una eliminación directa. Desde reportes
+// no hay motivo propio: están los de los reportes.
+export function describirMotivo({ detalle }) {
+  const motivo = obtenerMotivoEliminacion(detalle?.clase, detalle?.motivo);
+  if (!motivo) return null;
+  const nota = detalle.nota ? ` · ${detalle.nota}` : '';
+  const clase = ETIQUETA_CLASE[detalle.clase].toLowerCase();
+  return `${motivo.label} (${clase})${nota}`;
 }

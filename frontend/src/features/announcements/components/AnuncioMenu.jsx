@@ -1,10 +1,12 @@
 import { useState } from 'react';
+import { mensajeDeError } from '@/shared/lib/errores';
 import { useAuthStore } from '@/shared/auth/authStore';
 import { useGuardar } from '@/shared/post/bookmarks/useGuardar';
 import PostActionsMenu from '@/shared/post/actions/PostActionsMenu';
 import usePostMenuItems from '@/shared/post/actions/usePostMenuItems';
 import ConfirmDialog from '@/shared/components/ui/ConfirmDialog';
 import ReportModal from '@/shared/moderation/ReportModal';
+import EliminarModeracionModal from '@/shared/moderation/EliminarModeracionModal';
 import EditarAnuncioModal from '@/features/announcements/components/EditarAnuncioModal';
 import { useEliminarAnuncio } from '@/features/announcements/hooks/useAnuncios';
 import {
@@ -18,6 +20,10 @@ import {
   useRestriccion,
   MENSAJE_RESTRICCION,
 } from '@/shared/moderation/useRestriccion';
+
+const MENSAJE_ELIMINAR =
+  'Esta acción no se puede deshacer. Se eliminarán también sus archivos, comentarios, votos y guardados.';
+
 /**
  * Menú ⋯ de un anuncio: guardar, editar, eliminar y reportar.
  * "Editar" lo decide puedeEditarAnuncio (solo el autor que conserva el permiso
@@ -31,6 +37,8 @@ export default function AnuncioMenu({
   onEliminado,
 }) {
   const usuario = useAuthStore((s) => s.usuario);
+  // contenido ajeno: se elimina por moderación y pide el motivo
+  const esAutor = usuario?.id === anuncio.autor?.id;
   const guardarMut = useGuardar('anuncio');
   const eliminarMut = useEliminarAnuncio();
   const fijarMut = useFijarAnuncio();
@@ -87,15 +95,21 @@ export default function AnuncioMenu({
     ...itemsBase,
   ];
   
-  async function handleEliminar() {
+  // sin argumento: lo propio. Con { clase, motivo, nota }: moderación
+  async function handleEliminar(moderacion = null) {
     setErrorEliminar(null);
     try {
-      await eliminarMut.mutateAsync(anuncio.id);
+      await eliminarMut.mutateAsync({ id: anuncio.id, moderacion });
       setConfirmandoEliminar(false);
       onEliminado?.();
     } catch (err) {
-      setErrorEliminar(err.message || 'No se pudo eliminar el anuncio.');
+      setErrorEliminar(mensajeDeError(err, 'No se pudo eliminar el anuncio.'));
     }
+  }
+
+  function cancelarEliminar() {
+    setConfirmandoEliminar(false);
+    setErrorEliminar(null);
   }
 
   return (
@@ -109,22 +123,27 @@ export default function AnuncioMenu({
         triggerClassName={triggerClassName}
       />
 
-      {confirmandoEliminar && (
+      {confirmandoEliminar && !esAutor && (
+        <EliminarModeracionModal
+          nombre='anuncio'
+          mensaje={MENSAJE_ELIMINAR}
+          eliminando={eliminarMut.isPending}
+          error={errorEliminar}
+          onEliminar={handleEliminar}
+          onCancelar={cancelarEliminar}
+        />
+      )}
+
+      {confirmandoEliminar && esAutor && (
         <ConfirmDialog
           open
           title='Eliminar anuncio'
-          message={
-            errorEliminar ||
-            'Esta acción no se puede deshacer. Se eliminarán también sus archivos, comentarios, votos y guardados.'
-          }
+          message={errorEliminar || MENSAJE_ELIMINAR}
           confirmLabel='Eliminar'
           danger
           loading={eliminarMut.isPending}
-          onConfirm={handleEliminar}
-          onCancel={() => {
-            setConfirmandoEliminar(false);
-            setErrorEliminar(null);
-          }}
+          onConfirm={() => handleEliminar()}
+          onCancel={cancelarEliminar}
         />
       )}
 

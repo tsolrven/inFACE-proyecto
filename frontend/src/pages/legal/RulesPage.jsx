@@ -35,6 +35,7 @@ const REGLAS = [
     titulo: 'Privacidad y seguridad',
     texto:
       'Respeta la privacidad de tus compañeros. No compartas datos personales, capturas de conversaciones privadas ni información de contacto de otra persona sin su consentimiento.',
+    motivos: ['Datos personales de terceros'],
   },
   {
     titulo: 'Sé tú mismo',

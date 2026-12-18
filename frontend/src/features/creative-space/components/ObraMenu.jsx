@@ -1,12 +1,19 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuthStore } from '@/shared/auth/authStore';
+import { puedeEditar } from '@/shared/auth/roles';
+import { mensajeDeError } from '@/shared/lib/errores';
 import { useGuardar } from '@/shared/post/bookmarks/useGuardar';
 import { useEliminarObra } from '@/features/creative-space/hooks/useObras';
 import PostActionsMenu from '@/shared/post/actions/PostActionsMenu';
 import usePostMenuItems from '@/shared/post/actions/usePostMenuItems';
 import ConfirmDialog from '@/shared/components/ui/ConfirmDialog';
 import ReportModal from '@/shared/moderation/ReportModal';
+import EliminarModeracionModal from '@/shared/moderation/EliminarModeracionModal';
 import { rutas } from '@/features/creative-space/utils/espacios';
+
+const MENSAJE_ELIMINAR =
+  'Esta acción no se puede deshacer. Se eliminarán también sus archivos, comentarios y votos.';
 
 export default function ObraMenu({
   obra,
@@ -14,6 +21,9 @@ export default function ObraMenu({
   triggerClassName,
   onEliminado,
 }) {
+  const usuario = useAuthStore((s) => s.usuario);
+  // contenido ajeno: se elimina por moderación y pide el motivo
+  const esAutor = puedeEditar(usuario, obra.autor?.id);
   const guardarMut = useGuardar('obra');
   const eliminarMut = useEliminarObra();
 
@@ -33,15 +43,21 @@ export default function ObraMenu({
     iconSize: 14,
   });
 
-  async function handleEliminar() {
+  // sin argumento: lo propio. Con { clase, motivo, nota }: moderación
+  async function handleEliminar(moderacion = null) {
     setErrorEliminar(null);
     try {
-      await eliminarMut.mutateAsync(obra.id);
+      await eliminarMut.mutateAsync({ id: obra.id, moderacion });
       setConfirmandoEliminar(false);
       onEliminado?.();
     } catch (err) {
-      setErrorEliminar(err.message || 'No se pudo eliminar la obra.');
+      setErrorEliminar(mensajeDeError(err, 'No se pudo eliminar la obra.'));
     }
+  }
+
+  function cancelarEliminar() {
+    setConfirmandoEliminar(false);
+    setErrorEliminar(null);
   }
 
   return (
@@ -55,22 +71,27 @@ export default function ObraMenu({
         triggerClassName={triggerClassName}
       />
 
-      {confirmandoEliminar && (
+      {confirmandoEliminar && !esAutor && (
+        <EliminarModeracionModal
+          nombre='obra'
+          mensaje={MENSAJE_ELIMINAR}
+          eliminando={eliminarMut.isPending}
+          error={errorEliminar}
+          onEliminar={handleEliminar}
+          onCancelar={cancelarEliminar}
+        />
+      )}
+
+      {confirmandoEliminar && esAutor && (
         <ConfirmDialog
           open
           title='Eliminar obra'
-          message={
-            errorEliminar ||
-            'Esta acción no se puede deshacer. Se eliminarán también sus archivos, comentarios y votos.'
-          }
+          message={errorEliminar || MENSAJE_ELIMINAR}
           confirmLabel='Eliminar'
           danger
           loading={eliminarMut.isPending}
-          onConfirm={handleEliminar}
-          onCancel={() => {
-            setConfirmandoEliminar(false);
-            setErrorEliminar(null);
-          }}
+          onConfirm={() => handleEliminar()}
+          onCancel={cancelarEliminar}
         />
       )}
 

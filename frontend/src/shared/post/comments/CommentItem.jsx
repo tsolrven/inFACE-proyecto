@@ -2,6 +2,9 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { formatearTiempoRelativo } from '@/shared/lib/formatRelativeTime';
 import ReportModal from '@/shared/moderation/ReportModal';
+import EliminarModeracionModal from '@/shared/moderation/EliminarModeracionModal';
+import { useAuthStore } from '@/shared/auth/authStore';
+import { puedeEditar } from '@/shared/auth/roles';
 import ConfirmDialog from '@/shared/components/ui/ConfirmDialog';
 import CommentActions from '@/shared/post/comments/CommentActions';
 import CommentComposer from '@/shared/post/comments/CommentComposer';
@@ -24,6 +27,9 @@ export default function CommentItem({
   resaltadoId = null,
 }) {
   const destacado = useAutorDestacado();
+  const usuario = useAuthStore((s) => s.usuario);
+  // comentario ajeno: se elimina por moderación y pide el motivo
+  const esAutor = puedeEditar(usuario, comentario.autor?.id);
   const [colapsado, setColapsado] = useState(false);
   const [mostrarRespuestas, setMostrarRespuestas] = useState(
     profundidad < PROFUNDIDAD_RESPUESTAS_OCULTAS,
@@ -79,8 +85,9 @@ export default function CommentItem({
       .then(() => setEditando(false));
   }
 
-  function confirmarEliminar() {
-    acciones.eliminar.mutate(comentario.id, {
+  // sin argumento: lo propio. Con { clase, motivo, nota }: moderación
+  function confirmarEliminar(moderacion = null) {
+    acciones.eliminar.mutate({ id: comentario.id, moderacion }, {
       onSuccess: () => setConfirmandoEliminar(false),
     });
   }
@@ -313,7 +320,17 @@ export default function CommentItem({
           />
         )}
 
-        {confirmandoEliminar && (
+        {confirmandoEliminar && !esAutor && (
+          <EliminarModeracionModal
+            nombre='comentario'
+            mensaje='Esta acción no se puede deshacer. Quedará como eliminado por moderación y sus respuestas se conservan.'
+            eliminando={acciones.eliminar.isPending}
+            onEliminar={confirmarEliminar}
+            onCancelar={() => setConfirmandoEliminar(false)}
+          />
+        )}
+
+        {confirmandoEliminar && esAutor && (
           <ConfirmDialog
             open
             title='Eliminar comentario'
@@ -325,7 +342,7 @@ export default function CommentItem({
             confirmLabel='Eliminar'
             danger
             loading={acciones.eliminar.isPending}
-            onConfirm={confirmarEliminar}
+            onConfirm={() => confirmarEliminar()}
             onCancel={() => setConfirmandoEliminar(false)}
           />
         )}

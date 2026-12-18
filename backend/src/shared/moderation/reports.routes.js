@@ -9,6 +9,7 @@ import {
   listarParaModeracion,
   detalleDeContenido,
   cerrarContenido,
+  eliminarDirecto,
   reintentarCorreo,
 } from './reports.moderation.controller.js';
 import { autenticar, autorizar } from '../../middlewares/auth.middleware.js';
@@ -18,6 +19,7 @@ import {
   crearReporteSchema,
   listarReportesQuerySchema,
   cerrarReporteSchema,
+  eliminarContenidoSchema,
 } from './reports.validation.js';
 import {
   contenidoParamSchema,
@@ -61,6 +63,13 @@ router.post(
   validate(contenidoParamSchema, 'params'),
   validate(cerrarReporteSchema),
   cerrarContenido,
+);
+router.post(
+  '/contenido/:tipo/:id/eliminar',
+  ...soloSuperadmin,
+  validate(contenidoParamSchema, 'params'),
+  validate(eliminarContenidoSchema),
+  eliminarDirecto,
 );
 router.post(
   '/:id/correo/reintentar',

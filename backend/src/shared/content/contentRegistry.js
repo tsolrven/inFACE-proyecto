@@ -2,7 +2,7 @@
 
 import { prisma } from '../../config/configDb.js';
 import { BadRequestError, NotFoundError } from '../../errors/appError.js';
-
+import { recortar } from './extracto.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
 const CONTENT_REGISTRY = {
   apunte: {
@@ -15,6 +15,11 @@ const CONTENT_REGISTRY = {
     // contra. Lo aplica votes.service
     soloVotosPositivos: true,
     previewField: 'titulo',
+    camposCuerpo: [
+      { campo: 'descripcion' },
+      { campo: 'links', etiqueta: 'Enlaces' },
+      { campo: 'codigo_snippet', etiqueta: 'Código' },
+    ],
     allowsComments: true,
     // lista explícita: apunte no hereda extensiones que otros módulos agreguen
     // a la lista global (p. ej. audio). Debe coincidir con
@@ -56,6 +61,7 @@ const CONTENT_REGISTRY = {
     ownerField: 'autor_id',
     votesField: 'votos_neto',
     previewField: 'titulo',
+    camposCuerpo: [{ campo: 'contenido' }],
     allowsComments: true,
     adjuntos: {
       max: 10,
@@ -74,6 +80,7 @@ const CONTENT_REGISTRY = {
     // de lectura). Lo aplica votes.service
     soloVotosPositivos: true,
     previewField: 'titulo',
+    camposCuerpo: [{ campo: 'contenido' }],
     allowsComments: true,
     adjuntos: {
       max: 10,
@@ -89,6 +96,12 @@ const CONTENT_REGISTRY = {
     ownerField: 'autor_id',
     votesField: 'votos_neto',
     previewField: 'titulo',
+    camposCuerpo: [
+      { campo: 'descripcion' },
+      { campo: 'texto', etiqueta: 'Texto' },
+    ],
+    // no se copian (pueden ser muy largos): solo se anota cuántos eran
+    relacionSinCopiar: 'capitulos',
     allowsComments: true,
     adjuntos: {
       max: 40,
@@ -112,6 +125,7 @@ const CONTENT_REGISTRY = {
     ownerField: 'vendedor_id',
     votesField: 'votos_neto',
     previewField: 'titulo',
+    camposCuerpo: [{ campo: 'descripcion' }],
     allowsComments: true,
     adjuntos: {
       max: 8,
@@ -137,6 +151,7 @@ const CONTENT_REGISTRY = {
     ownerField: 'autor_id',
     votesField: 'votos_neto',
     previewField: 'contenido',
+    camposCuerpo: [{ campo: 'contenido' }],
     // un comentario sin texto es solo imagen: así se muestra en vistas
     // previas (reportes, correos, avisos), en vez de quedar en blanco
     previewSinTexto: '[Imagen]',
@@ -185,6 +200,7 @@ const CONTENT_REGISTRY = {
     ownerField: 'creador_id',
     votesField: 'votos_neto',
     previewField: 'titulo_proyecto',
+    camposCuerpo: [{ campo: 'descripcion_proyecto' }],
     createdField: 'fecha_creacion',
     // quienes participan sin ser su dueño: lo ven aunque esté en cuarentena,
     // igual que su creador (reportesOcultos.js)
@@ -308,6 +324,53 @@ async function obtenerPreviewsContenido(tipo_contenido, ids, client = prisma) {
   );
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
+// Tope de la copia de un contenido, sumando todas sus partes.
+const MAX_COPIA = 20000;
+
+// Copia del texto de un contenido, para consultarlo cuando ya no exista. Sin
+// archivos. Qué campos se copian lo define `camposCuerpo` de cada tipo.
+// Devuelve { partes: [{ etiqueta, texto }], recortado, sin_copiar } o null si
+// el contenido no existe. `sin_copiar`: cuántos elementos de
+// `relacionSinCopiar` tenía (p. ej. los capítulos de un guion).
+async function copiarCuerpoContenido(
+  tipo_contenido,
+  contenido_id,
+  client = prisma,
+) {
+  const entrada = obtenerEntradaRegistro(tipo_contenido);
+  const campos = entrada.camposCuerpo ?? [];
+  const relacion = entrada.relacionSinCopiar;
+
+  const fila = await client[entrada.modelName].findUnique({
+    where: { id: contenido_id },
+    select: {
+      id: true,
+      ...Object.fromEntries(campos.map(({ campo }) => [campo, true])),
+      ...(relacion && { _count: { select: { [relacion]: true } } }),
+    },
+  });
+  if (!fila) return null;
+
+  const partes = [];
+  let disponible = MAX_COPIA;
+  let recortado = false;
+  for (const { campo, etiqueta = null } of campos) {
+    const valor = fila[campo];
+    const completo = Array.isArray(valor) ? valor.join('\n') : (valor ?? '');
+    if (!completo.trim()) continue;
+    const { texto, truncado } = recortar(completo, disponible);
+    if (texto) partes.push({ etiqueta, texto });
+    disponible -= [...texto].length;
+    recortado ||= truncado;
+  }
+
+  return {
+    partes,
+    recortado,
+    sin_copiar: relacion ? fila._count[relacion] : 0,
+  };
+}
+// ────────────────────────────────────────────────────────────────────────────────────────
 function registrarHidratadorGuardados(tipo_contenido, hidratador) {
   obtenerEntradaRegistro(tipo_contenido).hidratarGuardados = hidratador;
 }
@@ -374,7 +437,10 @@ function registrarAlEliminarComentario(tipo_contenido, hook) {
 
 // Cada módulo registra cómo elimina un contenido por moderación. Lo usa la
 // pantalla de reportes: shared no puede importar de modules.
-// `respuesta` = { texto, personalizada }: el mensaje que recibe quien reportó.
+// `respuesta`: el contexto de la decisión (shared/moderation/eliminacion.js).
+// Los módulos solo lo pasan a eliminarContenido, sin mirarlo.
+//   - Desde reportes: { texto, personalizada }, el mensaje a quien reportó.
+//   - Directa: lo arma contextoDirecto (motivo, nota y, en limpieza, el mensaje).
 function registrarEliminadorModeracion(tipo_contenido, eliminador) {
   obtenerEntradaRegistro(tipo_contenido).eliminarPorModeracion = eliminador;
 }
@@ -504,6 +570,7 @@ export {
   bloquearContenido,
   obtenerPreviewsContenido,
   obtenerVistasContenido,
+  copiarCuerpoContenido,
   registrarHidratadorGuardados,
   hidratarGuardados,
   registrarFiltroGuardados,

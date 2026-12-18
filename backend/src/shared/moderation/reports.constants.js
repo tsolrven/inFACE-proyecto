@@ -36,6 +36,7 @@ const ETIQUETAS_MOTIVO = Object.freeze({
   plagio: 'Plagio',
   informacion_falsa: 'Información falsa',
   fuera_de_lugar: 'Fuera de lugar',
+  datos_personales: 'Datos personales de terceros',
   otro: 'Otro',
 });
 
@@ -61,7 +62,35 @@ const RESPUESTAS_PREDETERMINADAS = Object.freeze({
     'Se revisó el reporte y el problema fue solucionado. Gracias por ayudarnos a mantener la comunidad.',
 });
 
+// Cómo se llegó a una eliminación por moderación (AccionAdmin.detalle.origen).
+const ORIGENES_MODERACION = Object.freeze({
+  REPORTES: 'reportes', // desde la pantalla de reportes
+  DIRECTA: 'directa', // desde el menú «Eliminar (moderación)»
+});
+
+// Por qué se elimina. `normas` usa los motivos de los reportes; `limpieza` es
+// mantenimiento (sin falta del autor) y tiene los suyos.
+const CLASES_ELIMINACION = Object.freeze({
+  NORMAS: 'normas',
+  LIMPIEZA: 'limpieza',
+});
+const MOTIVOS_LIMPIEZA = Object.freeze([
+  'desactualizado',
+  'duplicado',
+  'sin_contenido',
+  'otro',
+]);
+
+// Respuesta a quienes habían reportado algo que se retiró por limpieza: la
+// predeterminada de contenido_eliminado diría que incumplió las normas.
+const RESPUESTA_LIMPIEZA =
+  'Se revisó el contenido y se retiró como parte del mantenimiento de la plataforma.';
+
 export {
+  ORIGENES_MODERACION,
+  CLASES_ELIMINACION,
+  MOTIVOS_LIMPIEZA,
+  RESPUESTA_LIMPIEZA,
   TIPOS_CON_TITULO,
   ESTADOS_REPORTE,
   ESTADOS_NOTIFICACION,

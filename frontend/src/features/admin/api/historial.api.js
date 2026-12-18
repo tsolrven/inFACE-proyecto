@@ -11,3 +11,8 @@ export async function listarHistorial({
   const res = await apiFetch(`/admin/historial?${qs}`, { signal });
   return { items: res.data, meta: res.meta };
 }
+
+export async function obtenerAccion(id, { signal } = {}) {
+  const res = await apiFetch(`/admin/historial/${id}`, { signal });
+  return res.data;
+}

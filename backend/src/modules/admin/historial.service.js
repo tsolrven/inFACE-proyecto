@@ -1,5 +1,11 @@
 import { prisma } from '../../config/configDb.js';
+import { NotFoundError } from '../../errors/appError.js';
 import { AUTOR_PUBLICO_SELECT } from '../../shared/content/selects.js';
+import { TIPOS_ACCION_ADMIN } from '../../shared/moderation/adminActions.js';
+import { obtenerSancion } from '../../shared/moderation/sanctions.service.js';
+
+// La copia del contenido eliminado puede ser larga: no va en el listado.
+const sinCopia = ({ copia: _omitida, ...resto }) => resto;
 
 // Acciones administrativas, de la más reciente a la más antigua. Solo lo ven
 // los superadmins (el router de /api/admin ya lo exige).
@@ -36,10 +42,84 @@ async function listarHistorialAdmin({ tipo, pagina, limite }) {
   return {
     items: items.map((a) => ({
       ...a,
+      detalle: a.detalle && sinCopia(a.detalle),
       carrera_nombre: nombres.get(a.detalle?.carrera_id) ?? null,
     })),
     total,
   };
 }
+// ────────────────────────────────────────────────────────────────────────────────────────
+// Lo que la acción no guarda y hay que leer de su entidad, según el tipo. Las
+// solicitudes no lo necesitan: su detalle tiene su propio endpoint.
+const CONTEXTO = {
+  // sanción aplicada o revocada: motivo, término y estado actual
+  sancion: async ({ entidad_id }) => ({
+    sancion: await obtenerSancion(entidad_id),
+  }),
+  // cargo revocado: el motivo no se copia al historial
+  cargo: async ({ entidad_id }) => ({
+    cargo: await prisma.asignacionRol.findUnique({
+      where: { id: entidad_id },
+      select: {
+        tipo: true,
+        desde: true,
+        hasta: true,
+        revocada_en: true,
+        motivo_revocacion: true,
+      },
+    }),
+  }),
+  // contenido: si tuvo reportes (en cualquier estado). Sin reportes, el
+  // detalle de reportes responde 404: la pantalla no debe pedirlo
+  contenido: async ({ entidad_tipo, entidad_id }) => ({
+    tiene_reportes:
+      (await prisma.reporte.count({
+        where: { tipo_contenido: entidad_tipo, contenido_id: entidad_id },
+      })) > 0,
+  }),
+};
 
-export { listarHistorialAdmin };
+const CONTEXTO_POR_TIPO = {
+  [TIPOS_ACCION_ADMIN.SANCION_APLICADA]: CONTEXTO.sancion,
+  [TIPOS_ACCION_ADMIN.SANCION_REVOCADA]: CONTEXTO.sancion,
+  [TIPOS_ACCION_ADMIN.CARGO_REVOCADO]: CONTEXTO.cargo,
+  [TIPOS_ACCION_ADMIN.REPORTES_CERRADOS]: CONTEXTO.contenido,
+  [TIPOS_ACCION_ADMIN.CONTENIDO_ELIMINADO]: CONTEXTO.contenido,
+  [TIPOS_ACCION_ADMIN.COMENTARIO_ELIMINADO]: CONTEXTO.contenido,
+};
+
+// Una acción con todo su detalle (incluida la copia del contenido eliminado).
+async function obtenerAccionAdmin(id) {
+  const accion = await prisma.accionAdmin.findUnique({
+    where: { id },
+    include: {
+      admin: { select: AUTOR_PUBLICO_SELECT },
+      // rol y anonimización: la pantalla decide si ofrece «Sancionar»
+      afectado: {
+        select: { ...AUTOR_PUBLICO_SELECT, rol: true, anonimizado_en: true },
+      },
+    },
+  });
+  if (!accion) throw new NotFoundError('Registro del historial');
+
+  const carrera_id = accion.detalle?.carrera_id;
+  const [carrera, contexto] = await Promise.all([
+    carrera_id
+      ? prisma.carrera.findUnique({
+        where: { id: carrera_id },
+        select: { nombre: true },
+      })
+      : null,
+    CONTEXTO_POR_TIPO[accion.tipo]?.(accion) ?? {},
+  ]);
+
+  const { anonimizado_en, ...afectado } = accion.afectado ?? {};
+  return {
+    ...accion,
+    afectado: accion.afectado && { ...afectado, anonimizado: !!anonimizado_en },
+    carrera_nombre: carrera?.nombre ?? null,
+    contexto,
+  };
+}
+
+export { listarHistorialAdmin, obtenerAccionAdmin };

@@ -18,6 +18,10 @@ import {
   quitarContenido,
 } from '@/shared/post/cache';
 import {
+  eliminarContenido,
+  invalidarTrasModerar,
+} from '@/shared/moderation/eliminacion';
+import {
   eliminarArchivo,
   sincronizarArchivos,
   subirArchivos,
@@ -157,8 +161,9 @@ export function useEditarApunte() {
 export function useEliminarApunte() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (id) => eliminarApunte(id),
-    onSuccess: (_data, id) => {
+    // { id, moderacion }: con `moderacion` elimina como administradora
+    mutationFn: (datos) => eliminarContenido('apunte', datos, eliminarApunte),
+    onSuccess: (_data, { id, moderacion }) => {
       quitarContenido(qc, 'apunte', id);
       // marca el detalle como viejo sin pedirlo de nuevo
       qc.invalidateQueries({
@@ -166,6 +171,7 @@ export function useEliminarApunte() {
         refetchType: 'none',
       });
       qc.invalidateQueries({ queryKey: ['guardados', 'apunte'] });
+      if (moderacion) invalidarTrasModerar(qc);
     },
   });
 }

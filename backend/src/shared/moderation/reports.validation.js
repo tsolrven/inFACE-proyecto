@@ -4,6 +4,7 @@ import {
   tiposContenidoValidos,
   tiposReportables,
 } from '../content/contentRegistry.js';
+import { CLASES_ELIMINACION, MOTIVOS_LIMPIEZA } from './reports.constants.js';
 // ─────────────────────────────────────────────────────────────────────────────
 const MOTIVOS_REPORTE = [
   'spam',
@@ -13,6 +14,7 @@ const MOTIVOS_REPORTE = [
   'plagio',
   'informacion_falsa',
   'fuera_de_lugar',
+  'datos_personales',
   'otro',
 ];
 
@@ -128,8 +130,44 @@ const cerrarReporteSchema = z.object({
     },
   ),
 });
+
+// Eliminación directa («Eliminar (moderación)»). El motivo y la nota son
+// internos: solo los ven las administradoras en el historial.
+const NOTA_MIN = 5;
+const NOTA_MAX = 500;
+
+const MOTIVOS_POR_CLASE = {
+  [CLASES_ELIMINACION.NORMAS]: MOTIVOS_REPORTE,
+  [CLASES_ELIMINACION.LIMPIEZA]: MOTIVOS_LIMPIEZA,
+};
+
+const eliminarContenidoSchema = z
+  .object({
+    clase: z.enum(Object.values(CLASES_ELIMINACION), {
+      error: 'Indica si incumple las normas o es limpieza',
+    }),
+    motivo: z.string({ error: 'El motivo es requerido' }),
+    nota: z
+      .string({ error: 'La nota no es válida' })
+      .trim()
+      .max(NOTA_MAX, `La nota no puede superar ${NOTA_MAX} caracteres`)
+      .optional(),
+  })
+  .refine(
+    ({ clase, motivo }) => MOTIVOS_POR_CLASE[clase].includes(motivo),
+    { message: 'El motivo no es válido', path: ['motivo'] },
+  )
+  .refine(
+    ({ motivo, nota }) =>
+      motivo === 'otro' ? (nota?.length ?? 0) >= NOTA_MIN : true,
+    {
+      message: `Explica el motivo (mínimo ${NOTA_MIN} caracteres)`,
+      path: ['nota'],
+    },
+  );
 // ─────────────────────────────────────────────────────────────────────────────
 export {
+  eliminarContenidoSchema,
   reportarParamSchema,
   crearReporteSchema,
   listarReportesQuerySchema,

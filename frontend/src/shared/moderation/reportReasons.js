@@ -42,6 +42,12 @@ export const MOTIVOS_REPORTE = [
       'No corresponde al ramo/curso o no tiene relación con el contenido académico.',
   },
   {
+    value: 'datos_personales',
+    label: 'Datos personales de terceros',
+    descripcion:
+      'Muestra datos, conversaciones privadas o información de contacto de otra persona sin su consentimiento.',
+  },
+  {
     value: 'otro',
     label: 'Otro',
     descripcion: 'Otra razón que no está en esta lista.',

@@ -17,6 +17,10 @@ import {
   parchearContenido,
   quitarContenido,
 } from '@/shared/post/cache';
+import {
+  eliminarContenido,
+  invalidarTrasModerar,
+} from '@/shared/moderation/eliminacion';
 
 export const productoKeys = {
   list: (filtros) => ['producto', 'list', filtros],
@@ -124,14 +128,16 @@ export function useCambiarEstado() {
 export function useEliminarProducto() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (id) => eliminarProducto(id),
-    onSuccess: (_data, id) => {
+    // { id, moderacion }: con `moderacion` elimina como administradora
+    mutationFn: (datos) => eliminarContenido('producto', datos, eliminarProducto),
+    onSuccess: (_data, { id, moderacion }) => {
       quitarContenido(qc, 'producto', id);
       qc.invalidateQueries({
         queryKey: productoKeys.detail(id),
         refetchType: 'none',
       });
       qc.invalidateQueries({ queryKey: ['guardados', 'producto'] });
+      if (moderacion) invalidarTrasModerar(qc);
     },
   });
 }

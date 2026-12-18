@@ -285,15 +285,26 @@ async function obtenerSancionesVigentes(usuario_id, client = prisma) {
   };
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
+const INCLUDE_SANCION = {
+  aplicador: { select: AUTOR_PUBLICO_SELECT },
+  revocador: { select: AUTOR_PUBLICO_SELECT },
+};
+
+// Una sanción, con el mismo formato que el historial del usuario (o null).
+async function obtenerSancion(id) {
+  const s = await prisma.sancion.findUnique({
+    where: { id },
+    include: INCLUDE_SANCION,
+  });
+  return s && { ...s, estado: estadoDeSancion(s) };
+}
+
 // Historial completo, de la más reciente a la más antigua.
 async function listarSancionesDeUsuario(usuario_id) {
   const filas = await prisma.sancion.findMany({
     where: { usuario_id },
     orderBy: { creado_en: 'desc' },
-    include: {
-      aplicador: { select: AUTOR_PUBLICO_SELECT },
-      revocador: { select: AUTOR_PUBLICO_SELECT },
-    },
+    include: INCLUDE_SANCION,
   });
   const ahora = new Date();
   return filas.map((s) => ({ ...s, estado: estadoDeSancion(s, ahora) }));
@@ -304,5 +315,6 @@ export {
   revocarSancion,
   obtenerSancionesVigentes,
   listarSancionesDeUsuario,
+  obtenerSancion,
   filtroVigente,
 };

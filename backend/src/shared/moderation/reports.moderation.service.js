@@ -1,6 +1,7 @@
 import { prisma } from '../../config/configDb.js';
 import logger from '../../lib/logger.js';
 import {
+  BadRequestError,
   ConflictError,
   ForbiddenError,
   NotFoundError,
@@ -9,6 +10,7 @@ import {
   bloquearContenido,
   eliminarPorModeracion,
   obtenerEntradaRegistro,
+  obtenerPropietarioContenido,
   obtenerVistasContenido,
 } from '../content/contentRegistry.js';
 import { AUTOR_PUBLICO_SELECT } from '../content/selects.js';
@@ -23,6 +25,7 @@ import {
   RESPUESTAS_PREDETERMINADAS,
 } from './reports.constants.js';
 import { registrarAccionAdmin, TIPOS_ACCION_ADMIN } from './adminActions.js';
+import { contextoDirecto } from './eliminacion.js';
 import { formatearArchivo } from '../files/files.service.js';
 import { UMBRAL_CUARENTENA } from './reportesOcultos.js';
 
@@ -341,7 +344,7 @@ async function cerrarReportesDeContenido({
 
     const pendientes = await tx.reporte.findMany({
       where: { tipo_contenido, contenido_id, estado: ESTADOS_REPORTE.PENDIENTE },
-      select: { id: true },
+      select: { id: true, contenido_autor_id: true },
     });
     if (pendientes.length === 0) {
       throw new ConflictError('Este contenido no tiene reportes pendientes');
@@ -364,7 +367,14 @@ async function cerrarReportesDeContenido({
       tipo: TIPOS_ACCION_ADMIN.REPORTES_CERRADOS,
       entidad_tipo: tipo_contenido,
       entidad_id: contenido_id,
-      detalle: { resultado, cantidad: idsPendientes.length },
+      afectado_id:
+        pendientes.find((r) => r.contenido_autor_id)?.contenido_autor_id ??
+        null,
+      detalle: {
+        resultado,
+        cantidad: idsPendientes.length,
+        reportes: idsPendientes,
+      },
     });
     return idsPendientes;
   });
@@ -383,6 +393,44 @@ async function cerrarReportesDeContenido({
   return { resultado, reportes_cerrados: ids.length };
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
+// Eliminación directa, con motivo y sin pasar por la pantalla de reportes. Si
+// el contenido tenía reportes pendientes, el mismo borrado los cierra y avisa
+// a quienes reportaron. Devuelve lo que devuelva el módulo (el comentario lo
+// necesita para actualizar el árbol) o null.
+async function eliminarContenidoDirecto({
+  tipo_contenido,
+  contenido_id,
+  clase,
+  motivo,
+  nota,
+  revisor,
+}) {
+  const autor_id = await obtenerPropietarioContenido(
+    tipo_contenido,
+    contenido_id,
+  );
+  if (autor_id === revisor.id) {
+    throw new BadRequestError(
+      'Es tu propio contenido: elimínalo con la opción «Eliminar»',
+    );
+  }
+
+  const resultado = await eliminarPorModeracion(
+    tipo_contenido,
+    contenido_id,
+    revisor,
+    contextoDirecto({ clase, motivo, nota }),
+  );
+  logger.info('Contenido eliminado por moderación directa', {
+    tipo_contenido,
+    contenido_id,
+    revisor_id: revisor.id,
+    clase,
+    motivo,
+  });
+  return resultado ?? null;
+}
+
 // Reintenta el correo de UN reporte (fallido, pendiente o atascado). Espera el
 // envío: el moderador ve el resultado.
 async function reintentarCorreoReporte(reporte_id) {
@@ -406,5 +454,6 @@ export {
   listarReportesAgrupados,
   obtenerReportesDeContenido,
   cerrarReportesDeContenido,
+  eliminarContenidoDirecto,
   reintentarCorreoReporte,
 };

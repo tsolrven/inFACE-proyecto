@@ -7,8 +7,13 @@ import {
   useNavigate,
   useSearchParams,
 } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '@/shared/auth/authStore';
 import { useRestriccion } from '@/shared/moderation/useRestriccion';
+import EliminarModeracionModal from '@/shared/moderation/EliminarModeracionModal';
+import { eliminarPorModeracion } from '@/shared/moderation/reports.api';
+import { invalidarTrasModerar } from '@/shared/moderation/eliminacion';
+import { mensajeDeError } from '@/shared/lib/errores';
 import {
   listarProyectos,
   listarMisProyectos,
@@ -126,6 +131,13 @@ export default function MatchProyectos() {
   const [verTodasPostulaciones, setVerTodasPostulaciones] = useState(false);
   const [modalIntegrantes, setModalIntegrantes] = useState(null);
   const [confirmEliminarDetalle, setConfirmEliminarDetalle] = useState(null);
+  // proyecto ajeno: se elimina por moderación y pide el motivo
+  const qc = useQueryClient();
+  const eliminaAjeno =
+    !!confirmEliminarDetalle &&
+    confirmEliminarDetalle.creador?.id !== usuario?.id;
+  const [eliminandoAjeno, setEliminandoAjeno] = useState(false);
+  const [errorEliminarAjeno, setErrorEliminarAjeno] = useState(null);
   const [confirmSalir, setConfirmSalir] = useState(null);
   const [avisoError, setAvisoError] = useState(null);
   const [modalEntregables, setModalEntregables] = useState(null);
@@ -256,6 +268,28 @@ export default function MatchProyectos() {
       navigate(-1);
     } catch (err) {
       setAvisoError(err.message);
+    }
+  }
+
+  async function ejecutarEliminarAjeno(moderacion) {
+    setErrorEliminarAjeno(null);
+    setEliminandoAjeno(true);
+    try {
+      await eliminarPorModeracion(
+        'proyecto',
+        confirmEliminarDetalle.id,
+        moderacion,
+      );
+      invalidarTrasModerar(qc);
+      setConfirmEliminarDetalle(null);
+      window.dispatchEvent(new Event('inface:mis-proyectos-actualizados'));
+      navigate(-1);
+    } catch (err) {
+      setErrorEliminarAjeno(
+        mensajeDeError(err, 'No se pudo eliminar el proyecto.'),
+      );
+    } finally {
+      setEliminandoAjeno(false);
     }
   }
 
@@ -590,8 +624,22 @@ export default function MatchProyectos() {
           />
         )}
 
+        {eliminaAjeno && (
+          <EliminarModeracionModal
+            nombre='proyecto'
+            mensaje='Esta acción no se puede deshacer. Se eliminarán también sus postulaciones, comentarios y archivos.'
+            eliminando={eliminandoAjeno}
+            error={errorEliminarAjeno}
+            onEliminar={ejecutarEliminarAjeno}
+            onCancelar={() => {
+              setConfirmEliminarDetalle(null);
+              setErrorEliminarAjeno(null);
+            }}
+          />
+        )}
+
         <ConfirmDialog
-          open={!!confirmEliminarDetalle}
+          open={!!confirmEliminarDetalle && !eliminaAjeno}
           title='Eliminar proyecto'
           message={
             confirmEliminarDetalle

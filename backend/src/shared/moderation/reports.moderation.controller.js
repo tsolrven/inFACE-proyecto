@@ -3,6 +3,7 @@ import {
   listarReportesAgrupados,
   obtenerReportesDeContenido,
   cerrarReportesDeContenido,
+  eliminarContenidoDirecto,
   reintentarCorreoReporte,
 } from './reports.moderation.service.js';
 import ApiResponse from '../../utils/apiResponse.js';
@@ -58,6 +59,24 @@ async function cerrarContenido(req, res, next) {
   }
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
+async function eliminarDirecto(req, res, next) {
+  try {
+    const { tipo, id } = req.params;
+    const { clase, motivo, nota } = req.body;
+    const resultado = await eliminarContenidoDirecto({
+      tipo_contenido: tipo,
+      contenido_id: id,
+      clase,
+      motivo,
+      nota,
+      revisor: { id: req.usuario.id, rol: req.usuario.rol },
+    });
+    return ApiResponse.success(res, resultado);
+  } catch (err) {
+    next(err);
+  }
+}
+// ────────────────────────────────────────────────────────────────────────────────
 async function reintentarCorreo(req, res, next) {
   try {
     const resultado = await reintentarCorreoReporte(req.params.id);
@@ -72,5 +91,6 @@ export {
   listarParaModeracion,
   detalleDeContenido,
   cerrarContenido,
+  eliminarDirecto,
   reintentarCorreo,
 };

@@ -10,6 +10,7 @@ import {
   bloquearContenido,
   registrarHidratadorGuardados,
   obtenerPreviewsContenido,
+  copiarCuerpoContenido,
   ejecutarAlEliminarComentario,
   notificarInteraccion,
   registrarEliminadorModeracion,
@@ -39,6 +40,12 @@ import {
 } from './comments.constants.js';
 import { codificarCursor, decodificarCursor } from './comments.cursor.js';
 import { avisarEliminacionAlAutor } from '../moderation/moderation.notices.js';
+import {
+  detalleEliminacion,
+  esLimpieza,
+  exigirContexto,
+  vieneDeReportes,
+} from '../moderation/eliminacion.js';
 import { borrarAvisosDeComentarios } from '../notifications/notificarComentario.js';
 import {
   borrarArchivosFisicos,
@@ -551,6 +558,7 @@ async function eliminarComentario(
   if (!esAutor && !esStaff(rol)) {
     throw new ForbiddenError('No tienes permiso para eliminar este comentario');
   }
+  if (!esAutor) exigirContexto(respuesta);
 
   // todo en una transacción: el conteo de respuestas y el borrado ven lo mismo
   let reportesANotificar = [];
@@ -568,9 +576,9 @@ async function eliminarComentario(
       throw new BadRequestError('Este comentario ya fue eliminado');
     }
 
-    // desde la pantalla de reportes (única que pasa `respuesta`): si otro
-    // moderador ya cerró los reportes mientras tanto, no se elimina
-    if (respuesta) {
+    // desde la pantalla de reportes: si otro moderador ya cerró los reportes
+    // mientras tanto, no se elimina. La eliminación directa no los necesita
+    if (vieneDeReportes(respuesta)) {
       await exigirReportesPendientes(tx, 'comentario', comentario_id);
     }
 
@@ -624,13 +632,20 @@ async function eliminarComentario(
         entidad_tipo: 'comentario',
         entidad_id: comentario_id,
         afectado_id: comentario.autor_id,
-        detalle: { extracto: recortar(vistaPrevia, 280).texto },
+        detalle: {
+          extracto: recortar(vistaPrevia, 280).texto,
+          ...detalleEliminacion(respuesta, {
+            reportes: cierre.reportes_a_notificar,
+            copia: await copiarCuerpoContenido('comentario', comentario_id, tx),
+          }),
+        },
       });
       // aviso por campana al autor (misma transacción que el borrado)
       await avisarEliminacionAlAutor(tx, {
         autor_id: comentario.autor_id,
         tipo_contenido: 'comentario',
         texto: vistaPrevia,
+        por_limpieza: esLimpieza(respuesta),
       });
     }
 

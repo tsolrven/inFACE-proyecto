@@ -1,5 +1,8 @@
 import ApiResponse from '../../utils/apiResponse.js';
-import { listarHistorialAdmin } from './historial.service.js';
+import {
+  listarHistorialAdmin,
+  obtenerAccionAdmin,
+} from './historial.service.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
 async function listar(req, res, next) {
   try {
@@ -15,4 +18,13 @@ async function listar(req, res, next) {
   }
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
-export { listar };
+async function obtener(req, res, next) {
+  try {
+    const accion = await obtenerAccionAdmin(req.params.id);
+    return ApiResponse.success(res, accion);
+  } catch (err) {
+    next(err);
+  }
+}
+// ────────────────────────────────────────────────────────────────────────────────
+export { listar, obtener };

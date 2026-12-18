@@ -16,6 +16,11 @@ import {
   quitarDeGuardados,
 } from '@/shared/post/cache';
 import { mostrarToast } from '@/shared/stores/toastStore';
+import { mensajeDeError } from '@/shared/lib/errores';
+import {
+  eliminarContenido,
+  invalidarTrasModerar,
+} from '@/shared/moderation/eliminacion';
 
 // Mantiene al día el contador de comentarios del contenido (feed y detalle).
 function sumarComentarios(qc, tipoContenido, contenidoId, delta) {
@@ -76,9 +81,12 @@ export function useEliminarComentario(tipoContenido, contenidoId, alEliminar) {
   const qc = useQueryClient();
 
   return useMutation({
-    mutationFn: (comentarioId) => eliminarComentario(comentarioId),
+    // { id, moderacion }: con `moderacion` elimina como administradora. Los dos
+    // caminos devuelven lo mismo
+    mutationFn: (datos) =>
+      eliminarContenido('comentario', datos, eliminarComentario),
 
-    onSuccess: (resultado, comentarioId) => {
+    onSuccess: (resultado, { id: comentarioId, moderacion }) => {
       // se lee ANTES de tocar el caché: ¿contaba como comentario visible?
       const eraVisible =
         buscarContenido(qc, 'comentario', comentarioId)?.eliminado === false;
@@ -99,10 +107,11 @@ export function useEliminarComentario(tipoContenido, contenidoId, alEliminar) {
 
       if (eraVisible) sumarComentarios(qc, tipoContenido, contenidoId, -1);
 
+      if (moderacion) invalidarTrasModerar(qc);
       alEliminar?.(comentarioId, resultado);
     },
 
     onError: (err) =>
-      mostrarToast(err.message || 'No se pudo eliminar el comentario'),
+      mostrarToast(mensajeDeError(err, 'No se pudo eliminar el comentario')),
   });
 }

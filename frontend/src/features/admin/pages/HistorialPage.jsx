@@ -1,18 +1,38 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import Button from '@/shared/components/ui/Button';
 import { mensajeDeError } from '@/shared/lib/errores';
-import { nombreDeUsuario } from '@/shared/moderation/reportUi';
-import { formatearFechaSancion } from '@/shared/moderation/sancionUi';
+import AccionDetalleModal from '@/features/admin/components/AccionDetalleModal';
+import EncabezadoAccion from '@/features/admin/components/EncabezadoAccion';
 import { useHistorial } from '@/features/admin/hooks/useHistorial';
-import {
-  TIPOS_HISTORIAL,
-  describirAccion,
-} from '@/features/admin/utils/historialUi';
+import { TIPOS_HISTORIAL } from '@/features/admin/utils/historialUi';
 
 const TIPOS = Object.keys(TIPOS_HISTORIAL);
 
 export default function HistorialPage() {
   const [tipo, setTipo] = useState(null);
+  // el registro abierto va en la URL (?accion=<id>): se puede enlazar, y al
+  // volver de «Ver contenido» se abre de nuevo
+  const [searchParams, setSearchParams] = useSearchParams();
+  const abierto = searchParams.get('accion');
+
+  function abrir(id) {
+    setSearchParams((params) => {
+      params.set('accion', id);
+      return params;
+    });
+  }
+
+  function cerrar() {
+    setSearchParams(
+      (params) => {
+        params.delete('accion');
+        return params;
+      },
+      { replace: true },
+    );
+  }
+
   const {
     data,
     isPending,
@@ -37,8 +57,8 @@ export default function HistorialPage() {
     <div className='mx-auto w-full max-w-[820px] px-6 py-10'>
       <h1 className='mb-1.5 text-xl font-bold text-neutral-100'>Historial</h1>
       <p className='mb-6 text-[13.5px] leading-relaxed text-neutral-400'>
-        Decisiones de moderación: quién las tomó y cuándo. Solo lo ven los
-        administradores.
+        Decisiones de moderación: quién las tomó y cuándo. Selecciona una para
+        ver su detalle. Solo lo ven los administradores.
       </p>
 
       <div className='mb-4 flex flex-wrap items-center gap-1.5'>
@@ -99,38 +119,20 @@ export default function HistorialPage() {
       {acciones.length > 0 && (
         <>
           <p className='mb-2.5 text-[11.5px] text-neutral-500'>
-            {total} acción{total === 1 ? '' : 'es'} registrada
-            {total === 1 ? '' : 's'}
+            {total} {total === 1 ? 'acción registrada' : 'acciones registradas'}
           </p>
           <ul className='flex flex-col gap-2.5'>
-            {acciones.map((accion) => {
-              const meta = TIPOS_HISTORIAL[accion.tipo];
-              return (
-                <li
-                  key={accion.id}
-                  className='rounded-[12px] border border-white/[0.06] bg-[#1E1E24] p-4'
+            {acciones.map((accion) => (
+              <li key={accion.id}>
+                <button
+                  type='button'
+                  onClick={() => abrir(accion.id)}
+                  className='w-full rounded-[12px] border border-white/[0.06] bg-[#1E1E24] p-4 text-left transition-colors hover:border-white/[0.16]'
                 >
-                  <div className='mb-1.5 flex items-center gap-2'>
-                    <i
-                      className={`ti ${meta?.icono ?? 'ti-history'} text-[13px] text-neutral-500`}
-                    />
-                    <span className='text-[11px] font-semibold uppercase tracking-wide text-neutral-500'>
-                      {meta?.titulo ?? accion.tipo}
-                    </span>
-                  </div>
-                  <p className='line-clamp-3 text-[13px] leading-relaxed text-neutral-100'>
-                    {describirAccion(accion)}
-                  </p>
-                  <p className='mt-2 text-[11.5px] text-neutral-500'>
-                    {meta?.quien ?? 'Acción de'}:{' '}
-                    <span className='font-medium text-neutral-300'>
-                      {nombreDeUsuario(accion.admin)}
-                    </span>
-                    {` · ${formatearFechaSancion(accion.creado_en)}`}
-                  </p>
-                </li>
-              );
-            })}
+                  <EncabezadoAccion accion={accion} />
+                </button>
+              </li>
+            ))}
           </ul>
 
           {hasNextPage && (
@@ -145,6 +147,13 @@ export default function HistorialPage() {
             </div>
           )}
         </>
+      )}
+      {abierto && (
+        <AccionDetalleModal
+          key={abierto}
+          id={abierto}
+          onClose={cerrar}
+        />
       )}
     </div>
   );
