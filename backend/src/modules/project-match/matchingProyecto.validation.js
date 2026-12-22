@@ -35,7 +35,9 @@ function esquemaCrearProyecto(body) {
   else if (!modalidades.includes(modalidad_proyecto))
     errores.push(`La modalidad debe ser una de: ${modalidades.join(', ')}`);
 
-  if (maximo_integrantes !== undefined && maximo_integrantes !== null) {
+  if (maximo_integrantes === undefined || maximo_integrantes === null || maximo_integrantes === '') {
+    errores.push('El máximo de integrantes es obligatorio');
+  } else {
     if (
       !Number.isInteger(Number(maximo_integrantes)) ||
       Number(maximo_integrantes) < 2
@@ -73,7 +75,6 @@ function esquemaCrearProyecto(body) {
   )
     errores.push('La fecha de inicio debe ser anterior a la fecha de fin');
 
-  //* un proyecto necesita al menos una etiqueta: es lo que permite recomendarlo
   if (!Array.isArray(etiqueta_ids) || etiqueta_ids.length === 0)
     errores.push('Debes elegir al menos una etiqueta para el proyecto');
   else if (etiqueta_ids.length > 10)
@@ -124,7 +125,9 @@ function esquemaActualizarProyecto(body) {
       errores.push(`El estado debe ser uno de: ${estados.join(', ')}`);
   }
 
-  if (maximo_integrantes !== undefined && maximo_integrantes !== null) {
+  if (maximo_integrantes === null) {
+    errores.push('El máximo de integrantes es obligatorio');
+  } else if (maximo_integrantes !== undefined) {
     if (
       !Number.isInteger(Number(maximo_integrantes)) ||
       Number(maximo_integrantes) < 2
