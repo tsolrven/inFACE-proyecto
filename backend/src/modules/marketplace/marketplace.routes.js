@@ -16,18 +16,20 @@ import {
 } from './marketplace.validation.js';
 import { idParamSchema } from '../../shared/validation/common.schemas.js';
 import { publicacionLimiter } from '../../middlewares/rateLimiter.js';
-import { upload } from '../../shared/files/multer.helper.js';
+import { upload, subirVariosPara } from '../../shared/files/multer.helper.js';
 import { validarContenidoReal } from '../../shared/files/fileSignature.helper.js';
 import {
   limpiarArchivosSiFalla,
   parsearDatosMultipart,
 } from '../../shared/files/multipart.helper.js';
 import { obtenerConfigAdjuntos } from '../../shared/content/contentRegistry.js';
-import './marketplace.notifications.js'; 
+import './marketplace.notifications.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
 const router = express.Router();
 
 const MAX_ARCHIVOS = obtenerConfigAdjuntos('producto').max;
+// mismo límite por foto que muestra el frontend (FOTO_MAX_MB)
+const FOTO_MAX_BYTES = 10 * 1024 * 1024;
 
 const comoProducto = (req, _res, next) => {
   req.tipoContenido = 'producto';
@@ -48,7 +50,7 @@ router.post(
   publicacionLimiter,
   comoProducto,
   limpiarArchivosSiFalla,
-  upload.array('archivos', MAX_ARCHIVOS),
+  subirVariosPara('archivos', MAX_ARCHIVOS, FOTO_MAX_BYTES),
   validarContenidoReal,
   parsearDatosMultipart,
   validate(crearProductoSchema),

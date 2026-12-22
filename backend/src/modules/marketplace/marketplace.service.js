@@ -1,4 +1,5 @@
 import { prisma } from '../../config/configDb.js';
+import { condicionTexto } from '../../shared/search/busqueda.helper.js';
 import {
   BadRequestError,
   NotFoundError,
@@ -105,17 +106,16 @@ async function listarProductos({
   if (precio_min !== undefined) where.AND.push({ precio: { gte: precio_min } });
   if (precio_max !== undefined) where.AND.push({ precio: { lte: precio_max } });
   if (busqueda) {
-    where.AND.push({
-      OR: [
-        { titulo: { contains: busqueda, mode: 'insensitive' } },
-        { descripcion: { contains: busqueda, mode: 'insensitive' } },
-      ],
-    });
+    // sin distinguir mayúsculas ni tildes, igual que el resto de los módulos
+    const coincide = condicionTexto(['titulo', 'descripcion'], busqueda.trim());
+    const filas = await prisma.$queryRaw`
+      SELECT id FROM "productos" WHERE ${coincide}`;
+    where.AND.push({ id: { in: filas.map((f) => f.id) } });
   }
 
   // lo que este usuario reportó no le aparece (los demás lo siguen viendo)
   await excluirReportados(where, usuario_id, 'producto');
-  
+
   const orderBy =
     orden === 'precio_asc'
       ? [{ precio: 'asc' }, { id: 'desc' }]

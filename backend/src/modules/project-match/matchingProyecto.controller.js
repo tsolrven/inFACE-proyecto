@@ -29,9 +29,10 @@ import { revisarCuarentena } from '../../shared/moderation/reportesOcultos.js';
 //──────────────────────────────────────────────────────────────────────────────
 
 async function crearController(req, res) {
+  // el creador siempre es quien inició sesión, nunca lo que venga en el cuerpo
   const proyecto = await crearProyecto({
-    creador_id: req.usuario.id,
     ...req.body,
+    creador_id: req.usuario.id,
   });
   res.status(201).json({ ok: true, data: proyecto });
 }

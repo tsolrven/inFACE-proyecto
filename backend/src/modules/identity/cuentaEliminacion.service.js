@@ -33,7 +33,13 @@ async function solicitarEliminacionCuenta(usuarioId, contrasena) {
   const programada = new Date(Date.now() + DIAS_RETENCION * MS_DIA);
   await prisma.usuario.update({
     where: { id: usuarioId },
-    data: { eliminacion_programada_en: programada },
+    // la cuenta queda desactivada de inmediato y se cierran sus sesiones; si
+    // inicia sesión antes de la fecha, se reactiva (ver iniciarSesion)
+    data: {
+      eliminacion_programada_en: programada,
+      esta_activo: false,
+      version_token: { increment: 1 },
+    },
   });
 
   logger.info('Eliminación de cuenta solicitada', {
@@ -46,7 +52,7 @@ async function solicitarEliminacionCuenta(usuarioId, contrasena) {
 async function cancelarEliminacionCuenta(usuarioId) {
   await prisma.usuario.updateMany({
     where: { id: usuarioId, anonimizado_en: null },
-    data: { eliminacion_programada_en: null },
+    data: { eliminacion_programada_en: null, esta_activo: true },
   });
   logger.info('Eliminación de cuenta cancelada', { usuario_id: usuarioId });
   return { eliminacion_programada_en: null };

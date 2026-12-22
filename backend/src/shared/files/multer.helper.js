@@ -75,4 +75,20 @@ function subirUnoPara(tipo, campo) {
     });
 }
 
-export { upload, subirUnoPara };
+// varios archivos con un límite propio por archivo (ej. fotos de productos)
+function subirVariosPara(campo, max, maxBytes) {
+  const recibir = crearUpload(maxBytes).array(campo, max);
+  return (req, res, next) =>
+    recibir(req, res, (err) => {
+      if (err?.code === 'LIMIT_FILE_SIZE') {
+        return next(
+          new BadRequestError(
+            `Cada archivo debe pesar como máximo ${maxBytes / (1024 * 1024)} MB`,
+          ),
+        );
+      }
+      next(err);
+    });
+}
+
+export { upload, subirUnoPara, subirVariosPara };

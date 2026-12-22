@@ -26,14 +26,18 @@ import {
 import { autenticar, autorizar } from '../../middlewares/auth.middleware.js';
 import { exigirSinRestriccion } from '../../middlewares/restriction.middleware.js';
 import { verificarCreador } from './matchingProyecto.middleware.js';
-import { validarEntregables } from './matchingProyecto.validation.js';
+import {
+  validarEntregables,
+  validarCrearProyecto,
+  validarActualizarProyecto,
+  validarPostular,
+} from './matchingProyecto.validation.js';
 
 const router = express.Router();
 
 //──────────────────────────────────────────────────────────────────────────────
 // PROYECTOS
 //──────────────────────────────────────────────────────────────────────────────
-// *se deja listar favoritos al final para evitar confusiones con el endpoint de obtener un proyecto por id (GET /api/proyecto/:id)
 router.get('/favoritos', autenticar, listarFavoritos); // GET  /api/proyecto/favoritos
 router.get('/postulaciones/usuario', autenticar, listarPostulacionesUsuario);
 router.get('/mios', autenticar, listarMisProyectos);
@@ -43,7 +47,13 @@ router.get('/usuarios-similares', autenticar, usuariosSimilares); // GET  /api/p
 router.post('/:id/descartar', autenticar, descartar); // POST /api/proyecto/:id/descartar
 
 router.get('/', autenticar, listar); // GET  /api/proyecto
-router.post('/', autenticar, exigirSinRestriccion, crear); // POST /api/proyecto
+router.post(
+  '/',
+  autenticar,
+  exigirSinRestriccion,
+  validarCrearProyecto,
+  crear,
+); // POST /api/proyecto
 
 router.get('/:id', autenticar, obtenerUno); // GET  /api/proyecto/:id
 
@@ -52,6 +62,7 @@ router.put(
   autenticar,
   exigirSinRestriccion,
   verificarCreador,
+  validarActualizarProyecto,
   actualizar,
 ); // PUT  /api/proyecto/:id
 router.delete('/:id', autenticar, eliminar); // DEL  /api/proyecto/:id (creador o moderación: lo valida el servicio)
@@ -72,6 +83,7 @@ router.post(
   '/:id/postular',
   autenticar,
   exigirSinRestriccion,
+  validarPostular,
   postular,
 ); // POST /api/proyecto/:id/postular
 router.get('/:id/postulaciones', autenticar, listarPostulaciones); // GET  /api/proyecto/:id/postulaciones
