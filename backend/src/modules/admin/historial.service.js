@@ -7,10 +7,24 @@ import { obtenerSancion } from '../../shared/moderation/sanctions.service.js';
 // La copia del contenido eliminado puede ser larga: no va en el listado.
 const sinCopia = ({ copia: _omitida, ...resto }) => resto;
 
+// Tipos que se filtran juntos. La ficha del usuario usa «eliminaciones».
+const GRUPOS_HISTORIAL = Object.freeze({
+  eliminaciones: [
+    TIPOS_ACCION_ADMIN.CONTENIDO_ELIMINADO,
+    TIPOS_ACCION_ADMIN.COMENTARIO_ELIMINADO,
+  ],
+});
+
 // Acciones administrativas, de la más reciente a la más antigua. Solo lo ven
 // los superadmins (el router de /api/admin ya lo exige).
-async function listarHistorialAdmin({ tipo, pagina, limite }) {
-  const where = tipo ? { tipo } : {};
+//   grupo:    varios tipos a la vez (GRUPOS_HISTORIAL)
+//   afectado: solo las acciones sobre esa persona
+async function listarHistorialAdmin({ tipo, grupo, afectado, pagina, limite }) {
+  const where = {
+    ...(tipo && { tipo }),
+    ...(grupo && { tipo: { in: GRUPOS_HISTORIAL[grupo] } }),
+    ...(afectado && { afectado_id: afectado }),
+  };
   const [items, total] = await Promise.all([
     prisma.accionAdmin.findMany({
       where,
@@ -122,4 +136,4 @@ async function obtenerAccionAdmin(id) {
   };
 }
 
-export { listarHistorialAdmin, obtenerAccionAdmin };
+export { listarHistorialAdmin, obtenerAccionAdmin, GRUPOS_HISTORIAL };

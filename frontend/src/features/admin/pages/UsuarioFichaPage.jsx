@@ -140,9 +140,9 @@ export default function UsuarioFichaPage() {
               detalle={`${u.reportes.recibidos_pendientes} pendiente${u.reportes.recibidos_pendientes === 1 ? '' : 's'}`}
             />
             <Contador
-              valor={u.reportes.contenido_eliminado_moderacion}
-              etiqueta='Eliminados desde reportes'
-              detalle='Por moderación, con reportes previos'
+              valor={u.eliminados.total - u.eliminados.limpieza}
+              etiqueta='Contenido eliminado'
+              detalle={`Por moderación, con o sin reportes${u.eliminados.limpieza > 0 ? ` · ${u.eliminados.limpieza} más por limpieza` : ''}`}
             />
             <Contador
               valor={u.reportes.realizados}

@@ -1,10 +1,15 @@
+import { Prisma } from '@prisma/client';
 import { prisma } from '../../config/configDb.js';
 import { NotFoundError } from '../../errors/appError.js';
 import { hoyEnChile } from '../../shared/auth/cargos.js';
 import { rolBase } from '../../shared/auth/permissions.js';
 import { ORDEN_CARRERAS_USUARIO } from '../../shared/auth/carreraPrincipal.js';
 import { AUTOR_PUBLICO_SELECT } from '../../shared/content/selects.js';
-import { ESTADOS_REPORTE } from '../../shared/moderation/reports.constants.js';
+import {
+  CLASES_ELIMINACION,
+  ESTADOS_REPORTE,
+} from '../../shared/moderation/reports.constants.js';
+import { GRUPOS_HISTORIAL } from './historial.service.js';
 import { obtenerVistasContenido } from '../../shared/content/contentRegistry.js';
 import { recortar } from '../../shared/content/extracto.js';
 import { condicionTexto } from '../../shared/search/busqueda.helper.js';
@@ -16,15 +21,6 @@ const LIMITE_BUSQUEDA = 20;
 // hay otros.
 const LIMITE_LISTA_FICHA = 20;
 const EXTRACTO_MAX = 280;
-
-// Contenidos eliminados por el superadmin. El contador de la ficha y la lista
-// «eliminados» usan ESTE filtro, así los dos números no pueden divergir. El
-// revisor distingue la moderación de la autoeliminación (esa no deja revisor).
-const filtroEliminadosModeracion = (usuarioId) => ({
-  contenido_autor_id: usuarioId,
-  estado: ESTADOS_REPORTE.CONTENIDO_ELIMINADO,
-  revisado_por: { not: null },
-});
 
 const extracto = (texto) => recortar(texto ?? '', EXTRACTO_MAX).texto;
 
@@ -141,6 +137,23 @@ async function listarCargosDeUsuario(usuarioId) {
   });
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
+// Lo que la moderación le eliminó, con o sin reportes: sale del Historial,
+// igual que la pestaña «Eliminados» (?grupo=eliminaciones&afectado=), así los
+// dos números coinciden. Lo que borró el propio autor no deja registro.
+// La limpieza (desactualizado, duplicado…) se cuenta aparte: no es una falta.
+// Las eliminaciones anteriores a que se guardara la clase cuentan como normas.
+async function contarEliminados(usuarioId) {
+  return prisma.$queryRaw`
+    SELECT
+      count(*)::int AS total,
+      count(*) FILTER (
+        WHERE detalle->>'clase' = ${CLASES_ELIMINACION.LIMPIEZA}
+      )::int AS limpieza
+    FROM "acciones_admin"
+    WHERE afectado_id = ${usuarioId}
+      AND tipo IN (${Prisma.join(GRUPOS_HISTORIAL.eliminaciones)})`;
+}
+// ────────────────────────────────────────────────────────────────────────────────────────
 async function obtenerFichaUsuario(id) {
   const usuario = await prisma.usuario.findUnique({
     where: { id },
@@ -148,51 +161,49 @@ async function obtenerFichaUsuario(id) {
   });
   if (!usuario) throw new NotFoundError('Usuario');
 
-  const [recibidos, recibidosPendientes, realizados, descartados, eliminados] =
-    await Promise.all([
-      prisma.reporte.count({ where: { contenido_autor_id: id } }),
-      prisma.reporte.count({
-        where: {
-          contenido_autor_id: id,
-          estado: ESTADOS_REPORTE.PENDIENTE,
-        },
-      }),
-      prisma.reporte.count({ where: { reportado_por: id } }),
-      prisma.reporte.count({
-        where: { reportado_por: id, estado: ESTADOS_REPORTE.DESCARTADO },
-      }),
-      // contenidos distintos eliminados por el superadmin: el estado
-      // contenido_eliminado con revisor distingue la moderación de la
-      // autoeliminación (esa no deja revisor)
-      prisma.reporte.groupBy({
-        by: ['tipo_contenido', 'contenido_id'],
-        where: filtroEliminadosModeracion(id),
-      }),
-    ]);
+  const [
+    recibidos,
+    recibidosPendientes,
+    realizados,
+    descartados,
+    [eliminados],
+  ] = await Promise.all([
+    prisma.reporte.count({ where: { contenido_autor_id: id } }),
+    prisma.reporte.count({
+      where: {
+        contenido_autor_id: id,
+        estado: ESTADOS_REPORTE.PENDIENTE,
+      },
+    }),
+    prisma.reporte.count({ where: { reportado_por: id } }),
+    prisma.reporte.count({
+      where: { reportado_por: id, estado: ESTADOS_REPORTE.DESCARTADO },
+    }),
+    contarEliminados(id),
+  ]);
 
   return {
     ...darFormato(usuario),
     creado_en: usuario.creado_en,
     cargos: await listarCargosDeUsuario(id),
+    eliminados,
     reportes: {
       recibidos,
       recibidos_pendientes: recibidosPendientes,
       realizados,
       realizados_descartados: descartados,
-      contenido_eliminado_moderacion: eliminados.length,
     },
   };
 }
 
 // ────────────────────────────────────────────────────────────────────────────────────────
 // Listas de reportes de la ficha. Nunca se seleccionan `reportador`,
-// `reportado_por` (en recibidos y eliminados) ni `detalle`: la ficha no expone
+// `reportado_por` (en recibidos) ni `detalle`: la ficha no expone
 // quién reportó ni el texto libre que pudo escribir. Esa información queda en
 // el detalle individual del reporte.
 const WHERE_LISTA = {
   recibidos: (usuarioId) => ({ contenido_autor_id: usuarioId }),
   realizados: (usuarioId) => ({ reportado_por: usuarioId }),
-  eliminados: filtroEliminadosModeracion,
 };
 
 // Vistas en vivo, una consulta por tipo de contenido.
@@ -245,9 +256,8 @@ async function listarRealizados(where) {
 }
 
 // Un ítem por contenido (un contenido con 5 reportes aparece una vez).
-// `ultimo_en`: fecha del último reporte (recibidos) o del último cierre
-// (eliminados).
-async function listarAgrupados(where, campoOrden) {
+// `ultimo_en`: fecha del último reporte.
+async function listarAgrupados(where, campoOrden = 'creado_en') {
   const grupos = await prisma.reporte.groupBy({
     by: ['tipo_contenido', 'contenido_id'],
     where,
@@ -324,10 +334,7 @@ async function listarReportesDeUsuario(usuarioId, lista) {
   const filas =
     lista === 'realizados'
       ? await listarRealizados(where)
-      : await listarAgrupados(
-        where,
-        lista === 'eliminados' ? 'revisado_en' : 'creado_en',
-      );
+      : await listarAgrupados(where);
 
   return {
     lista,

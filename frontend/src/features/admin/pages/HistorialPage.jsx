@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import Button from '@/shared/components/ui/Button';
 import { mensajeDeError } from '@/shared/lib/errores';
 import AccionDetalleModal from '@/features/admin/components/AccionDetalleModal';
-import EncabezadoAccion from '@/features/admin/components/EncabezadoAccion';
+import FilaAccion from '@/features/admin/components/FilaAccion';
 import { useHistorial } from '@/features/admin/hooks/useHistorial';
 import { TIPOS_HISTORIAL } from '@/features/admin/utils/historialUi';
 
@@ -124,13 +124,10 @@ export default function HistorialPage() {
           <ul className='flex flex-col gap-2.5'>
             {acciones.map((accion) => (
               <li key={accion.id}>
-                <button
-                  type='button'
-                  onClick={() => abrir(accion.id)}
-                  className='w-full rounded-[12px] border border-white/[0.06] bg-[#1E1E24] p-4 text-left transition-colors hover:border-white/[0.16]'
-                >
-                  <EncabezadoAccion accion={accion} />
-                </button>
+                <FilaAccion
+                  accion={accion}
+                  onAbrir={() => abrir(accion.id)}
+                />
               </li>
             ))}
           </ul>

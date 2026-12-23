@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { useSearchParams } from 'react-router-dom';
 import Pestanas from '@/shared/components/ui/Pestanas';
 import FilaReporteUsuario from '@/features/admin/components/FilaReporteUsuario';
 import ReportesContenidoModal from '@/features/admin/components/ReportesContenidoModal';
+import AccionDetalleModal from '@/features/admin/components/AccionDetalleModal';
+import EliminadosUsuarioLista from '@/features/admin/components/EliminadosUsuarioLista';
 import { useReportesDeUsuario } from '@/features/admin/hooks/useUsuarios';
 import { mensajeDeError } from '@/shared/lib/errores';
 
@@ -24,8 +27,7 @@ const TEXTOS = {
   },
   eliminados: {
     descripcion:
-      'Solo incluye contenidos eliminados por moderación que tuvieron reportes.',
-    vacio: 'No hay contenidos eliminados por moderación con reportes.',
+      'Contenido que le eliminó la moderación, con o sin reportes. Incluye las limpiezas.',
   },
 };
 
@@ -37,11 +39,19 @@ function claveDe(item, lista) {
 
 export default function ReportesUsuarioLista({ usuarioId }) {
   const qc = useQueryClient();
-  const [lista, setLista] = useState('recibidos');
+  // la eliminación abierta va en la URL (?accion=<id>), como en el Historial:
+  // al volver de «Ver publicación» se abre de nuevo, en su pestaña
+  const [searchParams, setSearchParams] = useSearchParams();
+  const accionAbierta = searchParams.get('accion');
+  const [lista, setLista] = useState(
+    accionAbierta ? 'eliminados' : 'recibidos',
+  );
   const [abierto, setAbierto] = useState(null);
+  const conReportes = lista !== 'eliminados';
   const { data, isPending, isError, error, refetch } = useReportesDeUsuario(
     usuarioId,
     lista,
+    { enabled: conReportes },
   );
 
   function cerrarDetalle() {
@@ -51,10 +61,27 @@ export default function ReportesUsuarioLista({ usuarioId }) {
     qc.invalidateQueries({ queryKey: ['usuario'] });
   }
 
+  function abrirAccion(id) {
+    setSearchParams((params) => {
+      params.set('accion', id);
+      return params;
+    });
+  }
+
+  function cerrarAccion() {
+    setSearchParams(
+      (params) => {
+        params.delete('accion');
+        return params;
+      },
+      { replace: true },
+    );
+  }
+
   return (
     <section className='mb-6'>
       <h2 className='mb-1 text-[13px] font-semibold text-neutral-300'>
-        Detalle de reportes
+        Reportes y eliminaciones
       </h2>
 
       <Pestanas
@@ -66,13 +93,20 @@ export default function ReportesUsuarioLista({ usuarioId }) {
         {TEXTOS[lista].descripcion}
       </p>
 
-      {isPending && (
+      {!conReportes && (
+        <EliminadosUsuarioLista
+          usuarioId={usuarioId}
+          onAbrir={abrirAccion}
+        />
+      )}
+
+      {conReportes && isPending && (
         <div className='flex items-center justify-center py-10 text-neutral-600'>
           <i className='ti ti-loader-2 animate-spin text-2xl' />
         </div>
       )}
 
-      {isError && (
+      {conReportes && isError && (
         <div className='flex items-center justify-between gap-3 rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2 text-[12.5px] text-red-400'>
           <span>
             {mensajeDeError(error, 'No se pudieron cargar los reportes.')}
@@ -87,13 +121,13 @@ export default function ReportesUsuarioLista({ usuarioId }) {
         </div>
       )}
 
-      {data && data.items.length === 0 && (
+      {conReportes && data && data.items.length === 0 && (
         <p className='rounded-xl border border-white/[0.06] bg-[#111114] px-4 py-8 text-center text-[12.5px] text-neutral-500'>
           {TEXTOS[lista].vacio}
         </p>
       )}
 
-      {data && data.items.length > 0 && (
+      {conReportes && data && data.items.length > 0 && (
         <div className='flex flex-col gap-2.5'>
           {data.items.map((item) => (
             <FilaReporteUsuario
@@ -122,6 +156,13 @@ export default function ReportesUsuarioLista({ usuarioId }) {
           tipo={abierto.tipo}
           id={abierto.id}
           onClose={cerrarDetalle}
+        />
+      )}
+      {accionAbierta && (
+        <AccionDetalleModal
+          key={accionAbierta}
+          id={accionAbierta}
+          onClose={cerrarAccion}
         />
       )}
     </section>

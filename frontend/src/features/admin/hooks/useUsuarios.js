@@ -39,12 +39,13 @@ export function useFichaUsuario(usuarioId) {
   });
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
-export function useReportesDeUsuario(usuarioId, lista) {
+// `enabled`: la pestaña «Eliminados» no usa esta consulta (sale del Historial)
+export function useReportesDeUsuario(usuarioId, lista, { enabled = true } = {}) {
   return useQuery({
     queryKey: usuarioKeys.reportes(usuarioId, lista),
     queryFn: ({ signal }) =>
       listarReportesDeUsuario(usuarioId, lista, { signal }),
-    enabled: !!usuarioId,
+    enabled: !!usuarioId && enabled,
     staleTime: 0,
   });
 }

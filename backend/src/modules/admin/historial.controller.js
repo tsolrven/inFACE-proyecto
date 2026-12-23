@@ -6,9 +6,11 @@ import {
 // ────────────────────────────────────────────────────────────────────────────────────────
 async function listar(req, res, next) {
   try {
-    const { tipo, pagina, limite } = req.query;
+    const { tipo, grupo, afectado, pagina, limite } = req.query;
     const { items, total } = await listarHistorialAdmin({
       tipo,
+      grupo,
+      afectado,
       pagina,
       limite,
     });

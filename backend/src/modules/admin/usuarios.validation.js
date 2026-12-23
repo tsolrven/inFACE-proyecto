@@ -18,7 +18,9 @@ const buscarUsuariosQuerySchema = z.object({
     ),
 });
 
-const LISTAS_REPORTES = ['recibidos', 'realizados', 'eliminados'];
+// Lo eliminado por moderación sale del Historial (?grupo=eliminaciones):
+// también incluye lo que nadie reportó.
+const LISTAS_REPORTES = ['recibidos', 'realizados'];
 
 const reportesUsuarioQuerySchema = z.object({
   lista: z.enum(LISTAS_REPORTES, { error: 'La lista no es válida' }),
