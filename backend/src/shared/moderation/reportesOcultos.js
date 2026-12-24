@@ -7,6 +7,7 @@
 import { prisma } from '../../config/configDb.js';
 import { restringirWhere } from '../search/busqueda.helper.js';
 import {
+  entraEnCuarentena,
   obtenerEntradaRegistro,
   obtenerPropietarioContenido,
 } from '../content/contentRegistry.js';
@@ -15,6 +16,7 @@ import { ForbiddenError } from '../../errors/appError.js';
 
 // Personas distintas con un reporte pendiente que ponen un contenido en
 // cuarentena. Los perfiles nunca entran: una cuenta solo se sanciona a mano.
+// Los anuncios tampoco (sinCuarentena en el registry).
 const UMBRAL_CUARENTENA = 3;
 
 // Ids de los contenidos de un tipo que el usuario reportó, en cualquier
@@ -33,6 +35,7 @@ async function idsReportadosPor(usuario_id, tipo_contenido) {
 // Ids de un tipo en cuarentena: reportes pendientes de UMBRAL_CUARENTENA o más
 // personas distintas.
 async function idsEnCuarentena(tipo_contenido) {
+  if (!entraEnCuarentena(tipo_contenido)) return [];
   const filas = await prisma.$queryRaw`
     SELECT contenido_id
     FROM reportes
@@ -101,6 +104,7 @@ async function excluirReportados(where, usuario_id, tipo_contenido) {
 // Si el contenido no existe no tiene reportes pendientes (se cierran al
 // eliminarlo): devuelve false y el servicio responde su 404 de siempre.
 async function revisarCuarentena(tipo_contenido, contenido_id, usuario) {
+  if (!entraEnCuarentena(tipo_contenido)) return false;
   const pendientes = await prisma.reporte.findMany({
     where: { tipo_contenido, contenido_id, estado: 'pendiente' },
     select: { reportado_por: true },

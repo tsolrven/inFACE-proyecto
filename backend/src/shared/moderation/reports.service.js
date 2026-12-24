@@ -9,6 +9,7 @@ import { ESTADOS_REPORTE, TIPOS_CON_TITULO } from './reports.constants.js';
 import { esStaff } from '../auth/permissions.js';
 import {
   bloquearContenido,
+  entraEnCuarentena,
   verificarContenidoExiste,
   obtenerPropietarioContenido,
   obtenerPreviewsContenido,
@@ -125,7 +126,11 @@ async function crearReporte({
       select: { reportado_por: true },
       distinct: ['reportado_por'],
     });
-    if (pendientes.length === UMBRAL_CUARENTENA) {
+    // Los anuncios no entran en cuarentena: siguen visibles y no hay aviso.
+    if (
+      entraEnCuarentena(tipo_contenido) &&
+      pendientes.length === UMBRAL_CUARENTENA
+    ) {
       const previews = await obtenerPreviewsContenido(
         tipo_contenido,
         [contenido_id],

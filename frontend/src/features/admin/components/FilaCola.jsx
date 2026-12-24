@@ -29,6 +29,7 @@ export default function FilaCola({ grupo, onAbrir }) {
     correos_enviados,
     ultimo_en,
     en_cuarentena,
+    prioritario,
     editado_despues,
   } = grupo;
 
@@ -56,6 +57,15 @@ export default function FilaCola({ grupo, onAbrir }) {
         </div>
 
         <div className='flex flex-shrink-0 flex-wrap justify-end gap-1.5'>
+          {prioritario && (
+            <span
+              title='No entra en cuarentena: sigue visible hasta que lo revises'
+              className='flex items-center gap-1 rounded-full bg-red-500/15 px-2 py-0.5 text-[10.5px] font-semibold text-red-400 ring-1 ring-inset ring-red-500/30'
+            >
+              <i className='ti ti-alert-triangle text-[12px]' />
+              Prioritario
+            </span>
+          )}
           {en_cuarentena && (
             <span
               title='Oculto para la comunidad hasta que cierres sus reportes'

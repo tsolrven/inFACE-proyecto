@@ -634,7 +634,7 @@ export default function Landing() {
                 'Dudas resueltas que quedan marcadas para quien venga después',
                 'Anuncios oficiales con confirmación de lectura',
                 'Cargos de CEE y tutoría que se solicitan y revisa el equipo de moderación',
-                'Reportes revisados por las moderadoras: lo que reportan varias personas se oculta mientras se revisa',
+                'Reportes revisados por las moderadoras: lo que reportan varias personas se oculta mientras se revisa, salvo los anuncios oficiales',
               ].map((t) => (
                 <li
                   key={t}

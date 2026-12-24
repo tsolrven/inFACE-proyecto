@@ -72,6 +72,9 @@ const CONTENT_REGISTRY = {
     // los anuncios no se votan en contra: el voto es "Enterado" (confirmación
     // de lectura). Lo aplica votes.service
     soloVotosPositivos: true,
+    // información oficial: varios reportes no lo ocultan. En la cola de
+    // moderación aparece como prioritario (reports.moderation.service)
+    sinCuarentena: true,
     previewField: 'titulo',
     allowsComments: true,
     adjuntos: {
@@ -478,6 +481,12 @@ function tiposReportables() {
     (tipo) => CONTENT_REGISTRY[tipo].reportable !== false,
   );
 }
+
+// ¿Se oculta al acumular reportes? No en los tipos marcados con sinCuarentena.
+function entraEnCuarentena(tipo_contenido) {
+  return !CONTENT_REGISTRY[tipo_contenido]?.sinCuarentena;
+}
+
 // Tipos que admiten archivos, incluidos los internos: solo la ruta de archivos
 // los usa (votos, guardados y reportes siguen con tiposContenidoValidos).
 function tiposContenidoConArchivos() {
@@ -527,6 +536,7 @@ export {
   notificarInteraccion,
   tiposContenidoValidos,
   tiposReportables,
+  entraEnCuarentena,
   tiposContenidoConArchivos,
   admiteComentarios,
   obtenerConfigAdjuntos,

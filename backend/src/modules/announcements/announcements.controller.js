@@ -8,7 +8,6 @@ import {
   fijarAnuncio,
 } from './announcements.service.js';
 import ApiResponse from '../../utils/apiResponse.js';
-import { revisarCuarentena } from '../../shared/moderation/reportesOcultos.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
 async function listar(req, res, next) {
   try {
@@ -43,13 +42,8 @@ async function listar(req, res, next) {
 // ────────────────────────────────────────────────────────────────────────────────────────
 async function detalle(req, res, next) {
   try {
-    const en_cuarentena = await revisarCuarentena(
-      'anuncio',
-      req.params.id,
-      req.usuario,
-    );
     const anuncio = await obtenerAnuncio(req.params.id, req.usuario.id);
-    return ApiResponse.success(res, { ...anuncio, en_cuarentena });
+    return ApiResponse.success(res, anuncio);
   } catch (err) {
     next(err);
   }

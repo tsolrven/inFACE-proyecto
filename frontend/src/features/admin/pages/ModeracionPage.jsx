@@ -100,7 +100,7 @@ export default function ModeracionPage() {
         vacio={
           soloCuarentena
             ? {
-              titulo: 'Nada en cuarentena',
+              titulo: 'Un contenido entra en cuarentena cuando varias personas lo reportan. Los anuncios no: aparecen como prioritarios.',
               detalle:
                 'Un contenido entra en cuarentena cuando varias personas lo reportan.',
             }

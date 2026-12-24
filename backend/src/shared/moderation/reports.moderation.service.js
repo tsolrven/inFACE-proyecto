@@ -9,6 +9,7 @@ import {
 import {
   bloquearContenido,
   eliminarPorModeracion,
+  entraEnCuarentena,
   obtenerEntradaRegistro,
   obtenerPropietarioContenido,
   obtenerVistasContenido,
@@ -90,19 +91,33 @@ async function listarReportesAgrupados({
       ? { having: { reportado_por: { _count: { gte: UMBRAL_CUARENTENA } } } }
       : {};
 
-  const [grupos, todosLosGrupos] = await Promise.all([
-    prisma.reporte.groupBy({
-      by: por,
-      where,
-      ...filtroCuarentena,
-      _max: { [campoOrden]: true },
-      orderBy: [{ _max: { [campoOrden]: 'desc' } }, { contenido_id: 'asc' }],
-      skip: (pagina - 1) * limite,
-      take: limite,
-    }),
-    prisma.reporte.groupBy({ by: por, where, ...filtroCuarentena }),
-  ]);
+  let todosLosGrupos = await prisma.reporte.groupBy({
+    by: por,
+    where,
+    ...filtroCuarentena,
+    _max: { [campoOrden]: true },
+    orderBy: [{ _max: { [campoOrden]: 'desc' } }, { contenido_id: 'asc' }],
+  });
+
+  // Lo que no entra en cuarentena (anuncios) sigue visible aunque lo reporten
+  // varias personas: es prioritario y va primero, desde el primer reporte.
+  // Dentro de cada parte se mantiene el orden por fecha. Se ordena antes de
+  // paginar, para que quede en la primera página.
+  if (!esHistorial) {
+    const conCuarentena = todosLosGrupos.filter((g) =>
+      entraEnCuarentena(g.tipo_contenido),
+    );
+    const prioritarios = todosLosGrupos.filter(
+      (g) => !entraEnCuarentena(g.tipo_contenido),
+    );
+    todosLosGrupos = soloCuarentena
+      ? conCuarentena
+      : [...prioritarios, ...conCuarentena];
+  }
+
   const total = todosLosGrupos.length;
+  const desde = (pagina - 1) * limite;
+  const grupos = todosLosGrupos.slice(desde, desde + limite);
   if (grupos.length === 0) return { items: [], total };
 
   const reportes = await prisma.reporte.findMany({
@@ -173,8 +188,10 @@ async function listarReportesAgrupados({
       // reporte pendiente. En el historial nunca hay cuarentena
       en_cuarentena:
         !esHistorial &&
+        entraEnCuarentena(g.tipo_contenido) &&
         new Set(propios.map((r) => r.reportado_por)).size >=
         UMBRAL_CUARENTENA,
+      prioritario: !esHistorial && !entraEnCuarentena(g.tipo_contenido),
       ultimo_en: g._max[campoOrden],
       motivos: Object.entries(motivos)
         .map(([motivo, cantidad]) => ({ motivo, cantidad }))
