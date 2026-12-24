@@ -10,9 +10,11 @@ import {
   revocarCargo,
 } from '@/features/admin/api/usuarios.api';
 import { listarReportesDeUsuario } from '@/features/admin/api/moderacion.api';
+import { obtenerResumenAdmin } from '@/features/admin/api/resumen.api';
 
 // Raíz 'usuario': invalidar ['usuario'] alcanza búsquedas y fichas.
 export const usuarioKeys = {
+  total: () => ['usuario', 'total'],
   busqueda: (q) => ['usuario', 'busqueda', q],
   ficha: (usuarioId) => ['usuario', 'ficha', usuarioId],
   reportes: (usuarioId, lista) => ['usuario', 'reportes', usuarioId, lista],
@@ -28,6 +30,17 @@ export function useBuscarUsuarios(q) {
     // mientras se escribe se mantienen los resultados anteriores (sin parpadeo)
     placeholderData: keepPreviousData,
   });
+}
+// ────────────────────────────────────────────────────────────────────────────────────────
+// Cuántas cuentas hay registradas (dato informativo). undefined mientras carga
+// o si falla: la página simplemente no lo muestra.
+export function useTotalUsuarios() {
+  const { data } = useQuery({
+    queryKey: usuarioKeys.total(),
+    queryFn: ({ signal }) => obtenerResumenAdmin({ signal }),
+    select: (resumen) => resumen.usuarios_registrados,
+  });
+  return data;
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
 export function useFichaUsuario(usuarioId) {

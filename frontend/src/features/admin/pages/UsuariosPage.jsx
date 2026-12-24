@@ -2,7 +2,10 @@ import { useRef } from 'react';
 import { mensajeDeError } from '@/shared/lib/errores';
 import { useBusqueda } from '@/shared/hooks/useBusqueda';
 import FilaUsuario from '@/features/admin/components/FilaUsuario';
-import { useBuscarUsuarios } from '@/features/admin/hooks/useUsuarios';
+import {
+  useBuscarUsuarios,
+  useTotalUsuarios,
+} from '@/features/admin/hooks/useUsuarios';
 import { useUsuariosBusquedaStore } from '@/features/admin/store/usuariosBusquedaStore';
 import {
   BUSQUEDA_MIN,
@@ -22,6 +25,7 @@ export default function UsuariosPage() {
 
   const { data, isPending, isFetching, isError, error, refetch } =
     useBuscarUsuarios(consulta);
+  const total = useTotalUsuarios();
   const buscado = consulta !== '';
   const items = buscado ? (data?.items ?? []) : [];
 
@@ -33,8 +37,19 @@ export default function UsuariosPage() {
   return (
     <div className='mx-auto w-full max-w-[820px] px-6 py-10'>
       <h1 className='mb-1.5 text-xl font-bold text-neutral-100'>Usuarios</h1>
-      <p className='mb-6 text-[13.5px] leading-relaxed text-neutral-400'>
-        Busca a una persona por su nombre de usuario o su nombre completo.
+      <p className='text-[13.5px] leading-relaxed text-neutral-400'>
+        Busca a una persona por su nombre de usuario, su nombre completo o su
+        correo.
+      </p>
+      {/* alto reservado: el buscador no se mueve cuando llega el total */}
+      <p className='mb-5 mt-2 min-h-[18px] text-[12px] text-neutral-500'>
+        {total !== undefined && (
+          <>
+            <i className='ti ti-users mr-1.5' />
+            {total.toLocaleString('es-CL')}{' '}
+            {total === 1 ? 'usuario registrado' : 'usuarios registrados'}
+          </>
+        )}
       </p>
 
       <div className='mb-2 flex items-center gap-2 rounded-[10px] border border-white/[0.07] bg-white/[0.04] px-3 py-2 transition-colors focus-within:border-white/[0.18]'>
@@ -53,7 +68,7 @@ export default function UsuariosPage() {
               limpiar();
             }
           }}
-          placeholder='Nombre de usuario o nombre completo'
+          placeholder='Nombre de usuario, nombre completo o correo'
           aria-label='Buscar usuario'
           autoComplete='off'
           className='flex-1 bg-transparent text-[13px] text-neutral-100 placeholder-neutral-600 outline-none'
@@ -103,7 +118,7 @@ export default function UsuariosPage() {
             Sin resultados para «{consulta}»
           </p>
           <p className='mt-1.5 text-xs text-neutral-600'>
-            Prueba con otra parte del nombre.
+            Prueba con otra parte del nombre o del correo.
           </p>
         </div>
       )}
@@ -121,7 +136,7 @@ export default function UsuariosPage() {
           {data?.hay_mas && (
             <p className='mt-3 text-[11.5px] text-neutral-500'>
               Mostrando los primeros {data.limite} resultados. Escribe más
-              letras del nombre para acotar la búsqueda.
+              letras para acotar la búsqueda.
             </p>
           )}
         </>

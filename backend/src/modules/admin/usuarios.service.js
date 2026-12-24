@@ -24,7 +24,7 @@ const EXTRACTO_MAX = 280;
 
 const extracto = (texto) => recortar(texto ?? '', EXTRACTO_MAX).texto;
 
-// Sin contraseña. El correo se lee SOLO para calcular el rol base del
+// Sin contraseña. Aquí el correo se lee SOLO para calcular el rol base del
 // superadmin (rolBase); darFormato no lo devuelve.
 const RESUMEN_SELECT = {
   id: true,
@@ -60,16 +60,25 @@ function darFormato(u) {
   };
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
-// Por nombre de usuario o nombre completo, sin mayúsculas ni tildes y
-// conservando la ñ (mismas reglas que la búsqueda de los módulos). Primero los
-// ids en SQL (Prisma no sabe ignorar tildes) y luego los datos de cada uno,
-// conservando el orden alfabético de la consulta.
+// Por nombre de usuario, nombre completo o correo, sin mayúsculas ni tildes y
+// conservando la ñ (mismas reglas que la búsqueda de los módulos). Del correo
+// se compara solo lo que va antes del @ (todos comparten el dominio: «alumnos»
+// traería a casi todos); si `q` lleva @, el correo completo. El correo no se
+// devuelve: solo sirve para encontrar la cuenta.
+// Primero los ids en SQL (Prisma no sabe ignorar tildes) y luego los datos de
+// cada uno, conservando el orden alfabético de la consulta.
 async function buscarUsuarios(q) {
+  const correo = q.includes('@') ? 'b.correo' : 'b.correo_local';
   const filas = await prisma.$queryRaw`
-    SELECT p.usuario_id AS id
-    FROM "perfiles" p
-    WHERE ${condicionTexto(['p.nombre_usuario', 'p.nombre_completo'], q)}
-    ORDER BY p.nombre_usuario ASC
+    SELECT b.id
+    FROM (
+      SELECT u.id, u.correo, split_part(u.correo, '@', 1) AS correo_local,
+        p.nombre_usuario, p.nombre_completo
+      FROM "usuarios" u
+      JOIN "perfiles" p ON p.usuario_id = u.id
+    ) b
+    WHERE ${condicionTexto(['b.nombre_usuario', 'b.nombre_completo', correo], q)}
+    ORDER BY b.nombre_usuario ASC
     LIMIT ${LIMITE_BUSQUEDA + 1}`;
   const ids = filas.map((f) => f.id);
   if (ids.length === 0) {
