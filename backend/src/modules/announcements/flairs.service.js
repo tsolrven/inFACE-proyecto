@@ -79,7 +79,7 @@ async function crearFlair({ usuario, nombre, color }) {
   }
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
-// Crear/editar: CEE o tutor de la carrera del flair. Eliminar (soloEliminar):
+// Editar: CEE o tutor de la carrera del flair. Eliminar ({ eliminar: true }):
 // además el superadmin, como moderación.
 async function exigirPermisoSobreFlair(id, usuario, { eliminar = false } = {}) {
   const flair = await prisma.flair.findUnique({ where: { id } });
@@ -150,10 +150,16 @@ async function avisarFlairEliminado(flair) {
 async function eliminarFlair(id, usuario) {
   const flair = await exigirPermisoSobreFlair(id, usuario, { eliminar: true });
 
+  // Un superadmin con cargo vigente en la carrera del flair lo administra como
+  // cualquier CEE o tutor: no es moderación (mismo criterio que contentCleanup
+  // con el contenido propio; un flair no tiene autor, así que cuenta el cargo).
+  const comoModeracion =
+    esStaff(usuario.rol) && !puedePublicarAnuncioEn(usuario, flair.carrera_id);
+
   // los anuncios que lo usaban quedan sin flair (onDelete: SetNull en el esquema)
   await prisma.$transaction(async (tx) => {
     await tx.flair.delete({ where: { id } });
-    if (esStaff(usuario.rol)) {
+    if (comoModeracion) {
       await registrarAccionAdmin(tx, {
         admin_id: usuario.id,
         tipo: TIPOS_ACCION_ADMIN.FLAIR_ELIMINADO,
@@ -166,8 +172,8 @@ async function eliminarFlair(id, usuario) {
 
   logger.info('Flair eliminado', { flair_id: id, eliminado_por: usuario.id });
 
-  // moderación (superadmin): se avisa a quienes administran los flairs
-  if (esStaff(usuario.rol)) await avisarFlairEliminado(flair);
+  // moderación: se avisa a quienes administran los flairs
+  if (comoModeracion) await avisarFlairEliminado(flair);
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
 export { listarFlairs, crearFlair, actualizarFlair, eliminarFlair };

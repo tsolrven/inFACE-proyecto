@@ -64,8 +64,10 @@ function SelectorColor({ valor, onChange }) {
  */
 export default function AdministrarFlairsModal({ carreraId, onClose }) {
   const usuario = useAuthStore((s) => s.usuario);
-  const esModerador = esStaff(usuario?.rol);
   const puedeGestionar = puedeGestionarFlairs(usuario, carreraId);
+  // con cargo en la carrera, eliminar es gestión normal y no moderación. Debe
+  // coincidir con eliminarFlair (backend, flairs.service.js)
+  const comoModeracion = esStaff(usuario?.rol) && !puedeGestionar;
   const puedeEliminar = puedeEliminarFlair(usuario, carreraId);
   const { propsBloqueo } = useRestriccion();
 
@@ -294,12 +296,12 @@ export default function AdministrarFlairsModal({ carreraId, onClose }) {
                           title='Eliminar flair'
                           aria-label={`Eliminar flair ${flair.nombre}`}
                             onClick={() => setPorEliminar(flair)}
-                            className={`flex h-7 items-center justify-center gap-1.5 rounded-md text-neutral-500 transition-colors hover:bg-red-500/10 hover:text-red-400 ${esModerador ? 'px-2' : 'w-7'
+                            className={`flex h-7 items-center justify-center gap-1.5 rounded-md text-neutral-500 transition-colors hover:bg-red-500/10 hover:text-red-400 ${comoModeracion ? 'px-2' : 'w-7'
                               }`}
                             {...propsBloqueo}
                           >
                           <i className='ti ti-trash text-sm' />
-                          {esModerador && (
+                            {comoModeracion && (
                             <span className='text-[12px] font-medium'>
                               (moderación)
                             </span>
