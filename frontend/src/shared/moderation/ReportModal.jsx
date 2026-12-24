@@ -16,6 +16,15 @@ const MENSAJE_ENVIADO = {
 const MENSAJE_PUBLICACION =
   'Gracias por avisarnos. Ocultamos esta publicación para ti y nuestro equipo la va a revisar.';
 
+// Aviso ANTES de enviar: no se puede deshacer. Un comentario no sale de un
+// listado: queda su lugar en la conversación, sin el contenido.
+const AVISO_OCULTAR = {
+  comentario:
+    'Dejarás de ver este comentario de forma permanente, aunque el reporte se descarte.',
+};
+const AVISO_OCULTAR_PUBLICACION =
+  'Dejarás de ver esta publicación en tus listados de forma permanente, aunque el reporte se descarte.';
+  
 export default function ReportModal({
   open,
   onClose,
@@ -160,6 +169,13 @@ export default function ReportModal({
                 Revisa las Reglas de InFACE
               </Link>
               .
+            </p>
+
+            <p className='flex items-start gap-2 rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2 text-[12.5px] leading-relaxed text-amber-300'>
+              <i className='ti ti-eye-off mt-1 flex-shrink-0' />
+              <span>
+                {AVISO_OCULTAR[tipoContenido] ?? AVISO_OCULTAR_PUBLICACION}
+              </span>
             </p>
 
             {error && <p className='text-[12.5px] text-red-400'>{error}</p>}
