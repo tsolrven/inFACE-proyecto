@@ -17,7 +17,7 @@ export default function AccesoDesdeComunidades({ modulo }) {
   );
   const motivo = esSuperadmin
     ? 'Como administrador, accedes a este módulo desde la comunidad de cada carrera.'
-    : 'Como docente no perteneces a una carrera: accedes a este módulo desde la comunidad de cada una.';
+    : 'Como personal institucional no perteneces a una carrera: accedes a este módulo desde la comunidad de cada una.';
 
   return (
     <div className='mx-auto flex w-full max-w-md flex-col items-center px-4 py-16 text-center'>

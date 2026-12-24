@@ -281,13 +281,13 @@ const GRUPOS_ESTUDIANTES = [
 
 const GRUPOS_DOCENTES = [
   {
-    titulo: 'Docentes en InFACE',
+    titulo: 'Personal institucional en InFACE',
     preguntas: [
       {
         id: 'docente-sin-carrera',
         pregunta: '¿Por qué no tengo una carrera asignada?',
         respuesta: [
-          'Los docentes hacen clases en varias carreras, así que no pertenecen a una sola: participan en las cinco comunidades de la facultad.',
+          'El personal institucional (académicos, jefaturas de carrera y funcionarios) trabaja con varias carreras, así que no pertenece a una sola: participa en las cinco comunidades de la facultad.',
         ],
       },
       {
@@ -506,10 +506,10 @@ export const PESTANAS_AYUDA = [
           },
           {
             id: 'correo-y-rol',
-            pregunta: '¿Por qué mi correo define si soy estudiante o docente?',
+            pregunta: '¿Por qué mi correo define si soy estudiante o personal institucional?',
             respuesta: [
-              'InFACE reconoce tu rol por el dominio de tu correo institucional: las cuentas @alumnos.ubiobio.cl son de estudiantes y las cuentas @ubiobio.cl son de docentes.',
-              'Cada estudiante pertenece a una carrera. Los docentes no tienen carrera y participan en todas las comunidades.',
+              'InFACE reconoce tu rol por el dominio de tu correo institucional: las cuentas @alumnos.ubiobio.cl son de estudiantes y las cuentas @ubiobio.cl son de personal institucional.',
+              'Cada estudiante pertenece a una carrera. El personal institucional no tiene carrera y participa en todas las comunidades.',
             ],
           },
         ],
@@ -524,7 +524,7 @@ export const PESTANAS_AYUDA = [
   },
   {
     id: 'docentes',
-    label: 'Docentes',
+    label: 'Personal institucional',
     icono: 'ti-presentation',
     grupos: GRUPOS_DOCENTES,
   },

@@ -687,7 +687,7 @@ export default function Landing() {
                 <span className='flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-pink-500/15 text-pink-400'>
                   <i className='ti ti-check text-[12px]' />
                 </span>
-                Cuentas de estudiante y docente; los estudiantes pueden solicitar cargos de CEE o tutoría desde la plataforma
+                Cuentas de estudiante y de personal institucional; los estudiantes pueden solicitar cargos de CEE o tutoría desde la plataforma
               </li>
             </ul>
           </Reveal>

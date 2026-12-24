@@ -49,7 +49,7 @@ export default function SolicitarCargoPage() {
       <div className='mx-auto flex max-w-2xl flex-col gap-4 px-4 py-6 sm:px-6'>
         <Tarjeta
           titulo='Solicitar cargo'
-          descripcion='Los cargos de CEE y tutor son para estudiantes: como docente no puedes solicitarlos.'
+          descripcion='Los cargos de CEE y tutor son para estudiantes: como personal institucional no puedes solicitarlos.'
         >
           <button
             type='button'

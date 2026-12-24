@@ -4,6 +4,15 @@ export const ROLES = {
   SUPERADMIN: 'superadmin',
 };
 
+// Nombre visible de cada rol. «docente» se muestra como «Personal
+// institucional» (académicos, jefaturas de carrera y funcionarios); en la base
+// de datos el valor sigue siendo 'docente'.
+export const ROL_LABEL = {
+  [ROLES.ESTUDIANTE]: 'Estudiante',
+  [ROLES.DOCENTE]: 'Personal institucional',
+  [ROLES.SUPERADMIN]: 'Superadmin',
+};
+
 // Rol base (estudiante | docente) que entrega el backend en la sesión y en el
 // perfil público. El superadmin hereda los permisos de su rol base.
 export function rolBase(usuario) {

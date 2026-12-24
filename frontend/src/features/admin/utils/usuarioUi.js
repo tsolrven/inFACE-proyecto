@@ -1,17 +1,12 @@
+import { ROL_LABEL } from '@/shared/auth/roles';
+
 // Límites de la búsqueda. La fuente de verdad es el backend
 // (modules/admin/usuarios.validation.js): mantener ambos iguales.
 export const BUSQUEDA_MIN = 2;
 export const BUSQUEDA_MAX = 100;
 
-export const ROL_LABEL = {
-  estudiante: 'Estudiante',
-  docente: 'Docente',
-  tutor: 'Tutor',
-  cee: 'CEE',
-  superadmin: 'Superadmin',
-};
-
-// "Superadmin · Docente": el superadmin hereda los permisos de su rol base
+// "Superadmin · Personal institucional": el superadmin hereda los permisos de
+// su rol base
 export function etiquetaRol({ rol, rol_base }) {
   const base = ROL_LABEL[rol] ?? rol;
   return rol === 'superadmin' && rol_base
