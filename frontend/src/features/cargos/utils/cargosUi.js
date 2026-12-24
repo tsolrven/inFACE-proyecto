@@ -1,4 +1,6 @@
-export const ETIQUETA_TIPO = { cee: 'CEE', tutor: 'Tutor' };
+import { CARGO_LABEL } from '@/shared/auth/roles';
+
+export const ETIQUETA_TIPO = CARGO_LABEL;
 
 export const TIPOS_SOLICITABLES = [
   { valor: 'cee', etiqueta: ETIQUETA_TIPO.cee },

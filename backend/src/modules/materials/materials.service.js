@@ -24,7 +24,10 @@ import {
 import { obtenerEnriquecimiento } from '../../shared/content/contentEnrichment.js';
 import { esStaff } from '../../shared/auth/permissions.js';
 import { exigirRamoDeSuCarrera } from '../../shared/content/ramos.js';
-import { AUTOR_PUBLICO_SELECT } from '../../shared/content/selects.js';
+import {
+  AUTOR_CON_ROL_SELECT,
+  formatearAutorConRol,
+} from '../../shared/content/selects.js';
 import {
   INCLUDE_HASHTAGS,
   resolverHashtags,
@@ -134,7 +137,7 @@ async function idsPorBusquedaTexto(texto, carrera_id = null) {
 // ────────────────────────────────────────────────────────────────────────────────────────
 // relaciones que siempre se piden junto con un apunte
 const INCLUDE_APUNTE = {
-  autor: { select: AUTOR_PUBLICO_SELECT },
+  autor: { select: AUTOR_CON_ROL_SELECT },
   // carreras del ramo: el chip de carrera en las listas de toda la facultad
   ramo: {
     select: {
@@ -463,10 +466,7 @@ function formatearApunte(
     lenguaje_snippet: apunte.lenguaje_snippet,
     creado_en: apunte.creado_en,
     editado_en: apunte.editado_en,
-    autor: {
-      id: apunte.autor.id,
-      nombre_usuario: apunte.autor.perfil?.nombre_usuario,
-    },
+    autor: formatearAutorConRol(apunte.autor),
     ramo: {
       id: apunte.ramo.id,
       nombre: apunte.ramo.nombre,

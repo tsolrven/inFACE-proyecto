@@ -1,5 +1,6 @@
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { formatearTiempoRelativo } from '@/shared/lib/formatRelativeTime';
+import ChipsAutor from '@/shared/post/ChipsAutor';
 import QuitarGuardadoButton from '@/shared/post/bookmarks/QuitarGuardadoButton';
 
 // Dónde está el comentario. `oculto`: quien mira reportó esa publicación o
@@ -47,7 +48,7 @@ export default function SavedCommentCard({ comentario, rutaDe }) {
         />
       </div>
 
-      <div className='flex items-center gap-1.5 text-[11.5px] text-neutral-600'>
+      <div className='flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11.5px] text-neutral-600'>
         {comentario.autor?.nombre_usuario ? (
           <Link
             to={`/perfil/usuario/${comentario.autor.nombre_usuario}`}
@@ -59,6 +60,7 @@ export default function SavedCommentCard({ comentario, rutaDe }) {
         ) : (
           <span className='font-semibold text-neutral-400'>[eliminado]</span>
         )}
+        <ChipsAutor autor={comentario.autor} />
         <span>· {formatearTiempoRelativo(comentario.creado_en)}</span>
       </div>
 

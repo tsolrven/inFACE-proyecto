@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { formatearTiempoRelativo } from '@/shared/lib/formatRelativeTime';
+import ChipsAutor from '@/shared/post/ChipsAutor';
 import ReportModal from '@/shared/moderation/ReportModal';
 import EliminarModeracionModal from '@/shared/moderation/EliminarModeracionModal';
 import { useAuthStore } from '@/shared/auth/authStore';
@@ -133,31 +134,35 @@ export default function CommentItem({
       </div>
 
       <div className='min-w-0 flex-1'>
-        <div className='mb-1 flex items-center gap-1.5 text-xs'>
-          {!eliminado && (
-            <Link
-              to={`/perfil/usuario/${nombre}`}
-              className='font-semibold text-neutral-400 transition hover:text-neutral-100 hover:underline'
-            >
-              u/{nombre}
-            </Link>
-          )}
-          {!eliminado &&
-            destacado &&
-            comentario.autor?.id === destacado.autorId && (
-              <span className='inline-flex items-center gap-1 rounded-md border border-amber-400/40 bg-amber-400/10 px-1.5 py-0.5 text-[10px] font-bold leading-none text-amber-300'>
-                <i className='ti ti-user-check text-[11px]' />
-                {destacado.etiqueta}
+        <div className='mb-1 flex items-start gap-1.5 text-xs'>
+          {/* los chips pasan a otra línea si no caben; el botón queda arriba */}
+          <div className='flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-1'>
+            {!eliminado && (
+              <Link
+                to={`/perfil/usuario/${nombre}`}
+                className='font-semibold text-neutral-400 transition hover:text-neutral-100 hover:underline'
+              >
+                u/{nombre}
+              </Link>
+            )}
+            {!eliminado && <ChipsAutor autor={comentario.autor} />}
+            {!eliminado &&
+              destacado &&
+              comentario.autor?.id === destacado.autorId && (
+                <span className='inline-flex items-center gap-1 rounded-md border border-amber-400/40 bg-amber-400/10 px-1.5 py-0.5 text-[10px] font-bold leading-none text-amber-300'>
+                  <i className='ti ti-user-check text-[11px]' />
+                  {destacado.etiqueta}
+                </span>
+              )}
+            <span className='text-neutral-600'>
+              {formatearTiempoRelativo(comentario.creado_en)}
+            </span>
+            {!eliminado && comentario.editado_en && (
+              <span className='text-neutral-700'>
+                · editado {formatearTiempoRelativo(comentario.editado_en)}
               </span>
             )}
-          <span className='text-neutral-600'>
-            {formatearTiempoRelativo(comentario.creado_en)}
-          </span>
-          {!eliminado && comentario.editado_en && (
-            <span className='text-neutral-700'>
-              · editado {formatearTiempoRelativo(comentario.editado_en)}
-            </span>
-          )}
+          </div>
           {tieneToggle && (
             <button
               type='button'
@@ -166,7 +171,7 @@ export default function CommentItem({
               aria-label={
                 colapsado ? 'Expandir comentario' : 'Colapsar comentario'
               }
-              className='ml-auto flex items-center text-[14px] text-neutral-700 transition-colors hover:text-neutral-300'
+              className='flex flex-shrink-0 items-center text-[14px] text-neutral-700 transition-colors hover:text-neutral-300'
             >
               <i
                 className={`ti ${colapsado ? 'ti-circle-plus' : 'ti-circle-minus'}`}

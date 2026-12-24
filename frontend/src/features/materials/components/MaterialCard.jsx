@@ -6,6 +6,7 @@ import {
   tipoFiltroDeBadge,
 } from '@/features/materials/utils/fileMeta';
 import { formatearTiempoRelativo } from '@/shared/lib/formatRelativeTime';
+import ChipsAutor from '@/shared/post/ChipsAutor';
 import { useVotar } from '@/shared/post/votes/useVotar';
 import ApunteMenu from '@/features/materials/components/ApunteMenu';
 import BotonEstrella from '@/shared/post/votes/BotonEstrella';
@@ -123,6 +124,7 @@ export default function MaterialCard({
             >
               u/{apunte.autor?.nombre_usuario}
             </Link>
+            <ChipsAutor autor={apunte.autor} />
             <span>· {formatearTiempoRelativo(apunte.creado_en)}</span>
             {apunte.editado_en && (
               <span className='text-neutral-600'>· editado</span>

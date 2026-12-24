@@ -24,7 +24,10 @@ import { obtenerComentarioConArbol } from '../../shared/comments/comments.servic
 import { obtenerEnriquecimiento } from '../../shared/content/contentEnrichment.js';
 import { esStaff } from '../../shared/auth/permissions.js';
 import { exigirRamoDeSuCarrera } from '../../shared/content/ramos.js';
-import { AUTOR_PUBLICO_SELECT } from '../../shared/content/selects.js';
+import {
+  AUTOR_CON_ROL_SELECT,
+  formatearAutorConRol,
+} from '../../shared/content/selects.js';
 import {
   INCLUDE_HASHTAGS,
   resolverHashtags,
@@ -44,7 +47,7 @@ import { excluirReportados } from '../../shared/moderation/reportesOcultos.js';
 const EXTRACTO_MAX = 300;
 
 const INCLUDE_HILO = {
-  autor: { select: AUTOR_PUBLICO_SELECT },
+  autor: { select: AUTOR_CON_ROL_SELECT },
   // carreras del ramo: el chip de carrera en las listas de toda la facultad
   ramo: {
     select: {
@@ -433,10 +436,7 @@ function formatearHilo(
     resuelto: hilo.respuesta_aceptada_id !== null,
     creado_en: hilo.creado_en,
     editado_en: hilo.editado_en,
-    autor: {
-      id: hilo.autor.id,
-      nombre_usuario: hilo.autor.perfil?.nombre_usuario,
-    },
+    autor: formatearAutorConRol(hilo.autor),
     ramo: {
       id: hilo.ramo.id,
       nombre: hilo.ramo.nombre,

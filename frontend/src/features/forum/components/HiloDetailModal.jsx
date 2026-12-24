@@ -7,6 +7,7 @@ import CommentsSection from '@/shared/post/comments/CommentsSection';
 import ErrorDetalle from '@/shared/post/ErrorDetalle';
 import { colorPorRamo } from '@/shared/lib/courseColors';
 import { formatearTiempoRelativo } from '@/shared/lib/formatRelativeTime';
+import ChipsAutor from '@/shared/post/ChipsAutor';
 import { useAuthStore } from '@/shared/auth/authStore';
 import { puedeEditar } from '@/shared/auth/roles';
 import { useVotar } from '@/shared/post/votes/useVotar';
@@ -188,7 +189,7 @@ export default function HiloDetailModal() {
               {hilo.titulo}
             </h2>
 
-            <div className='mb-4 flex items-center gap-2 text-[12.5px] text-neutral-600'>
+            <div className='mb-4 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[12.5px] text-neutral-600'>
               <Link
                 to={`/perfil/usuario/${hilo.autor?.nombre_usuario}`}
                 className='flex items-center gap-2 transition hover:opacity-80'
@@ -203,6 +204,7 @@ export default function HiloDetailModal() {
                   </b>
                 </span>
               </Link>
+              <ChipsAutor autor={hilo.autor} />
               <span>·</span>
               <span>{formatearTiempoRelativo(hilo.creado_en)}</span>
               {hilo.editado_en && (

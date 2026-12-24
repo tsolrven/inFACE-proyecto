@@ -2,6 +2,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { colorPorRamo } from '@/shared/lib/courseColors';
 import { formatearTiempoRelativo } from '@/shared/lib/formatRelativeTime';
 import { useVotar } from '@/shared/post/votes/useVotar';
+import ChipsAutor from '@/shared/post/ChipsAutor';
 import VotePill from '@/shared/post/votes/VotePill';
 import BotonCompartir from '@/shared/post/share/BotonCompartir';
 import { compartirHilo } from '@/features/forum/utils/compartir';
@@ -122,6 +123,7 @@ export default function HiloCard({
             >
               u/{hilo.autor?.nombre_usuario}
             </Link>
+            <ChipsAutor autor={hilo.autor} />
             <span>· {formatearTiempoRelativo(hilo.creado_en)}</span>
             {hilo.editado_en && (
               <span className='text-neutral-600'>

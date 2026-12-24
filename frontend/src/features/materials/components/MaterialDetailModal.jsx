@@ -13,6 +13,7 @@ import {
   badgesDeApunte,
 } from '@/features/materials/utils/fileMeta';
 import { formatearTiempoRelativo } from '@/shared/lib/formatRelativeTime';
+import ChipsAutor from '@/shared/post/ChipsAutor';
 import { useApunte } from '@/features/materials/hooks/useApuntes';
 import { useVotar } from '@/shared/post/votes/useVotar';
 import ApunteMenu from '@/features/materials/components/ApunteMenu';
@@ -110,7 +111,7 @@ export default function MaterialDetailModal() {
 
             <BadgesPrincipales etiquetas={badgesDeApunte(apunte)} />
 
-            <div className='mb-4 flex items-center gap-2 text-[12.5px] text-neutral-600'>
+            <div className='mb-4 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[12.5px] text-neutral-600'>
               <Link
                 to={`/perfil/usuario/${apunte.autor?.nombre_usuario}`}
                 className='flex items-center gap-2 transition hover:opacity-80'
@@ -125,6 +126,7 @@ export default function MaterialDetailModal() {
                   </b>
                 </span>
               </Link>
+              <ChipsAutor autor={apunte.autor} />
               <span>·</span>
               <span>{formatearTiempoRelativo(apunte.creado_en)}</span>
               {apunte.editado_en && (

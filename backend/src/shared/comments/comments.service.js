@@ -31,7 +31,10 @@ import {
 import { recortar } from '../content/extracto.js';
 import { obtenerMisInteracciones } from '../content/contentEnrichment.js';
 import { esStaff } from '../auth/permissions.js';
-import { AUTOR_PUBLICO_SELECT } from '../content/selects.js';
+import {
+  AUTOR_CON_ROL_SELECT,
+  formatearAutorConRol,
+} from '../content/selects.js';
 import {
   MAX_NIVEL_COMENTARIO,
   RESPUESTAS_PRECARGADAS,
@@ -61,7 +64,7 @@ import {
 
 //* el comentario también muestra el personaje (avatar) de quien lo escribió
 const AUTOR_COMENTARIO_SELECT = {
-  ...AUTOR_PUBLICO_SELECT,
+  ...AUTOR_CON_ROL_SELECT,
   perfil: { select: { nombre_usuario: true, avatar: true } },
   usuario_carrera: {
     take: 1,
@@ -938,8 +941,7 @@ function formatearComentario(
     // propio y en cuarentena: su autor lo ve, con un aviso
     oculto_para_otros: cuarentena_propia,
     autor: {
-      id: comentario.autor.id,
-      nombre_usuario: comentario.autor.perfil?.nombre_usuario,
+      ...formatearAutorConRol(comentario.autor),
       avatar: comentario.autor.perfil?.avatar ?? null,
       carrera: comentario.autor.usuario_carrera?.[0]?.carrera ?? null,
     },

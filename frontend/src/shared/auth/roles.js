@@ -13,6 +13,9 @@ export const ROL_LABEL = {
   [ROLES.SUPERADMIN]: 'Superadmin',
 };
 
+// Nombre visible de cada tipo de cargo
+export const CARGO_LABEL = { cee: 'CEE', tutor: 'Tutor' };
+
 // Rol base (estudiante | docente) que entrega el backend en la sesión y en el
 // perfil público. El superadmin hereda los permisos de su rol base.
 export function rolBase(usuario) {
