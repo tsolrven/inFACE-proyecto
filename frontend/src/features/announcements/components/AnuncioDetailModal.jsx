@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import Modal, { ModalHeader } from '@/shared/components/ui/Modal';
 import CommentsSection from '@/shared/post/comments/CommentsSection';
+import ErrorDetalle from '@/shared/post/ErrorDetalle';
 import { useAuthStore } from '@/shared/auth/authStore';
 import { compartirAnuncio } from '@/features/announcements/utils/compartir';
 import GaleriaImagenes from '@/shared/post/images/GaleriaImagenes';
@@ -23,7 +24,14 @@ export default function AnuncioDetailModal() {
   const carreraUsuario = useAuthStore((s) => s.usuario?.carrera_id ?? null);
   const comentariosRef = useRef(null);
 
-  const { data: anuncio, isPending, isPlaceholderData, error } = useAnuncio(id);
+  const {
+    data: anuncio,
+    isPending,
+    isFetching,
+    isPlaceholderData,
+    error,
+    refetch,
+  } = useAnuncio(id);
 
   function handleClose() {
     if (location.state?.backgroundLocation) navigate(-1);
@@ -45,9 +53,12 @@ export default function AnuncioDetailModal() {
       )}
 
       {error && !isPending && (
-        <div className='p-8 text-center text-sm text-red-400'>
-          {error.message}
-        </div>
+        <ErrorDetalle
+          error={error}
+          reintentando={isFetching}
+          onReintentar={() => refetch()}
+          onCerrar={handleClose}
+        />
       )}
 
       {anuncio && (

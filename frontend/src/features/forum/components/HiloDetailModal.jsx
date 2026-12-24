@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import AvisoCuarentena from '@/shared/moderation/AvisoCuarentena';
 import Modal, { ModalHeader } from '@/shared/components/ui/Modal';
 import CommentsSection from '@/shared/post/comments/CommentsSection';
+import ErrorDetalle from '@/shared/post/ErrorDetalle';
 import { colorPorRamo } from '@/shared/lib/courseColors';
 import { formatearTiempoRelativo } from '@/shared/lib/formatRelativeTime';
 import { useAuthStore } from '@/shared/auth/authStore';
@@ -35,7 +36,14 @@ export default function HiloDetailModal() {
   const usuario = useAuthStore((s) => s.usuario);
   const comentariosRef = useRef(null);
 
-  const { data: hilo, isPending, isPlaceholderData, error } = useHilo(id);
+  const {
+    data: hilo,
+    isPending,
+    isFetching,
+    isPlaceholderData,
+    error,
+    refetch,
+  } = useHilo(id);
   const votarMut = useVotar('hilo');
   const aceptarMut = useAceptarRespuesta(id);
   const desmarcarMut = useDesmarcarRespuesta(id);
@@ -130,9 +138,12 @@ export default function HiloDetailModal() {
       )}
 
       {error && !isPending && (
-        <div className='p-8 text-center text-sm text-red-400'>
-          {error.message}
-        </div>
+        <ErrorDetalle
+          error={error}
+          reintentando={isFetching}
+          onReintentar={() => refetch()}
+          onCerrar={handleClose}
+        />
       )}
 
       {hilo && (

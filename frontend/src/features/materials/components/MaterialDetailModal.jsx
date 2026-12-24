@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import AvisoCuarentena from '@/shared/moderation/AvisoCuarentena';
 import Modal, { ModalHeader } from '@/shared/components/ui/Modal';
 import CommentsSection from '@/shared/post/comments/CommentsSection';
+import ErrorDetalle from '@/shared/post/ErrorDetalle';
 import { colorPorRamo } from '@/shared/lib/courseColors';
 import {
   metaDeArchivo,
@@ -29,7 +30,13 @@ export default function MaterialDetailModal() {
   const location = useLocation();
   const rutaHashtag = useRutaHashtag();
 
-  const { data: apunte, isPending: cargando, error } = useApunte(id);
+  const {
+    data: apunte,
+    isPending: cargando,
+    isFetching,
+    error,
+    refetch,
+  } = useApunte(id);
   const votarMut = useVotar('apunte');
   const comentariosRef = useRef(null);
 
@@ -56,9 +63,12 @@ export default function MaterialDetailModal() {
       )}
 
       {error && !cargando && (
-        <div className='p-8 text-center text-sm text-red-400'>
-          {error.message}
-        </div>
+        <ErrorDetalle
+          error={error}
+          reintentando={isFetching}
+          onReintentar={() => refetch()}
+          onCerrar={handleClose}
+        />
       )}
 
       {apunte && !cargando && (
