@@ -19,6 +19,14 @@ const ESTADOS_NOTIFICACION = Object.freeze({
   OMITIDA: 'omitida',
 });
 
+// Correos a quien reportó que no se pueden dar por enviados: la cola de
+// Reportes y el Historial los marcan como «sin confirmar».
+const CORREO_CON_PROBLEMA = Object.freeze([
+  ESTADOS_NOTIFICACION.PENDIENTE,
+  ESTADOS_NOTIFICACION.ENVIANDO,
+  ESTADOS_NOTIFICACION.FALLIDA,
+]);
+
 // Quién eliminó el contenido de un reporte (Reporte.eliminado_por).
 const ORIGENES_ELIMINACION = Object.freeze({
   AUTOR: 'autor',
@@ -86,7 +94,13 @@ const MOTIVOS_LIMPIEZA = Object.freeze([
 const RESPUESTA_LIMPIEZA =
   'Se revisó el contenido y se retiró como parte del mantenimiento de la plataforma.';
 
+// Cuando otro administrador cerró los reportes (o eliminó el contenido)
+// mientras este decidía. Lo usan descartar, resolver y eliminar.
+const MENSAJE_YA_RESUELTO =
+  'Otro administrador ya resolvió los reportes de este contenido. La pantalla se actualizó con su estado actual.';
+
 export {
+  MENSAJE_YA_RESUELTO,
   ORIGENES_MODERACION,
   CLASES_ELIMINACION,
   MOTIVOS_LIMPIEZA,
@@ -94,6 +108,7 @@ export {
   TIPOS_CON_TITULO,
   ESTADOS_REPORTE,
   ESTADOS_NOTIFICACION,
+  CORREO_CON_PROBLEMA,
   ORIGENES_ELIMINACION,
   RESPUESTAS_PREDETERMINADAS,
   ETIQUETAS_MOTIVO,

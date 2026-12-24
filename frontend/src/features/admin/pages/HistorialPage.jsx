@@ -1,57 +1,261 @@
-import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import Button from '@/shared/components/ui/Button';
-import { mensajeDeError } from '@/shared/lib/errores';
+import Pestanas from '@/shared/components/ui/Pestanas';
 import AccionDetalleModal from '@/features/admin/components/AccionDetalleModal';
+import ChipsFiltro from '@/features/admin/components/ChipsFiltro';
+import CierresSinDecision from '@/features/admin/components/CierresSinDecision';
 import FilaAccion from '@/features/admin/components/FilaAccion';
-import { useHistorial } from '@/features/admin/hooks/useHistorial';
-import { TIPOS_HISTORIAL } from '@/features/admin/utils/historialUi';
+import ListaPaginada from '@/features/admin/components/ListaPaginada';
+import {
+  useHistorial,
+  useModeradoras,
+} from '@/features/admin/hooks/useHistorial';
+import { useFichaUsuario } from '@/features/admin/hooks/useUsuarios';
+import { ETIQUETA_TIPO, nombreDeUsuario } from '@/shared/moderation/reportUi';
+import {
+  CLASES_ELIMINACION,
+  GRUPOS_HISTORIAL,
+  ORIGENES_ELIMINACION,
+} from '@/features/admin/utils/historialUi';
 
-const TIPOS = Object.keys(TIPOS_HISTORIAL);
+const PESTANAS = [
+  { id: 'registro', label: 'Registro', icono: 'ti-history' },
+  { id: 'cierres', label: 'Cierres sin decisión', icono: 'ti-archive' },
+];
 
-export default function HistorialPage() {
-  const [tipo, setTipo] = useState(null);
-  // el registro abierto va en la URL (?accion=<id>): se puede enlazar, y al
-  // volver de «Ver contenido» se abre de nuevo
-  const [searchParams, setSearchParams] = useSearchParams();
-  const abierto = searchParams.get('accion');
+const TIPOS_CONTENIDO = Object.entries(ETIQUETA_TIPO).map(([id, label]) => ({
+  id,
+  label,
+}));
 
-  function abrir(id) {
-    setSearchParams((params) => {
-      params.set('accion', id);
-      return params;
-    });
-  }
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 
-  function cerrar() {
-    setSearchParams(
-      (params) => {
-        params.delete('accion');
-        return params;
-      },
-      { replace: true },
-    );
-  }
+// Un valor de la URL solo vale si está entre las opciones (si no, null).
+function valorValido(valor, opciones) {
+  return opciones.some((o) => o.id === valor) ? valor : null;
+}
 
-  const {
-    data,
-    isPending,
-    isError,
-    error,
-    refetch,
-    hasNextPage,
-    fetchNextPage,
-    isFetchingNextPage,
-  } = useHistorial({ tipo });
+// «Sobre @x»: solo las acciones sobre esa persona (viene de su ficha)
+function ChipAfectado({ id, onQuitar }) {
+  const { data: usuario } = useFichaUsuario(id);
+  return (
+    <span className='inline-flex w-fit items-center gap-1.5 rounded-full border border-pink-500 bg-pink-500/10 py-1 pl-3 pr-1.5 text-[12px] font-medium text-pink-400'>
+      Sobre {usuario ? `@${usuario.nombre_usuario}` : 'este usuario'}
+      <button
+        type='button'
+        aria-label='Quitar filtro de usuario'
+        onClick={onQuitar}
+        className='flex rounded-full p-0.5 hover:bg-pink-500/20'
+      >
+        <i className='ti ti-x text-[13px]' />
+      </button>
+    </span>
+  );
+}
+
+function CampoFecha({ etiqueta, valor, min, max, onCambiar }) {
+  return (
+    <label className='flex items-center gap-1.5 text-[11.5px] text-neutral-500'>
+      {etiqueta}
+      <input
+        type='date'
+        value={valor ?? ''}
+        min={min ?? undefined}
+        max={max ?? undefined}
+        onChange={(e) => onCambiar(e.target.value || null)}
+        className='rounded-lg border border-white/[0.07] bg-transparent px-2 py-1 text-[12px] text-neutral-300 [color-scheme:dark]'
+      />
+    </label>
+  );
+}
+
+function Registro({ filtros, cambiar, abrir }) {
+  const { grupo, contenido, origen, clase, admin, desde, hasta, afectado } =
+    filtros;
+  const meta = GRUPOS_HISTORIAL.find((g) => g.id === grupo);
+  const consulta = useHistorial({
+    grupo,
+    contenido,
+    origen,
+    clase,
+    admin,
+    desde,
+    hasta,
+    afectado,
+  });
+  const { data: moderadoras = [] } = useModeradoras();
+  const opcionesModeradora = moderadoras.map((m) => ({
+    id: m.id,
+    label: nombreDeUsuario(m),
+  }));
 
   // Paginación por offset: si entra una acción nueva con la página abierta,
   // «Ver más» repite la última de la página anterior. Se quitan por id.
   const acciones = [
     ...new Map(
-      (data?.pages.flatMap((p) => p.items) ?? []).map((a) => [a.id, a]),
+      (consulta.data?.pages.flatMap((p) => p.items) ?? []).map((a) => [
+        a.id,
+        a,
+      ]),
     ).values(),
   ];
-  const total = data?.pages[0]?.meta?.total ?? 0;
+  const total = consulta.data?.pages[0]?.meta?.total ?? 0;
+  const conFiltros = Object.values(filtros).some(Boolean);
+
+  return (
+    <>
+      <div className='mb-4 flex flex-col gap-2'>
+        {afectado && (
+          <ChipAfectado
+            id={afectado}
+            onQuitar={() => cambiar({ afectado: null })}
+          />
+        )}
+        {/* al cambiar de grupo se quitan los filtros que dependen de él */}
+        <ChipsFiltro
+          opciones={GRUPOS_HISTORIAL}
+          valor={grupo}
+          onCambiar={(g) =>
+            cambiar({ grupo: g, contenido: null, origen: null, clase: null })
+          }
+          todos='Todas'
+        />
+        {meta?.contenido && (
+          <ChipsFiltro
+            etiqueta='Tipo'
+            opciones={TIPOS_CONTENIDO}
+            valor={contenido}
+            onCambiar={(c) => cambiar({ contenido: c })}
+          />
+        )}
+        {grupo === 'eliminaciones' && (
+          <div className='flex flex-wrap gap-x-5 gap-y-2'>
+            <ChipsFiltro
+              etiqueta='Origen'
+              opciones={ORIGENES_ELIMINACION}
+              valor={origen}
+              onCambiar={(o) => cambiar({ origen: o })}
+            />
+            <ChipsFiltro
+              etiqueta='Clase'
+              opciones={CLASES_ELIMINACION}
+              valor={clase}
+              onCambiar={(c) => cambiar({ clase: c })}
+            />
+          </div>
+        )}
+        {(origen || clase) && (
+          <p className='text-[11px] text-neutral-600'>
+            Las eliminaciones anteriores a que se guardara su origen y clase
+            solo aparecen sin estos filtros.
+          </p>
+        )}
+        {/* independientes del grupo: no se quitan al cambiarlo */}
+        <div className='flex flex-wrap items-center gap-x-5 gap-y-2'>
+          {opcionesModeradora.length > 1 && (
+            <ChipsFiltro
+              etiqueta='Moderadora'
+              opciones={opcionesModeradora}
+              valor={admin}
+              onCambiar={(a) => cambiar({ admin: a })}
+              todos='Todas'
+            />
+          )}
+          <div className='flex flex-wrap items-center gap-2'>
+            <CampoFecha
+              etiqueta='Desde'
+              valor={desde}
+              max={hasta}
+              onCambiar={(f) => cambiar({ desde: f })}
+            />
+            <CampoFecha
+              etiqueta='Hasta'
+              valor={hasta}
+              min={desde}
+              onCambiar={(f) => cambiar({ hasta: f })}
+            />
+          </div>
+        </div>
+      </div>
+
+      <ListaPaginada
+        consulta={consulta}
+        items={acciones}
+        total={`${total} ${total === 1 ? 'acción registrada' : 'acciones registradas'}`}
+        error='No se pudo cargar el historial.'
+        vacio={
+          conFiltros
+            ? { titulo: 'No hay acciones con estos filtros' }
+            : {
+              titulo: 'Todavía no hay acciones registradas',
+              detalle:
+                'Las sanciones, cierres de reportes y eliminaciones por moderación aparecerán acá.',
+            }
+        }
+      >
+        {(accion) => (
+          <FilaAccion
+            accion={accion}
+            onAbrir={() => abrir(accion.id)}
+          />
+        )}
+      </ListaPaginada>
+    </>
+  );
+}
+
+export default function HistorialPage() {
+  // pestaña, filtros y registro abierto van en la URL: se pueden enlazar, y al
+  // volver de «Ver publicación» todo queda como estaba
+  const [searchParams, setSearchParams] = useSearchParams();
+  const pestana = searchParams.get('pestana') === 'cierres' ? 'cierres' : 'registro';
+  const abierto = searchParams.get('accion');
+  const grupo = valorValido(searchParams.get('grupo'), GRUPOS_HISTORIAL);
+  const meta = GRUPOS_HISTORIAL.find((g) => g.id === grupo);
+  const filtros = {
+    grupo,
+    contenido: meta?.contenido
+      ? valorValido(searchParams.get('contenido'), TIPOS_CONTENIDO)
+      : null,
+    origen:
+      grupo === 'eliminaciones'
+        ? valorValido(searchParams.get('origen'), ORIGENES_ELIMINACION)
+        : null,
+    clase:
+      grupo === 'eliminaciones'
+        ? valorValido(searchParams.get('clase'), CLASES_ELIMINACION)
+        : null,
+    // los ids se validan en el backend; aquí solo se descarta lo que no tiene
+    // forma de id o de fecha, para no mostrar un error por un enlace roto
+    admin: UUID.test(searchParams.get('admin') ?? '')
+      ? searchParams.get('admin')
+      : null,
+    afectado: UUID.test(searchParams.get('afectado') ?? '')
+      ? searchParams.get('afectado')
+      : null,
+    desde: FECHA.test(searchParams.get('desde') ?? '')
+      ? searchParams.get('desde')
+      : null,
+    hasta: FECHA.test(searchParams.get('hasta') ?? '')
+      ? searchParams.get('hasta')
+      : null,
+  };
+  const cierre =
+    searchParams.get('cierre') === 'solicitudes' ? 'solicitudes' : null;
+
+  // cambia varios parámetros a la vez (null los quita)
+  function cambiar(valores, { reemplazar = false } = {}) {
+    setSearchParams(
+      (params) => {
+        for (const [clave, valor] of Object.entries(valores)) {
+          if (valor) params.set(clave, valor);
+          else params.delete(clave);
+        }
+        return params;
+      },
+      { replace: reemplazar },
+    );
+  }
 
   return (
     <div className='mx-auto w-full max-w-[820px] px-6 py-10'>
@@ -61,95 +265,34 @@ export default function HistorialPage() {
         ver su detalle. Solo lo ven los administradores.
       </p>
 
-      <div className='mb-4 flex flex-wrap items-center gap-1.5'>
-        {[null, ...TIPOS].map((t) => (
-          <button
-            key={t ?? 'todos'}
-            type='button'
-            aria-pressed={tipo === t}
-            onClick={() => setTipo(t)}
-            className={`rounded-full border px-3 py-1 text-[12px] font-medium transition-colors ${tipo === t
-                ? 'border-pink-500 bg-pink-500/10 text-pink-400'
-                : 'border-white/[0.07] text-neutral-400 hover:border-white/[0.18] hover:text-neutral-100'
-              }`}
-          >
-            {t ? TIPOS_HISTORIAL[t].chip : 'Todas'}
-          </button>
-        ))}
+      <div className='-mx-4 mb-4'>
+        <Pestanas
+          pestanas={PESTANAS}
+          activa={pestana}
+          onCambiar={(p) =>
+            cambiar({ pestana: p === 'cierres' ? 'cierres' : null })
+          }
+        />
       </div>
 
-      {isError && (
-        <div className='mb-4 flex items-center justify-between gap-3 rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2 text-[12.5px] text-red-400'>
-          <span>
-            {mensajeDeError(error, 'No se pudo cargar el historial.')}
-          </span>
-          <button
-            type='button'
-            onClick={() => refetch()}
-            className='flex-shrink-0 font-semibold underline-offset-2 hover:underline'
-          >
-            Reintentar
-          </button>
-        </div>
+      {pestana === 'registro' ? (
+        <Registro
+          filtros={filtros}
+          cambiar={cambiar}
+          abrir={(id) => cambiar({ accion: id })}
+        />
+      ) : (
+        <CierresSinDecision
+          cierre={cierre}
+          onCambiar={(c) => cambiar({ cierre: c })}
+        />
       )}
 
-      {isPending && (
-        <div className='flex items-center justify-center py-16 text-neutral-600'>
-          <i className='ti ti-loader-2 animate-spin text-2xl' />
-        </div>
-      )}
-
-      {!isPending && !isError && acciones.length === 0 && (
-        <div className='flex flex-col items-center justify-center py-16 text-center select-none'>
-          <i className='ti ti-mood-empty mb-3 block text-5xl text-neutral-700' />
-          <p className='text-sm font-semibold text-neutral-300'>
-            {tipo
-              ? 'No hay acciones de este tipo'
-              : 'Todavía no hay acciones registradas'}
-          </p>
-          {!tipo && (
-            <p className='mt-1.5 text-xs text-neutral-600'>
-              Las sanciones, cierres de reportes y eliminaciones por moderación
-              aparecerán acá.
-            </p>
-          )}
-        </div>
-      )}
-
-      {acciones.length > 0 && (
-        <>
-          <p className='mb-2.5 text-[11.5px] text-neutral-500'>
-            {total} {total === 1 ? 'acción registrada' : 'acciones registradas'}
-          </p>
-          <ul className='flex flex-col gap-2.5'>
-            {acciones.map((accion) => (
-              <li key={accion.id}>
-                <FilaAccion
-                  accion={accion}
-                  onAbrir={() => abrir(accion.id)}
-                />
-              </li>
-            ))}
-          </ul>
-
-          {hasNextPage && (
-            <div className='mt-4 flex justify-center'>
-              <Button
-                variant='secondary'
-                loading={isFetchingNextPage}
-                onClick={() => fetchNextPage()}
-              >
-                Ver más
-              </Button>
-            </div>
-          )}
-        </>
-      )}
       {abierto && (
         <AccionDetalleModal
           key={abierto}
           id={abierto}
-          onClose={cerrar}
+          onClose={() => cambiar({ accion: null }, { reemplazar: true })}
         />
       )}
     </div>

@@ -15,60 +15,72 @@ import {
 // `quien` es la frase que antecede al nombre del administrador.
 export const TIPOS_HISTORIAL = {
   sancion_aplicada: {
-    chip: 'Sanciones',
     titulo: 'Sanción aplicada',
     quien: 'Sanción aplicada por',
     icono: 'ti-gavel',
   },
   sancion_revocada: {
-    chip: 'Revocaciones',
     titulo: 'Sanción revocada',
     quien: 'Sanción revocada por',
     icono: 'ti-circle-check',
   },
   reportes_cerrados: {
-    chip: 'Reportes',
     titulo: 'Reportes cerrados',
     quien: 'Decisión tomada por',
     icono: 'ti-flag',
   },
   contenido_eliminado: {
-    chip: 'Contenido',
     titulo: 'Contenido eliminado',
     quien: 'Eliminado por',
     icono: 'ti-trash',
   },
   comentario_eliminado: {
-    chip: 'Comentarios',
     titulo: 'Comentario eliminado',
     quien: 'Eliminado por',
     icono: 'ti-message-circle-2',
   },
   flair_eliminado: {
-    chip: 'Flairs',
     titulo: 'Flair eliminado',
     quien: 'Eliminado por',
     icono: 'ti-tag',
   },
   solicitud_aprobada: {
-    chip: 'Cargos aprobados',
     titulo: 'Solicitud de cargo aprobada',
     quien: 'Aprobada por',
     icono: 'ti-user-check',
   },
   solicitud_rechazada: {
-    chip: 'Cargos rechazados',
     titulo: 'Solicitud de cargo rechazada',
     quien: 'Rechazada por',
     icono: 'ti-user-x',
   },
   cargo_revocado: {
-    chip: 'Cargos revocados',
     titulo: 'Cargo revocado',
     quien: 'Revocado por',
     icono: 'ti-user-minus',
   },
 };
+
+// Grupos de filtro del Historial (los mismos del backend: GRUPOS_HISTORIAL).
+// `contenido`: se puede filtrar por tipo de contenido.
+export const GRUPOS_HISTORIAL = [
+  { id: 'reportes', label: 'Reportes', contenido: true },
+  { id: 'eliminaciones', label: 'Eliminaciones', contenido: true },
+  { id: 'solicitudes', label: 'Solicitudes' },
+  { id: 'cargos', label: 'Cargos' },
+  { id: 'sanciones', label: 'Sanciones' },
+  { id: 'flairs', label: 'Flairs' },
+];
+
+export const ORIGENES_ELIMINACION = [
+  { id: 'reportes', label: 'Desde reportes' },
+  { id: 'directa', label: 'Directa' },
+];
+
+export const CLASES_ELIMINACION = [
+  { id: 'normas', label: 'Normas' },
+  { id: 'limpieza', label: 'Limpieza' },
+];
 
 // [un reporte, varios]
 const RESULTADO = {

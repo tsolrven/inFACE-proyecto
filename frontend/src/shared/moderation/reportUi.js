@@ -39,7 +39,7 @@ export const ESTADO_LABEL_MODERACION = {
 export const ETIQUETA_ELIMINADO_POR = {
   autor: 'Eliminado por su autor',
   moderacion: 'Eliminado por moderación',
-  arrastre: 'Eliminado junto con su publicación',
+  arrastre: 'Cayó con su publicación',
 };
 
 export function etiquetaEliminacion(eliminadoPor) {

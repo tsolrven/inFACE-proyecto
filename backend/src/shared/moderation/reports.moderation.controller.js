@@ -23,11 +23,13 @@ function respuestasPredeterminadas(req, res, next) {
 // ────────────────────────────────────────────────────────────────────────────────────────
 async function listarParaModeracion(req, res, next) {
   try {
-    const { vista, tipo, solo_cuarentena, pagina, limite } = req.query;
+    const { vista, tipo, solo_cuarentena, sin_decision, pagina, limite } =
+      req.query;
     const { items, total } = await listarReportesAgrupados({
       vista,
       tipo,
       soloCuarentena: solo_cuarentena === '1',
+      sinDecision: sin_decision === '1',
       pagina,
       limite,
     });

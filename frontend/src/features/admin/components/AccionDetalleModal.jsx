@@ -133,6 +133,7 @@ const DETALLE_POR_TIPO = {
 // Detalle de un registro del Historial: resumen común y cuerpo según el tipo.
 export default function AccionDetalleModal({ id, onClose }) {
   const { data: accion, isPending, isError, error, refetch } = useAccion(id);
+  const noExiste = error?.status === 404 || error?.status === 422;
   const Detalle = accion && DETALLE_POR_TIPO[accion.tipo];
 
   return (
@@ -154,17 +155,27 @@ export default function AccionDetalleModal({ id, onClose }) {
 
         {isError && !accion && (
           <div className='flex items-center justify-between gap-3 rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2 text-[12.5px] text-red-400'>
-            <span>{mensajeDeError(error, 'No se pudo cargar el registro.')}</span>
-            <button
-              type='button'
-              onClick={() => refetch()}
-              className='flex-shrink-0 font-semibold underline-offset-2 hover:underline'
-            >
-              Reintentar
-            </button>
+            {/* id inexistente o mal escrito (enlace roto): reintentar no
+                cambia nada. Solo se ofrece si falló la conexión o el servidor */}
+            {noExiste ? (
+              <span>Este registro no existe o el enlace no es válido.</span>
+            ) : (
+              <>
+                <span>
+                  {mensajeDeError(error, 'No se pudo cargar el registro.')}
+                </span>
+                <button
+                  type='button'
+                  onClick={() => refetch()}
+                  className='flex-shrink-0 font-semibold underline-offset-2 hover:underline'
+                >
+                  Reintentar
+                </button>
+              </>
+            )}
           </div>
         )}
-
+        
         {accion && (
           <>
             <section>

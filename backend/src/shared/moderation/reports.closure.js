@@ -7,6 +7,7 @@ import { ConflictError } from '../../errors/appError.js';
 import {
   ESTADOS_REPORTE,
   ESTADOS_NOTIFICACION,
+  MENSAJE_YA_RESUELTO,
   ORIGENES_ELIMINACION,
   RESPUESTAS_PREDETERMINADAS,
 } from './reports.constants.js';
@@ -80,9 +81,7 @@ async function exigirReportesPendientes(tx, tipo_contenido, contenido_id) {
     },
   });
   if (pendientes === 0) {
-    throw new ConflictError(
-      'Otro moderador ya cerró los reportes de este contenido, así que no se eliminó. Revisa su estado actual.',
-    );
+    throw new ConflictError(MENSAJE_YA_RESUELTO);
   }
 }
 // ────────────────────────────────────────────────────────────────────────────────────────

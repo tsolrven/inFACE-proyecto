@@ -96,6 +96,8 @@ const listarReportesQuerySchema = paginacionQuerySchema.extend({
     .optional(),
   // solo los contenidos en cuarentena (vista Pendientes)
   solo_cuarentena: z.literal('1').optional(),
+  // solo los cerrados sin decisión de la moderación (vista Historial)
+  sin_decision: z.literal('1').optional(),
 });
 
 const cerrarReporteSchema = z.object({

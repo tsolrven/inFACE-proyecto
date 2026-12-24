@@ -2,28 +2,101 @@ import { prisma } from '../../config/configDb.js';
 import { NotFoundError } from '../../errors/appError.js';
 import { AUTOR_PUBLICO_SELECT } from '../../shared/content/selects.js';
 import { TIPOS_ACCION_ADMIN } from '../../shared/moderation/adminActions.js';
+import { CORREO_CON_PROBLEMA } from '../../shared/moderation/reports.constants.js';
 import { obtenerSancion } from '../../shared/moderation/sanctions.service.js';
 
 // La copia del contenido eliminado puede ser larga: no va en el listado.
 const sinCopia = ({ copia: _omitida, ...resto }) => resto;
 
-// Tipos que se filtran juntos. La ficha del usuario usa «eliminaciones».
+// Grupos de filtro del Historial. La ficha del usuario usa «eliminaciones».
+const T = TIPOS_ACCION_ADMIN;
 const GRUPOS_HISTORIAL = Object.freeze({
-  eliminaciones: [
-    TIPOS_ACCION_ADMIN.CONTENIDO_ELIMINADO,
-    TIPOS_ACCION_ADMIN.COMENTARIO_ELIMINADO,
-  ],
+  reportes: [T.REPORTES_CERRADOS],
+  eliminaciones: [T.CONTENIDO_ELIMINADO, T.COMENTARIO_ELIMINADO],
+  solicitudes: [T.SOLICITUD_APROBADA, T.SOLICITUD_RECHAZADA],
+  cargos: [T.CARGO_REVOCADO],
+  sanciones: [T.SANCION_APLICADA, T.SANCION_REVOCADA],
+  flairs: [T.FLAIR_ELIMINADO],
 });
+
+// Filtros sobre el detalle (JSON). Las eliminaciones anteriores a que se
+// guardaran origen y clase no aparecen con estos filtros, solo sin ellos.
+const filtroDetalle = (campo, valor) => ({
+  detalle: { path: [campo], equals: valor },
+});
+
+// Correos a quienes reportaron que no se confirmaron, por acción: las que
+// cerraron reportes guardan sus ids en detalle.reportes. Una consulta para
+// toda la página. Mismo criterio que la cola de Reportes.
+async function contarCorreosSinConfirmar(items) {
+  const ids = items.flatMap((a) => a.detalle?.reportes ?? []);
+  if (ids.length === 0) return new Map();
+  const conProblema = await prisma.reporte.findMany({
+    where: { id: { in: ids }, notificacion_estado: { in: CORREO_CON_PROBLEMA } },
+    select: { id: true },
+  });
+  const malos = new Set(conProblema.map((r) => r.id));
+  return new Map(
+    items.map((a) => [
+      a.id,
+      (a.detalle?.reportes ?? []).filter((id) => malos.has(id)).length,
+    ]),
+  );
+}
+
+// Instante en que empieza un día (AAAA-MM-DD) en hora de Chile. El desfase
+// cambia con el horario de verano: se calcula para ese día.
+function inicioDiaChile(fecha) {
+  const utc = new Date(`${fecha}T00:00:00Z`);
+  const enZona = (zona) =>
+    new Date(utc.toLocaleString('en-US', { timeZone: zona })).getTime();
+  return new Date(utc.getTime() + enZona('UTC') - enZona('America/Santiago'));
+}
+
+function diaSiguiente(fecha) {
+  const d = new Date(`${fecha}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
 
 // Acciones administrativas, de la más reciente a la más antigua. Solo lo ven
 // los superadmins (el router de /api/admin ya lo exige).
-//   grupo:    varios tipos a la vez (GRUPOS_HISTORIAL)
-//   afectado: solo las acciones sobre esa persona
-async function listarHistorialAdmin({ tipo, grupo, afectado, pagina, limite }) {
+//   grupo:     varios tipos a la vez (GRUPOS_HISTORIAL)
+//   afectado:  solo las acciones sobre esa persona
+//   contenido: tipo de contenido (apunte, hilo, comentario…)
+//   origen:    reportes | directa (eliminaciones)
+//   clase:     normas | limpieza (eliminaciones)
+//   admin:     quién tomó la decisión
+//   desde, hasta: días completos en hora de Chile (AAAA-MM-DD), incluidos
+async function listarHistorialAdmin({
+  tipo,
+  grupo,
+  afectado,
+  contenido,
+  origen,
+  clase,
+  admin,
+  desde,
+  hasta,
+  pagina,
+  limite,
+}) {
   const where = {
     ...(tipo && { tipo }),
     ...(grupo && { tipo: { in: GRUPOS_HISTORIAL[grupo] } }),
     ...(afectado && { afectado_id: afectado }),
+    ...(contenido && { entidad_tipo: contenido }),
+    ...(admin && { admin_id: admin }),
+    ...((desde || hasta) && {
+      creado_en: {
+        ...(desde && { gte: inicioDiaChile(desde) }),
+        ...(hasta && { lt: inicioDiaChile(diaSiguiente(hasta)) }),
+      },
+    }),
+    AND: [
+      ...(origen ? [filtroDetalle('origen', origen)] : []),
+      ...(clase ? [filtroDetalle('clase', clase)] : []),
+    ],
   };
   const [items, total] = await Promise.all([
     prisma.accionAdmin.findMany({
@@ -52,10 +125,12 @@ async function listarHistorialAdmin({ tipo, grupo, afectado, pagina, limite }) {
     })
     : [];
   const nombres = new Map(carreras.map((c) => [c.id, c.nombre]));
+  const correos = await contarCorreosSinConfirmar(items);
 
   return {
     items: items.map((a) => ({
       ...a,
+      correos_sin_confirmar: correos.get(a.id) ?? 0,
       detalle: a.detalle && sinCopia(a.detalle),
       carrera_nombre: nombres.get(a.detalle?.carrera_id) ?? null,
     })),
@@ -136,4 +211,19 @@ async function obtenerAccionAdmin(id) {
   };
 }
 
-export { listarHistorialAdmin, obtenerAccionAdmin, GRUPOS_HISTORIAL };
+// Quienes han tomado decisiones (filtro «Moderadora» del Historial). Sale de
+// las acciones, no del rol actual: incluye a quien ya dejó de moderar.
+async function listarModeradoras() {
+  const grupos = await prisma.accionAdmin.groupBy({ by: ['admin_id'] });
+  return prisma.usuario.findMany({
+    where: { id: { in: grupos.map((g) => g.admin_id) } },
+    select: AUTOR_PUBLICO_SELECT,
+  });
+}
+
+export {
+  listarHistorialAdmin,
+  obtenerAccionAdmin,
+  listarModeradoras,
+  GRUPOS_HISTORIAL,
+};

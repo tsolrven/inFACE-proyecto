@@ -78,16 +78,26 @@ export default function UsuarioFichaPage() {
               >
                 {ESTADO_CUENTA_LABEL[u.estado_cuenta] ?? 'Activa'}
               </span>
-              {/* una cuenta anonimizada ya no tiene perfil público */}
-              {u.estado_cuenta !== 'anonimizada' && (
+              <div className='ml-auto flex flex-wrap gap-2'>
+                {/* todo lo que la moderación decidió sobre esta persona */}
                 <Link
-                  to={`/perfil/usuario/${u.nombre_usuario}`}
-                  className='ml-auto inline-flex items-center gap-1.5 rounded-[10px] border border-white/[0.07] px-3 py-1.5 text-[12px] font-medium text-neutral-400 transition hover:text-neutral-100'
+                  to={`/admin/historial?afectado=${u.id}`}
+                  className='inline-flex items-center gap-1.5 rounded-[10px] border border-white/[0.07] px-3 py-1.5 text-[12px] font-medium text-neutral-400 transition hover:text-neutral-100'
                 >
-                  <i className='ti ti-user text-[14px]' />
-                  Ver perfil
+                  <i className='ti ti-history text-[14px]' />
+                  Ver acciones sobre este usuario
                 </Link>
-              )}
+                {/* una cuenta anonimizada ya no tiene perfil público */}
+                {u.estado_cuenta !== 'anonimizada' && (
+                  <Link
+                    to={`/perfil/usuario/${u.nombre_usuario}`}
+                    className='inline-flex items-center gap-1.5 rounded-[10px] border border-white/[0.07] px-3 py-1.5 text-[12px] font-medium text-neutral-400 transition hover:text-neutral-100'
+                  >
+                    <i className='ti ti-user text-[14px]' />
+                    Ver perfil
+                  </Link>
+                )}
+              </div>
             </div>
             {u.nombre_completo && (
               <p className='mt-1 text-[13.5px] text-neutral-400'>

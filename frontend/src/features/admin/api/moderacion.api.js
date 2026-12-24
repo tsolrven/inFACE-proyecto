@@ -5,6 +5,7 @@ export async function listarReportesModeracion({
   vista,
   tipo,
   soloCuarentena = false,
+  sinDecision = false,
   pagina = 1,
   limite = 20,
   signal,
@@ -13,6 +14,7 @@ export async function listarReportesModeracion({
     vista,
     tipo,
     solo_cuarentena: soloCuarentena ? '1' : undefined,
+    sin_decision: sinDecision ? '1' : undefined,
     pagina,
     limite,
   });

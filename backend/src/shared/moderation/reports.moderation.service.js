@@ -22,6 +22,9 @@ import {
 import {
   ESTADOS_REPORTE,
   ESTADOS_NOTIFICACION,
+  CORREO_CON_PROBLEMA,
+  MENSAJE_YA_RESUELTO,
+  ORIGENES_ELIMINACION,
   RESPUESTAS_PREDETERMINADAS,
 } from './reports.constants.js';
 import { registrarAccionAdmin, TIPOS_ACCION_ADMIN } from './adminActions.js';
@@ -34,11 +37,6 @@ import { formatearArchivo } from '../files/files.service.js';
 import { UMBRAL_CUARENTENA } from './reportesOcultos.js';
 
 const EXTRACTO_MAX = 280;
-const CORREO_CON_PROBLEMA = [
-  ESTADOS_NOTIFICACION.PENDIENTE,
-  ESTADOS_NOTIFICACION.ENVIANDO,
-  ESTADOS_NOTIFICACION.FALLIDA,
-];
 
 const extracto = (texto) => recortar(texto ?? '', EXTRACTO_MAX).texto;
 // ────────────────────────────────────────────────────────────────────────────────────────
@@ -61,17 +59,28 @@ async function listarReportesAgrupados({
   vista,
   tipo,
   soloCuarentena = false,
+  sinDecision = false,
   pagina,
   limite,
 }) {
   const esHistorial = vista === 'historial';
   const campoOrden = esHistorial ? 'revisado_en' : 'creado_en';
   const por = ['tipo_contenido', 'contenido_id'];
+  // `sinDecision` (vista historial): solo los que se cerraron porque el autor
+  // borró el contenido o porque cayeron con su publicación. Nadie decidió nada:
+  // es la pestaña «Cierres sin decisión» del Historial.
   const where = {
     ...(tipo && { tipo_contenido: tipo }),
     estado: esHistorial
       ? { not: ESTADOS_REPORTE.PENDIENTE }
       : ESTADOS_REPORTE.PENDIENTE,
+    ...(esHistorial &&
+      sinDecision && {
+        estado: ESTADOS_REPORTE.CONTENIDO_ELIMINADO,
+        eliminado_por: {
+          in: [ORIGENES_ELIMINACION.AUTOR, ORIGENES_ELIMINACION.ARRASTRE],
+        },
+      }),
   };
 
   // una persona tiene a lo más un reporte por contenido, en cualquier estado
@@ -319,6 +328,11 @@ async function cerrarReportesDeContenido({
     where: { tipo_contenido, contenido_id, estado: ESTADOS_REPORTE.PENDIENTE },
     select: { reportado_por: true, contenido_autor_id: true },
   });
+  // otro administrador ya decidió (o eliminó el contenido) mientras este
+  // tenía el detalle abierto: el mismo aviso para las tres opciones. Se vuelve
+  // a comprobar dentro de cada transacción, por si los dos actúan a la vez.
+  if (abiertos.length === 0) throw new ConflictError(MENSAJE_YA_RESUELTO);
+
   if (
     abiertos.some(
       (r) =>
@@ -367,7 +381,7 @@ async function cerrarReportesDeContenido({
       select: { id: true, contenido_autor_id: true },
     });
     if (pendientes.length === 0) {
-      throw new ConflictError('Este contenido no tiene reportes pendientes');
+      throw new ConflictError(MENSAJE_YA_RESUELTO);
     }
     const idsPendientes = pendientes.map((r) => r.id);
 

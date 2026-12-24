@@ -33,6 +33,15 @@ export default function EncabezadoAccion({ accion, completo = false }) {
             {origen}
           </span>
         )}
+        {accion.correos_sin_confirmar > 0 && (
+          <span
+            title='Algún correo a quien reportó quedó fallido o pendiente. Revisa el detalle.'
+            className='flex items-center gap-1 rounded-full bg-amber-400/10 px-2 py-0.5 text-[10.5px] font-semibold text-amber-400'
+          >
+            <i className='ti ti-mail-exclamation text-[12px]' />
+            Correo sin confirmar
+          </span>
+        )}
       </div>
       <p
         className={`break-words text-[13px] leading-relaxed text-neutral-100 ${completo ? '' : 'line-clamp-3'}`}

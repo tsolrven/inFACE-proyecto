@@ -79,9 +79,10 @@ export default function PanelCierre({
       textoLimpio.length <= RESPUESTA_MAX;
   const puedeCerrar = !!resultado && respuestaValida;
 
-  function confirmar() {
-    cerrar.mutate(
-      {
+  async function confirmar() {
+    let data;
+    try {
+      data = await cerrar.mutateAsync({
         tipo,
         id,
         payload: {
@@ -91,24 +92,16 @@ export default function PanelCierre({
               ? { tipo: 'predeterminada' }
               : { tipo: 'personalizada', texto: textoLimpio },
         },
-      },
-      {
-        onSuccess: (data) => {
-          setConfirmando(false);
-          mostrarToast(`Reportes cerrados: ${data.reportes_cerrados}`);
-          onCerrado();
-        },
-        // toast y no mensaje dentro del panel: tras un error la pantalla se
-        // actualiza, y si otro moderador ya cerró los reportes este panel
-        // deja de mostrarse (y con él cualquier mensaje dentro)
-        onError: (err) => {
-          setConfirmando(false);
-          mostrarToast(
-            mensajeDeError(err, 'No se pudieron cerrar los reportes.'),
-          );
-        },
-      },
-    );
+      });
+    } catch (err) {
+      setConfirmando(false);
+      mostrarToast(mensajeDeError(err, 'No se pudieron cerrar los reportes.'));
+      return;
+    }
+
+    setConfirmando(false);
+    mostrarToast(`Reportes cerrados: ${data.reportes_cerrados}`);
+    onCerrado();
   }
 
   return (
