@@ -281,11 +281,19 @@ export default function AnuncioFormModal({
             </Campo>
           )}
 
-          <HashtagsInput
-            value={hashtagsTexto}
-            onChange={setHashtagsTexto}
-            error={errorHashtags}
-          />
+          <div className='flex flex-col gap-1.5'>
+            <HashtagsInput
+              value={hashtagsTexto}
+              onChange={setHashtagsTexto}
+              error={errorHashtags}
+            />
+            {/* sin flairs en la carrera, ese campo no se muestra */}
+            <p className='text-[11.5px] text-neutral-500'>
+              {flairs.length > 0
+                ? 'El flair indica el tipo de aviso; los hashtags, los temas para encontrarlo.'
+                : 'Los hashtags indican los temas para encontrar el anuncio.'}
+            </p>
+          </div>
 
           <ArchivosInput
             control={archivos}
