@@ -83,6 +83,8 @@ export default function AnuncioFormModal({
     singular: 'archivo',
     plural: 'archivos',
   });
+  // solo al publicar: editar no vuelve a avisar
+  const [avisarCarrera, setAvisarCarrera] = useState(true);
   const [error, setError] = useState(null);
   const [confirmandoSalir, setConfirmandoSalir] = useState(false);
 
@@ -146,6 +148,7 @@ export default function AnuncioFormModal({
             titulo: titulo.trim(),
             contenido, // '' es válido: el backend lo guarda como null
             hashtags,
+            avisar_carrera: avisarCarrera,
             ...(flairId && { flair_id: flairId }),
           },
           archivos: archivos.nuevos,
@@ -291,6 +294,25 @@ export default function AnuncioFormModal({
             iconoDe={iconoDeAdjunto}
           />
 
+          {!editando && (
+            <label className='flex cursor-pointer items-start gap-2.5'>
+              <input
+                type='checkbox'
+                checked={avisarCarrera}
+                onChange={(e) => setAvisarCarrera(e.target.checked)}
+                className='mt-0.5 h-4 w-4 flex-shrink-0 accent-pink-500'
+              />
+              <span>
+                <span className='block text-[13px] text-neutral-200'>
+                  Avisar a la carrera
+                </span>
+                <span className='mt-0.5 block text-[11.5px] text-neutral-500'>
+                  Los estudiantes de tu carrera reciben una notificación.
+                </span>
+              </span>
+            </label>
+          )}
+          
           {error && (
             <p className='rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2 text-[12px] text-red-400'>
               {error}

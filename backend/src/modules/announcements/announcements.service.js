@@ -40,6 +40,7 @@ import {
 } from '../../shared/search/busqueda.helper.js';
 import { notificarReportesCerrados } from '../../shared/moderation/reports.notifications.js';
 import { avisarComentario } from '../../shared/notifications/notificarComentario.js';
+import { notificarVarios } from '../../shared/notifications/notifications.service.js';
 import { excluirReportados } from '../../shared/moderation/reportesOcultos.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
 // destacados por carrera (fila tipo "Community highlights")
@@ -299,12 +300,55 @@ registrarEliminadorModeracion('anuncio', (id, usuario, respuesta) =>
   eliminarAnuncio(id, usuario, { respuesta }),
 );
 // ────────────────────────────────────────────────────────────────────────────────────────
+// Aviso por campana al publicar. Por su tipo y su enlace se encuentran para
+// borrarlos cuando se elimina el anuncio (borrarAvisosDeAnuncio).
+const TIPO_AVISO_ANUNCIO = 'anuncio_nuevo';
+const enlaceAnuncio = (id) => `/anuncios-oficiales/${id}`;
+
+// A las cuentas activas de la carrera, menos a quien publica. El personal
+// institucional no recibe: no tiene carrera. Se llama después de publicar y no
+// lanza: si el aviso falla, el anuncio queda publicado igual.
+async function avisarACarrera(anuncio) {
+  try {
+    const miembros = await prisma.usuarioCarrera.findMany({
+      where: {
+        carrera_id: anuncio.carrera_id,
+        usuario: { esta_activo: true, anonimizado_en: null },
+      },
+      select: { usuario_id: true },
+    });
+    await notificarVarios({
+      usuarioIds: miembros.map((m) => m.usuario_id),
+      actorId: anuncio.autor_id,
+      tipo: TIPO_AVISO_ANUNCIO,
+      titulo:
+        anuncio.cargo_autor === TIPOS_CARGO.CEE
+          ? 'Nuevo anuncio del CEE'
+          : 'Nuevo anuncio de un tutor',
+      mensaje: `«${anuncio.titulo}»`,
+      enlace: enlaceAnuncio(anuncio.id),
+    });
+  } catch (error) {
+    logger.error('No se pudo avisar a la carrera del anuncio', {
+      anuncio_id: anuncio.id,
+      error: error.message,
+    });
+  }
+}
+
+async function borrarAvisosDeAnuncio(tx, id) {
+  await tx.notificacion.deleteMany({
+    where: { tipo: TIPO_AVISO_ANUNCIO, enlace: enlaceAnuncio(id) },
+  });
+}
+// ────────────────────────────────────────────────────────────────────────────────────────
 async function crearAnuncio({
   usuario,
   titulo,
   contenido,
   flair_id,
   hashtags = [],
+  avisar_carrera = true,
   archivos = [],
 }) {
   // la carrera es siempre la del usuario: no viaja en el body
@@ -362,6 +406,8 @@ async function crearAnuncio({
     }
     return { anuncio, archivosCreados };
   });
+
+  if (avisar_carrera) await avisarACarrera(anuncio);
 
   return formatearAnuncio(anuncio, { archivos: archivosCreados });
 }
@@ -426,6 +472,7 @@ async function eliminarAnuncio(id, usuario, { respuesta = null } = {}) {
         revisor_id: usuario.id,
         respuesta,
       });
+      await borrarAvisosDeAnuncio(tx, id);
       await tx.anuncio.delete({ where: { id } }); // AnuncioHashtag cae por cascade
       return resultado;
     },

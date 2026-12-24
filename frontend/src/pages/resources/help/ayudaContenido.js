@@ -272,7 +272,7 @@ const GRUPOS_ESTUDIANTES = [
         id: 'notificaciones',
         pregunta: '¿Cuándo recibo notificaciones?',
         respuesta: [
-          'Cuando alguien comenta tu publicación o responde tu comentario, cuando moderación elimina un contenido tuyo y cuando cambia el estado de tus solicitudes o cargos. Tus propias acciones no te generan notificaciones.',
+          'Cuando alguien comenta tu publicación o responde tu comentario, cuando se publica un anuncio oficial en tu carrera, cuando moderación elimina un contenido tuyo y cuando cambia el estado de tus solicitudes o cargos. Tus propias acciones no te generan notificaciones.',
         ],
       },
     ],

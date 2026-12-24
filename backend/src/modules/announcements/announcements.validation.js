@@ -45,6 +45,10 @@ const crearAnuncioSchema = z.object({
   contenido: contenidoSchema,
   flair_id: flairIdSchema,
   hashtags: hashtagsSchema,
+  // aviso por campana a los usuarios de la carrera (solo al publicar)
+  avisar_carrera: z
+    .boolean({ error: 'Indica si se avisa a la carrera (true/false)' })
+    .default(true),
 });
 // ─────────────────────────────────────────────────────────────────────────────
 // La carrera no se puede cambiar: z.object descarta `carrera_id` en el PATCH.
