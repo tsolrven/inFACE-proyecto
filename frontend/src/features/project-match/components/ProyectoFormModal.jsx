@@ -67,10 +67,11 @@ export default function ProyectoFormModal({
     if (etiquetaIds.length === 0)
       errs.push('Debes elegir al menos una etiqueta para el proyecto');
 
-    if (
-      form.maximo_integrantes !== '' &&
-      (!Number.isInteger(Number(form.maximo_integrantes)) ||
-        Number(form.maximo_integrantes) < 2)
+    if (form.maximo_integrantes === '') {
+      errs.push('El máximo de integrantes es obligatorio');
+    } else if (
+      !Number.isInteger(Number(form.maximo_integrantes)) ||
+      Number(form.maximo_integrantes) < 2
     ) {
       errs.push(
         'El máximo de integrantes debe ser un número entero mayor o igual a 2',
@@ -218,7 +219,7 @@ export default function ProyectoFormModal({
           <div className='grid grid-cols-2 gap-3'>
             <div>
               <label className='mb-1.5 block text-[11px] font-medium text-neutral-500'>
-                Máximo de integrantes
+                Máximo de integrantes *
               </label>
               <input
                 type='number'
@@ -231,7 +232,8 @@ export default function ProyectoFormModal({
                     maximo_integrantes: e.target.value,
                   }))
                 }
-                placeholder={`Opcional, hasta ${MAXIMO_INTEGRANTES}`}
+                placeholder={`Entre 2 y ${MAXIMO_INTEGRANTES}`}
+                required
                 className='w-full rounded-[10px] border border-white/[0.07] bg-[#1E1E24] px-3.5 py-2.5 text-[13px] text-neutral-100 outline-none transition placeholder:text-neutral-600 focus:border-pink-500/50'
               />
             </div>
@@ -318,4 +320,4 @@ export default function ProyectoFormModal({
       />
     </Modal>
   );
-} 
+}

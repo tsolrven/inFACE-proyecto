@@ -303,7 +303,21 @@ async function actualizarProyecto(id, usuario_id, rol, datos) {
   if (proyecto.creador_id !== usuario_id)
     throw new ForbiddenError('No tienes permiso para editar este proyecto');
 
-  const { etiqueta_ids, fecha_inicio, fecha_fin, ...resto } = datos;
+  const { etiqueta_ids, fecha_inicio, fecha_fin } = datos;
+  // solo estos campos se pueden editar (nada de creador, votos, etc.)
+  const CAMPOS_EDITABLES = [
+    'titulo_proyecto',
+    'descripcion_proyecto',
+    'modalidad_proyecto',
+    'maximo_integrantes',
+    'estado_proyecto',
+  ];
+  const resto = Object.fromEntries(
+    CAMPOS_EDITABLES.filter((c) => datos[c] !== undefined).map((c) => [
+      c,
+      datos[c],
+    ]),
+  );
 
   const actualizado = await prisma.proyecto.update({
     where: { id },
@@ -448,7 +462,13 @@ async function postularProyecto({
   });
 
   if (!proyecto) throw new NotFoundError('Proyecto');
-  if (proyecto.estado_proyecto !== 'abierto')
+  // estado efectivo: un proyecto cuya fecha de inicio ya pasó no recibe postulaciones
+  const estadoEfectivo = calcularEstadoEfectivo(
+    proyecto.estado_proyecto,
+    proyecto.fecha_inicio,
+    proyecto.fecha_fin,
+  );
+  if (estadoEfectivo !== 'abierto')
     throw new BadRequestError('El proyecto no está aceptando postulaciones');
   if (proyecto.creador_id === postulante_id)
     throw new BadRequestError('No puedes postularte a tu propio proyecto');

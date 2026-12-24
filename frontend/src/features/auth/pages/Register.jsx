@@ -595,9 +595,13 @@ export default function Register() {
                   className='mt-0.5'
                 />
                 <span>
-                  (Opcional) Acepto que mi actividad en el Match de proyectos se
-                  use, de forma seudonimizada, para evaluar los algoritmos de
-                  recomendación de una tesis.
+                  <strong className='font-semibold text-neutral-200'>
+                    Participar en la investigación (Opcional).
+                  </strong>{' '}
+                  Permito que mi actividad en el Match de proyectos se use, sin
+                  mi nombre, para evaluar los algoritmos de recomendación de
+                  una tesis. Puedes dejar esta casilla sin marcar y usar la
+                  plataforma igual.
                 </span>
               </label>
             </div>

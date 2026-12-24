@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs';
+import { cancelarEliminacionCuenta } from './cuentaEliminacion.service.js';
 import { prisma } from '../../config/configDb.js';
 import {
   generarAccessToken,
@@ -182,6 +183,18 @@ async function iniciarSesion({ correo, contrasena }) {
 
   const passwordValido = await bcrypt.compare(contrasena, usuario.contrasena);
   if (!passwordValido) throw new UnauthorizedError('Credenciales inválidas');
+
+  // cuenta con eliminación pendiente (dentro de los 30 días): iniciar sesión
+  // con la contraseña correcta cancela la eliminación y la reactiva
+  if (
+    !usuario.esta_activo &&
+    usuario.eliminacion_programada_en &&
+    !usuario.anonimizado_en
+  ) {
+    await cancelarEliminacionCuenta(usuario.id);
+    usuario.esta_activo = true;
+    usuario.eliminacion_programada_en = null;
+  }
 
   if (!usuario.esta_activo) throw new ForbiddenError('Cuenta desactivada');
 

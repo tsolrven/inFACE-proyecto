@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useAuthStore } from '@/shared/auth/authStore';
 import Modal, { ModalHeader, ModalBody } from '@/shared/components/ui/Modal';
 import {
   solicitarEliminacionCuenta,
@@ -21,6 +22,7 @@ export default function EliminarCuenta({ programada: inicial }) {
   const [contrasena, setContrasena] = useState('');
   const [error, setError] = useState(null);
   const [cargando, setCargando] = useState(false);
+  const logout = useAuthStore((s) => s.logout);
 
   function cerrar() {
     setAbierto(false);
@@ -36,6 +38,8 @@ export default function EliminarCuenta({ programada: inicial }) {
       const r = await solicitarEliminacionCuenta(contrasena);
       setProgramada(r.eliminacion_programada_en);
       cerrar();
+      // la cuenta queda desactivada: se cierra la sesión
+      await logout();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -65,8 +69,8 @@ export default function EliminarCuenta({ programada: inicial }) {
         {programada ? (
           <>
             <p className='mt-2 text-[12.5px] leading-relaxed text-amber-400'>
-              Tu cuenta se eliminará el {fechaLarga(programada)}. Hasta entonces
-              puedes seguir usándola y cancelar la eliminación.
+              Tu cuenta está desactivada y se eliminará el {fechaLarga(programada)}.
+              Para cancelar la eliminación, inicia sesión antes de esa fecha.
             </p>
             <button
               type='button'
@@ -82,8 +86,9 @@ export default function EliminarCuenta({ programada: inicial }) {
             <p className='mt-2 text-[12.5px] leading-relaxed text-neutral-500'>
               Se borrarán tus datos personales (correo, nombre y biografía). Lo
               que hayas hecho en la plataforma quedará sin tu nombre, para
-              evaluar los algoritmos de forma anónima. Tienes {DIAS} días para
-              arrepentirte.
+              evaluar los algoritmos de forma anónima. Tu cuenta quedará
+              desactivada de inmediato y tendrás {DIAS} días para arrepentirte:
+              si inicias sesión en ese plazo, se reactiva.
             </p>
             <button
               type='button'
@@ -107,7 +112,7 @@ export default function EliminarCuenta({ programada: inicial }) {
         >
           <ModalHeader
             title='Eliminar mi cuenta'
-            subtitle={`Tu cuenta se eliminará en ${DIAS} días. Antes de eso puedes cancelarlo desde tu perfil.`}
+            subtitle={`Tu cuenta se desactivará ahora y se eliminará en ${DIAS} días. Si inicias sesión antes, se reactiva y se cancela la eliminación.`}
             onClose={cerrar}
           />
           <ModalBody>
