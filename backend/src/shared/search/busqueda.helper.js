@@ -87,16 +87,63 @@ async function aplicarBusqueda(where, consulta, buscarIdsPorTexto) {
 }
 
 // ────────────────────────────────────────────────────────────────────────────────────────
-// Búsqueda por palabras (por ahora la búsqueda global; después también los
-// feeds). Cada palabra debe aparecer (AND): en el texto que decide
-// `buscarIdsPorTexto` o como comienzo de un hashtag, así no hace falta
-// escribir #. Una palabra con # busca solo en los hashtags. Las más cortas
-// que BUSQUEDA_MIN se ignoran y, si no queda ninguna, no hay resultados.
-// Hasta MAX_PALABRAS (cada palabra es una consulta).
+// Palabras que no ayudan a encontrar nada (sin tildes, como las compara
+// normalizarHashtag).
+const PALABRAS_VACIAS = new Set([
+  'de',
+  'la',
+  'el',
+  'los',
+  'las',
+  'del',
+  'en',
+  'y',
+  'a',
+  'para',
+  'con',
+  'por',
+  'un',
+  'una',
+  'que',
+]);
+
+// Quita las palabras vacías y las repetidas (sin distinguir mayúsculas ni
+// tildes). Una palabra con # nunca es vacía ni repite a la misma sin #: busca
+// solo en los hashtags. Si no queda nada que buscar («para», «el c»), devuelve
+// las palabras originales.
+function quitarPalabrasVacias(palabras) {
+  const vistas = new Set();
+  const utiles = palabras.filter((palabra) => {
+    const esHashtag = palabra.startsWith('#');
+    const normalizada = normalizarHashtag(palabra);
+    if (!esHashtag && PALABRAS_VACIAS.has(normalizada)) return false;
+
+    const clave = esHashtag ? `#${normalizada}` : normalizada;
+    if (vistas.has(clave)) return false;
+    vistas.add(clave);
+    return true;
+  });
+
+  const quedaAlgo = utiles.some(
+    (palabra) => normalizarHashtag(palabra).length >= BUSQUEDA_MIN,
+  );
+  return quedaAlgo ? utiles : palabras;
+}
+// ────────────────────────────────────────────────────────────────────────────────────────
+// Búsqueda por palabras de materiales, foro y anuncios: listados, guardados y
+// sus grupos de la búsqueda global. Cada palabra debe aparecer (AND): en el
+// texto que decide `buscarIdsPorTexto` o como comienzo de un hashtag, así no
+// hace falta escribir #. Una palabra con # busca solo en los hashtags. Las más
+// cortas que BUSQUEDA_MIN se ignoran y, si no queda ninguna, no hay resultados.
+// Hasta MAX_PALABRAS (cada palabra es una consulta), contadas después de
+// quitar las vacías y las repetidas: si no, «apuntes de la clase de cálculo»
+// gasta el tope antes de llegar a «cálculo».
 const MAX_PALABRAS = 5;
 
 async function aplicarBusquedaPorPalabras(where, busqueda, buscarIdsPorTexto) {
-  const palabras = (busqueda ?? '').trim().split(/\s+/).filter(Boolean);
+  const palabras = quitarPalabrasVacias(
+    (busqueda ?? '').trim().split(/\s+/).filter(Boolean),
+  );
   if (palabras.length === 0) return true;
 
   let aplicadas = 0;
