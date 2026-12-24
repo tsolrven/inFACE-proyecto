@@ -12,7 +12,7 @@ import {
 } from '../../shared/auth/permissions.js';
 import { notificarVarios } from '../../shared/notifications/notifications.service.js';
 import { hoyEnChile, filtroCargoVigente } from '../../shared/auth/cargos.js';
-import { normalizarNombreFlair } from './flairs.validation.js';
+import { MAX_FLAIRS, normalizarNombreFlair } from './flairs.validation.js';
 import {
   registrarAccionAdmin,
   TIPOS_ACCION_ADMIN,
@@ -65,13 +65,26 @@ async function crearFlair({ usuario, nombre, color }) {
   if (!carrera) throw new NotFoundError('Carrera');
 
   try {
-    const flair = await prisma.flair.create({
-      data: {
-        carrera_id: destino,
-        nombre,
-        nombre_normalizado: normalizarNombreFlair(nombre),
-        color,
-      },
+    const flair = await prisma.$transaction(async (tx) => {
+      // bloqueo por CARRERA (el mismo de fijarAnuncio): dos cargos creando a
+      // la vez no superan el tope. Se libera al terminar la transacción
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${destino}))`;
+
+      const cantidad = await tx.flair.count({ where: { carrera_id: destino } });
+      if (cantidad >= MAX_FLAIRS) {
+        throw new BadRequestError(
+          `Tu carrera ya tiene ${cantidad} flairs (el máximo es ${MAX_FLAIRS}): elimina uno para crear otro`,
+        );
+      }
+
+      return tx.flair.create({
+        data: {
+          carrera_id: destino,
+          nombre,
+          nombre_normalizado: normalizarNombreFlair(nombre),
+          color,
+        },
+      });
     });
     return formatearFlair(flair);
   } catch (err) {

@@ -14,3 +14,4 @@ export const ADJUNTOS_EXTENSIONES = [
 export const ADJUNTO_MAX_MB = 20; // multer.helper.js (backend)
 export const ADJUNTO_MAX_BYTES = ADJUNTO_MAX_MB * 1024 * 1024;
 export const FLAIR_NOMBRE_MAX = 30; // flairs.validation.js (NOMBRE_MAX)
+export const FLAIRS_MAX = 15; // flairs.validation.js (MAX_FLAIRS), por carrera

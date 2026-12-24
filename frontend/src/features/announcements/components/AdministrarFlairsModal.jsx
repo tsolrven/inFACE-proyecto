@@ -19,7 +19,10 @@ import {
   COLORES_FLAIR,
   clasesFlair,
 } from '@/features/announcements/utils/flairColors';
-import { FLAIR_NOMBRE_MAX } from '@/features/announcements/utils/limites';
+import {
+  FLAIR_NOMBRE_MAX,
+  FLAIRS_MAX,
+} from '@/features/announcements/utils/limites';
 import {
   puedeGestionarFlairs,
   puedeEliminarFlair,
@@ -76,6 +79,8 @@ export default function AdministrarFlairsModal({ carreraId, onClose }) {
     isPending,
     error: errorLista,
   } = useFlairs(carreraId);
+  const listaCargada = !isPending && !errorLista;
+  const topeAlcanzado = listaCargada && flairs.length >= FLAIRS_MAX;
   const crear = useCrearFlair();
   const actualizar = useActualizarFlair();
   const eliminar = useEliminarFlair();
@@ -169,7 +174,20 @@ export default function AdministrarFlairsModal({ carreraId, onClose }) {
             </p>
           )}
 
-          {puedeGestionar && (
+          {puedeGestionar && listaCargada && (
+            <p className='text-[11.5px] text-neutral-500'>
+              {flairs.length} de {FLAIRS_MAX} flairs
+            </p>
+          )}
+
+          {puedeGestionar && topeAlcanzado && (
+            <p className='rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2 text-[12.5px] text-amber-300'>
+              Llegaste al máximo de {FLAIRS_MAX} flairs. Elimina uno para crear
+              otro.
+            </p>
+          )}
+
+          {puedeGestionar && !topeAlcanzado && (
             <form
               onSubmit={handleCrear}
               className='flex flex-col gap-2.5 rounded-lg border border-white/[0.07] bg-white/[0.02] p-3'

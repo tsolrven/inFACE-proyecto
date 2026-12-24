@@ -1,6 +1,9 @@
 import { z } from 'zod';
 // ─────────────────────────────────────────────────────────────────────────────
 const NOMBRE_MAX = 30; // debe coincidir con Flair.nombre @db.VarChar(30)
+// Tope de flairs por carrera. Lo aplica crearFlair. Debe coincidir con
+// FLAIRS_MAX de frontend/features/announcements/utils/limites.js
+const MAX_FLAIRS = 15;
 
 // Paleta fija: se guarda la clave; el frontend la traduce a clases de Tailwind.
 // Debe coincidir con frontend/features/announcements/utils/flairColors.js
@@ -72,6 +75,7 @@ const listarFlairsQuerySchema = z.object({
 // ─────────────────────────────────────────────────────────────────────────────
 export {
   NOMBRE_MAX,
+  MAX_FLAIRS,
   COLORES_FLAIR,
   normalizarNombreFlair,
   crearFlairSchema,

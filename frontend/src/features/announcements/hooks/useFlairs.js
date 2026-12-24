@@ -32,7 +32,9 @@ export function useCrearFlair() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (payload) => crearFlair(payload),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['flair'] }),
+    // también si falla: otro cargo pudo crear flairs (tope o nombre repetido)
+    // y la lista guardada no lo muestra
+    onSettled: () => qc.invalidateQueries({ queryKey: ['flair'] }),
   });
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
