@@ -12,6 +12,10 @@ function recortar(texto) {
     : limpio;
 }
 
+// Aviso por campana de un comentario: al autor del comentario respondido y al
+// dueño de la publicación. El mensaje no copia el texto del comentario: se lee
+// en su enlace, donde siempre está la versión actual (editada, en cuarentena…).
+
 async function avisarComentario({
   actorId,
   comentarioId,
@@ -23,14 +27,10 @@ async function avisarComentario({
   respuesta,
   respuestaDelDueno = null,
 }) {
-  const [perfil, comentario, padre] = await Promise.all([
+  const [perfil, padre] = await Promise.all([
     prisma.perfil.findUnique({
       where: { usuario_id: actorId },
       select: { nombre_usuario: true },
-    }),
-    prisma.comentario.findUnique({
-      where: { id: comentarioId },
-      select: { contenido: true },
     }),
     padreId
       ? prisma.comentario.findUnique({
@@ -45,10 +45,8 @@ async function avisarComentario({
     : 'Alguien';
   const separador = ruta.includes('?') ? '&' : '?';
   const enlace = `${ruta}${separador}comentario=${comentarioId}`;
-  // un comentario puede ser solo una imagen: sin texto, se dice eso
-  const texto = recortar(comentario?.contenido);
   const mensaje = (verbo) =>
-    `${quien} ${verbo} «${recortar(nombreContenido)}»: ${texto ? `«${texto}»` : 'una imagen'}`;
+    `${quien} ${verbo} «${recortar(nombreContenido)}»`;
 
   const padreAutorId = padre?.autor_id ?? null;
 
@@ -78,9 +76,9 @@ async function avisarComentario({
 }
 
 // Borra los avisos de campana de esos comentarios: su enlace lleva
-// `comentario=<id>` (ver avisarComentario) y su mensaje copia el texto, que
-// no debe sobrevivir al comentario. Recibe `tx`: corre en la misma
-// transacción que el borrado.
+// `comentario=<id>` (ver avisarComentario) y no debe llevar a un comentario que
+// ya no existe. Los avisos antiguos, además, copian su texto. Recibe `tx`:
+// corre en la misma transacción que el borrado.
 async function borrarAvisosDeComentarios(tx, ids) {
   if (ids.length === 0) return;
   await tx.notificacion.deleteMany({
