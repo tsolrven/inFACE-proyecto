@@ -78,7 +78,10 @@ async function me(req, res, next) {
 // ────────────────────────────────────────────────────────────────────────────────────────
 async function aceptarTerminosController(req, res, next) {
   try {
-    const usuario = await aceptarTerminos(req.usuario.id);
+    const usuario = await aceptarTerminos(
+      req.usuario.id,
+      req.body.acepta_investigacion,
+    );
     return ApiResponse.success(res, usuario);
   } catch (err) {
     next(err);

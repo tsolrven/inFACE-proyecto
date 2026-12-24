@@ -175,6 +175,8 @@ const solicitarVerificacionSchema = z.object({
 
 const aceptarTerminosSchema = z.object({
   acepta_terminos: z.literal(true, { error: ERROR_MESSAGES.terminos.required }),
+  // solo se usa si nunca decidió (ver aceptarTerminos)
+  acepta_investigacion: z.boolean().optional().default(false),
 });
 // ─────────────────────────────────────────────────────────────────────────────
 const loginSchema = z.object({

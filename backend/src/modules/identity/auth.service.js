@@ -28,6 +28,16 @@ import { hoyEnChile, filtroCargoVigente } from '../../shared/auth/cargos.js';
 import { determinarRolPorCorreo } from '../../shared/auth/rolCorreo.js';
 import { rolBase } from '../../shared/auth/permissions.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
+// Quien se registra con el formulario decide ahí (guarda términos y elección
+// juntos). Sin términos aceptados y sin fecha de consentimiento, nunca le
+// preguntaron.
+function nuncaDecidio(usuario) {
+  return (
+    usuario.terminos_version === null &&
+    usuario.consentimiento_investigacion_en === null
+  );
+}
+// ────────────────────────────────────────────────────────────────────────────────────────
 function formatearUsuario(usuario) {
   const carreras = usuario.usuario_carrera ?? [];
   return {
@@ -55,6 +65,9 @@ function formatearUsuario(usuario) {
       hasta: c.hasta,
     })),
     terminos_vigentes: usuario.terminos_version === VERSION_TERMINOS,
+    // nunca aceptó ningunos términos ni decidió sobre la investigación (p. ej.
+    // cuentas creadas por seed): la pantalla de términos le hace la pregunta
+    pedir_consentimiento_investigacion: nuncaDecidio(usuario),
   };
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
@@ -149,15 +162,26 @@ async function registrar({
   return formatearUsuario(usuario);
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
-// Aceptar una versión nueva de los términos. No toca el consentimiento de
-// investigación: es una decisión aparte, que se da al registrarse y se cambia en
-// Ajustes (cuentaAjustes.service.js).
-async function aceptarTerminos(id) {
+async function aceptarTerminos(id, aceptaInvestigacion = false) {
+  const actual = await prisma.usuario.findUnique({
+    where: { id },
+    select: { terminos_version: true, consentimiento_investigacion_en: true },
+  });
+  // la elección sobre la investigación solo se guarda si nunca decidió: al
+  // aceptar una versión nueva no se toca (antes se sobrescribía con la casilla
+  // sin marcar y se perdía el consentimiento)
+  const decide = nuncaDecidio(actual);
   await prisma.usuario.update({
     where: { id },
     data: {
       terminos_version: VERSION_TERMINOS,
       terminos_aceptados_en: new Date(),
+      ...(decide && {
+        consentimiento_investigacion: aceptaInvestigacion,
+        consentimiento_investigacion_en: aceptaInvestigacion
+          ? new Date()
+          : null,
+      }),
     },
   });
   return obtenerUsuarioActual(id);

@@ -7,7 +7,13 @@ export default function AcceptTerms() {
   const navigate = useNavigate();
   const setUsuario = useAuthStore((s) => s.actualizarUsuario);
   const logout = useAuthStore((s) => s.logout);
+  // solo a quien nunca decidió sobre la investigación (cuentas creadas sin
+  // pasar por el registro): al aceptar una versión nueva no se vuelve a pedir
+  const pedirInvestigacion = useAuthStore(
+    (s) => s.usuario?.pedir_consentimiento_investigacion === true,
+  );
   const [acepta, setAcepta] = useState(false);
+  const [investigacion, setInvestigacion] = useState(false);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
 
@@ -22,7 +28,10 @@ export default function AcceptTerms() {
     setLoading(true);
     setError(null);
     try {
-      const usuario = await aceptarTerminos({ acepta_terminos: true });
+      const usuario = await aceptarTerminos({
+        acepta_terminos: true,
+        ...(pedirInvestigacion && { acepta_investigacion: investigacion }),
+      });
       setUsuario(usuario);
       navigate('/', { replace: true });
     } catch (err) {
@@ -39,10 +48,14 @@ export default function AcceptTerms() {
         className='w-full max-w-md rounded-2xl border border-white/[0.07] bg-[#1E1E24] p-6'
       >
         <h1 className='text-[20px] font-bold text-neutral-50'>
-          Actualizamos nuestros términos
+          {pedirInvestigacion
+            ? 'Acepta nuestros términos'
+            : 'Actualizamos nuestros términos'}
         </h1>
         <p className='mt-2 text-[13px] text-neutral-500'>
-          Para seguir usando InFACE necesitamos que aceptes la versión vigente.
+          {pedirInvestigacion
+            ? 'Para usar InFACE necesitamos que aceptes los términos vigentes.'
+            : 'Para seguir usando InFACE necesitamos que aceptes la versión vigente.'}
         </p>
         {error && (
           <p className='mt-4 rounded-[10px] border border-red-500/30 bg-red-500/10 px-4 py-3 text-[12.5px] text-red-400'>
@@ -76,11 +89,30 @@ export default function AcceptTerms() {
             .
           </span>
         </label>
-        {/* el consentimiento de investigación es aparte: no se vuelve a pedir */}
-        <p className='mt-3 text-[12px] text-neutral-500'>
-          Tu elección sobre el uso de tu actividad para la investigación de la
-          tesis no cambia. Puedes revisarla en Ajustes.
-        </p>
+        {pedirInvestigacion ? (
+          <label className='mt-3 flex items-start gap-2.5 text-[12.5px] text-neutral-400'>
+            <input
+              type='checkbox'
+              checked={investigacion}
+              onChange={(e) => setInvestigacion(e.target.checked)}
+              className='mt-0.5'
+            />
+            <span>
+              <strong className='font-semibold text-neutral-200'>
+                Participar en la investigación (Opcional).
+              </strong>{' '}
+              Permito que mi actividad en el Match de proyectos se use, sin mi
+              nombre, para evaluar los algoritmos de recomendación de una tesis.
+              Puedes dejar esta casilla sin marcar y usar la plataforma igual.
+            </span>
+          </label>
+        ) : (
+          // ya decidió (al registrarse o antes): no se vuelve a pedir
+          <p className='mt-3 text-[12px] text-neutral-500'>
+            Tu elección sobre el uso de tu actividad para la investigación de la
+            tesis no cambia. Puedes revisarla en Ajustes.
+          </p>
+        )}
         <button
           type='submit'
           disabled={loading}
