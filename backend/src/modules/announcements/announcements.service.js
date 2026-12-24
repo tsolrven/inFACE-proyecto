@@ -200,7 +200,7 @@ async function exigirFlairDeLaCarrera(flair_id, carrera_id) {
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
 // Editar: solo el autor, mientras siga pudiendo publicar en la carrera del
-// anuncio (si le quitan el rol, pierde el control). El superadmin no edita.
+// anuncio (sin cargo vigente ya no edita). El superadmin no edita.
 function puedeEditarAnuncio(usuario, anuncio) {
   return (
     anuncio.autor_id === usuario.id &&
@@ -208,9 +208,10 @@ function puedeEditarAnuncio(usuario, anuncio) {
   );
 }
 
-// Eliminar: el superadmin (moderación) o quien puede editar.
+// Eliminar: el autor siempre, aunque ya no tenga el cargo, o el superadmin
+// (moderación).
 function puedeEliminarAnuncio(usuario, anuncio) {
-  return esStaff(usuario.rol) || puedeEditarAnuncio(usuario, anuncio);
+  return esStaff(usuario.rol) || anuncio.autor_id === usuario.id;
 }
 
 // Fijar o desfijar: cualquier cargo vigente de ESA carrera (no solo el autor:

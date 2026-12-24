@@ -1,4 +1,4 @@
-import { esStaff, tieneCargoEn } from '@/shared/auth/roles';
+import { esStaff, puedeEliminar, tieneCargoEn } from '@/shared/auth/roles';
 
 // Debe coincidir con puedePublicarAnuncioEn (backend, shared/auth/permissions.js):
 // cargo vigente (CEE o tutor) en esa carrera, y la carrera destino es siempre
@@ -21,10 +21,10 @@ export function puedeEditarAnuncio(usuario, anuncio) {
   );
 }
 
-// Debe coincidir con puedeEliminarAnuncio (backend): el superadmin
-// (moderación) o quien puede editar.
+// Debe coincidir con puedeEliminarAnuncio (backend): el autor siempre, aunque
+// ya no tenga el cargo, o el superadmin (moderación).
 export function puedeEliminarAnuncio(usuario, anuncio) {
-  return esStaff(usuario?.rol) || puedeEditarAnuncio(usuario, anuncio);
+  return puedeEliminar(usuario, anuncio.autor?.id);
 }
 
 // Crear, renombrar y cambiar el color de un flair: igual que publicar

@@ -27,7 +27,8 @@ const MENSAJE_ELIMINAR =
 /**
  * Menú ⋯ de un anuncio: guardar, editar, eliminar y reportar.
  * "Editar" lo decide puedeEditarAnuncio (solo el autor que conserva el permiso
- * de publicar). "Eliminar" lo decide puedeEliminarAnuncio (además, el superadmin).
+ * de publicar). "Eliminar" lo decide puedeEliminarAnuncio (el autor siempre,
+ * aunque ya no tenga el cargo, y el superadmin).
  */
 
 export default function AnuncioMenu({

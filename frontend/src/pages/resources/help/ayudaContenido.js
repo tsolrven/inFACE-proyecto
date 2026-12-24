@@ -334,7 +334,7 @@ const GRUPOS_CARGOS = [
         id: 'cargo-permisos',
         pregunta: '¿Qué puedo hacer con un cargo?',
         respuesta: [
-          'Publicar anuncios oficiales en tu carrera, editarlos y eliminarlos mientras el cargo esté vigente, y crear o editar las categorías de anuncios. Tus anuncios muestran la insignia de tu cargo.',
+          'Mientras esté vigente, publicar anuncios oficiales en tu carrera, editar los tuyos, y crear o editar las categorías de anuncios. Los anuncios que publicaste puedes eliminarlos siempre, aunque el cargo haya terminado. Tus anuncios muestran la insignia de tu cargo.',
           'Un cargo no da permisos de moderación: los reportes los revisan las administradoras.',
         ],
       },
@@ -392,7 +392,7 @@ const GRUPOS_CARGOS = [
         id: 'cargo-vencido',
         pregunta: '¿Qué pasa con mis anuncios cuando el cargo vence?',
         respuesta: [
-          'Siguen publicados, pero ya no puedes publicar nuevos, ni editar o eliminar los anteriores. Si necesitas retirar uno, escríbenos.',
+          'Siguen publicados. Ya no puedes publicar nuevos ni editar los anteriores, pero sí eliminarlos.',
         ],
       },
       {
