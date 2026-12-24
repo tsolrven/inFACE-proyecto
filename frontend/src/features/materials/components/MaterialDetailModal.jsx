@@ -176,10 +176,16 @@ export default function MaterialDetailModal() {
 
               <BotonCompartir {...compartirApunte(apunte)} />
 
-              <span className='ml-auto flex items-center gap-1'>
-                <i className='ti ti-download text-[13px]' />{' '}
-                {apunte.descargas ?? '—'} descargas
-              </span>
+              {/* suma las de cada archivo: sin archivos no aplica */}
+              {apunte.archivos?.length > 0 && (
+                <span className='ml-auto flex items-center gap-1'>
+                  <i className='ti ti-download text-[13px]' />{' '}
+                  {apunte.descargas ?? 0}{' '}
+                  {apunte.descargas === 1
+                    ? 'descarga de archivos'
+                    : 'descargas de archivos'}
+                </span>
+              )}
             </div>
           </div>
 

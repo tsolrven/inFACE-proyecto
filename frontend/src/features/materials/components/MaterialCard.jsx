@@ -206,7 +206,11 @@ export default function MaterialCard({
         {tieneArchivos && (
           <span className='flex items-center gap-1'>
             <i className='ti ti-download text-[14px]' />
-            {contar(apunte.descargas ?? 0, 'descarga', 'descargas')}
+            {contar(
+              apunte.descargas ?? 0,
+              'descarga de archivos',
+              'descargas de archivos',
+            )}
           </span>
         )}
 
