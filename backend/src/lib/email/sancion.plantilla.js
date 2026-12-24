@@ -1,3 +1,5 @@
+import { CORREOS_MODERADORES } from '../../modules/identity/moderadoras.constants.js';
+
 function escapar(texto) {
   return String(texto)
     .replace(/&/g, '&amp;')
@@ -16,7 +18,9 @@ function formatearFechaSancion(fecha) {
   return new Date(fecha).toLocaleString('es-CL', FORMATO_FECHA);
 }
 
-// Un bloque por tipo de sanción con correo (advertencia, restricción y suspensión).
+// Un bloque por tipo de sanción con correo (advertencia, restricción y
+// suspensión) y uno al levantar una suspensión. sinContacto: no lleva la línea
+// «Si crees que es un error…» (no hay nada que reclamar).
 const CONTENIDO = {
   advertencia: {
     asunto: 'Recibiste una advertencia en InFACE',
@@ -54,12 +58,15 @@ const CONTENIDO = {
     etiqueta: 'Suspensión revocada',
     color: '#22C55E',
     titulo: 'Tu cuenta fue reactivada',
+    sinContacto: true,
     intro:
       'El equipo de moderación de InFACE revocó la suspensión de tu cuenta.',
     cierre:
       'Ya puedes iniciar sesión y usar la plataforma con normalidad. Si las conductas que originaron la medida se repiten, podrían aplicarse nuevas sanciones. Puedes revisar las reglas de InFACE dentro de la plataforma.',
   },
 };
+
+const TEXTO_CONTACTO = 'Si crees que es un error, escribe a';
 
 // `motivo` lo escribe el superadmin: se escapa siempre, nunca va como HTML.
 function plantillaSancion({ tipo, motivo, hasta }) {
@@ -75,6 +82,17 @@ function plantillaSancion({ tipo, motivo, hasta }) {
   const terminoHtml = lineaTermino
     ? `<p style="margin:0 0 18px 0;font-size:14px;line-height:1.6;color:#E4E4E7;"><strong>${lineaTermino}</strong></p>`
     : '';
+
+  const enlacesContacto = CORREOS_MODERADORES.map(
+    (correo) =>
+      `<a href="mailto:${correo}" style="color:#EC4899;">${correo}</a>`,
+  ).join(' o ');
+  const contactoHtml = c.sinContacto
+    ? ''
+    : `<p style="margin:14px 0 0 0;font-size:13px;line-height:1.6;color:#A1A1AA;">${TEXTO_CONTACTO} ${enlacesContacto}.</p>`;
+  const contactoTexto = c.sinContacto
+    ? ''
+    : `\n\n${TEXTO_CONTACTO} ${CORREOS_MODERADORES.join(' o ')}.`;
 
   const html = `<!doctype html>
 <html lang="es">
@@ -103,6 +121,7 @@ function plantillaSancion({ tipo, motivo, hasta }) {
                         ${motivoHtml}
             ${terminoHtml}
             <p style="margin:0;font-size:13px;line-height:1.6;color:#71717A;">${c.cierre}</p>
+                        ${contactoHtml}
           </td></tr>
         </table>
       </td></tr>
@@ -112,7 +131,7 @@ function plantillaSancion({ tipo, motivo, hasta }) {
 </body>
 </html>`;
 
-  const texto = `${c.titulo}\n\n${c.intro}\n\n${motivo ? `${motivo}\n\n` : ''}${lineaTermino ? `${lineaTermino}\n\n` : ''}${c.cierre}`;
+  const texto = `${c.titulo}\n\n${c.intro}\n\n${motivo ? `${motivo}\n\n` : ''}${lineaTermino ? `${lineaTermino}\n\n` : ''}${c.cierre}${contactoTexto}`;
 
   return { asunto: c.asunto, html, texto };
 }
