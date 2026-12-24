@@ -7,6 +7,7 @@ import PanelResolucion from '@/features/admin/components/PanelResolucion';
 import { useSolicitudAdmin } from '@/features/admin/hooks/useSolicitudesAdmin';
 import {
   ESTADO_UI,
+  ETIQUETA_TIPO,
   formatearFechaCargo,
   formatearFechaHora,
 } from '@/features/cargos';
@@ -19,6 +20,52 @@ function Seccion({ titulo, children }) {
       </h3>
       {children}
     </div>
+  );
+}
+
+// Quiénes tienen hoy ese cargo en la carrera. Solo informa. Con muchos (p. ej.
+// tutores) la lista se desplaza sola, sin alejar los botones de resolver.
+function CargosVigentes({ cargos, solicitanteId }) {
+  if (cargos.length === 0) {
+    return (
+      <p className='text-[12.5px] text-neutral-500'>
+        Nadie tiene este cargo en la carrera.
+      </p>
+    );
+  }
+  return (
+    <ul className='flex max-h-[180px] flex-col gap-1.5 overflow-y-auto'>
+      {cargos.map((c) => (
+        <li
+          key={c.usuario_id}
+          className='rounded-md border border-white/[0.07] bg-white/[0.03] px-2.5 py-1.5'
+        >
+          <div className='flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12.5px]'>
+            <a
+              href={`/admin/usuarios/${c.usuario_id}`}
+              target='_blank'
+              rel='noopener noreferrer'
+              className='min-w-0 break-words text-neutral-200 hover:underline'
+            >
+              {c.nombre_completo || c.nombre_usuario || 'Usuario'}
+              {c.nombre_completo && c.nombre_usuario && (
+                <span className='text-neutral-500'> · @{c.nombre_usuario}</span>
+              )}
+            </a>
+            {c.usuario_id === solicitanteId && (
+              <span className='rounded-full bg-pink-500/10 px-2 py-0.5 text-[10.5px] font-semibold text-pink-400'>
+                Solicitante
+              </span>
+            )}
+          </div>
+          <p className='mt-0.5 text-[11.5px] text-neutral-500'>
+            Hasta el {formatearFechaCargo(c.hasta)}
+            {c.renovado_hasta &&
+              ` · renovado hasta el ${formatearFechaCargo(c.renovado_hasta)}`}
+          </p>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -127,6 +174,17 @@ export default function SolicitudDetalle({ id, onTerminar }) {
             )}
           </Seccion>
 
+          {s.cargos_vigentes && (
+            <Seccion
+              titulo={`Cargos vigentes de ${ETIQUETA_TIPO[s.tipo] ?? s.tipo} en esta carrera (${s.cargos_vigentes.length})`}
+            >
+              <CargosVigentes
+                cargos={s.cargos_vigentes}
+                solicitanteId={s.solicitante.id}
+              />
+            </Seccion>
+          )}
+          
           {s.vigencia_propuesta && (
             <Seccion titulo='Vigencia si se aprueba'>
               <p className='text-[13px] text-neutral-200'>

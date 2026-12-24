@@ -128,6 +128,39 @@ async function listarSolicitudesAdmin({ estado, pagina, limite, adminId }) {
   return { solicitudes, total };
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
+// Quiénes tienen hoy ese cargo en esa carrera y hasta cuándo, una fila por
+// persona (primero quien termina antes). `renovado_hasta`: si ya tiene aprobado
+// el período siguiente. Solo informa: no limita cuántos cargos se aprueban.
+async function listarCargosVigentes({ tipo, carrera_id }, hoy) {
+  const filas = await prisma.asignacionRol.findMany({
+    where: { tipo, carrera_id, revocada_en: null, hasta: { gte: hoy } },
+    // por persona: el período vigente antes que su renovación
+    orderBy: [{ hasta: 'asc' }, { id: 'asc' }],
+    select: {
+      desde: true,
+      hasta: true,
+      usuario: { select: SOLICITANTE_SELECT },
+    },
+  });
+
+  const porUsuario = new Map();
+  for (const { desde, hasta, usuario } of filas) {
+    const cargo = porUsuario.get(usuario.id);
+    if (cargo) {
+      cargo.renovado_hasta = hasta;
+    } else if (desde <= hoy) {
+      porUsuario.set(usuario.id, {
+        usuario_id: usuario.id,
+        nombre_usuario: usuario.perfil?.nombre_usuario ?? null,
+        nombre_completo: usuario.perfil?.nombre_completo ?? null,
+        hasta,
+        renovado_hasta: null,
+      });
+    }
+  }
+  return [...porUsuario.values()];
+}
+// ────────────────────────────────────────────────────────────────────────────────────────
 async function obtenerSolicitudAdmin(id, adminId) {
   const s = await prisma.solicitudRol.findUnique({
     where: { id },
@@ -150,6 +183,13 @@ async function obtenerSolicitudAdmin(id, adminId) {
       ? await calcularVigencia(prisma, s, hoyEnChile())
       : null;
 
+  // igual que la vigencia: en una ya resuelta mostraría los cargos de hoy, no
+  // los que había al decidir
+  const cargos_vigentes =
+    s.estado === ESTADOS_SOLICITUD.PENDIENTE
+      ? await listarCargosVigentes(s, hoyEnChile())
+      : null;
+
   // mientras se pueda aprobar: si tiene sanciones con efecto vigentes (solo
   // su término; el motivo está en la ficha)
   let sanciones_vigentes = null;
@@ -169,6 +209,7 @@ async function obtenerSolicitudAdmin(id, adminId) {
     cantidad_respaldos: archivos.length,
     archivos,
     vigencia_propuesta,
+    cargos_vigentes,
     sanciones_vigentes,
   };
 }
