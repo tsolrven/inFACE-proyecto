@@ -1,22 +1,30 @@
 import { useAuthStore } from '@/shared/auth/authStore';
-import { puedeEscribir } from '@/shared/auth/roles';
 import { useVotar } from '@/shared/post/votes/useVotar';
+import { puedeMarcarEnterado } from '@/features/announcements/utils/permisos';
 
 // "Enterado" = el voto positivo del anuncio (el backend no acepta negativos).
-// Volver a pulsarlo quita la confirmación (el voto se alterna).
+// Volver a pulsarlo quita la confirmación (el voto se alterna). Solo lo marca la
+// carrera del anuncio: los demás ven el contador desactivado, salvo quien ya lo
+// había marcado, que puede quitarlo.
 export default function BotonEnterado({ anuncio }) {
   const votarMut = useVotar('anuncio');
-  // el superadmin no vota (VotePill sigue la misma regla)
-  const puedeConfirmar = useAuthStore((s) => puedeEscribir(s.usuario));
+  const esSuCarrera = useAuthStore((s) =>
+    puedeMarcarEnterado(s.usuario, anuncio),
+  );
   const enterado = anuncio.mi_voto === 'up';
+  const titulo = enterado
+    ? 'Quitar confirmación'
+    : esSuCarrera
+      ? 'Confirma que leíste este anuncio'
+      : 'Solo para quienes pertenecen a la carrera del anuncio';
   const total = anuncio.votos_neto ?? 0;
 
   return (
     <button
       type='button'
-      disabled={!puedeConfirmar}
+      disabled={!esSuCarrera && !enterado}
       aria-pressed={enterado}
-      title={enterado ? 'Quitar confirmación' : 'Confirma que leíste este anuncio'}
+      title={titulo}
       onClick={(e) => {
         e.stopPropagation();
         votarMut.mutate({ id: anuncio.id, tipo: 'up' });

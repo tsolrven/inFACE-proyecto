@@ -6,12 +6,37 @@ import {
   notificarInteraccion,
   obtenerEntradaRegistro
 } from '../content/contentRegistry.js';
-import { BadRequestError } from '../../errors/appError.js';
+import { BadRequestError, ForbiddenError } from '../../errors/appError.js';
 import { revisarCuarentena } from '../moderation/reportesOcultos.js';
+// ────────────────────────────────────────────────────────────────────────────────────────
+// Contenido que solo vota su carrera (votaSoloSuCarrera en el registry: los
+// anuncios). Quien no tiene carrera (personal institucional) no pasa.
+async function exigirCarreraParaVotar(tx, tipo_contenido, id, carrera_id) {
+  const { votaSoloSuCarrera, modelName } =
+    obtenerEntradaRegistro(tipo_contenido);
+  if (!votaSoloSuCarrera) return;
+
+  const contenido = await tx[modelName].findUnique({
+    where: { id },
+    select: { carrera_id: true },
+  });
+  if (!carrera_id || contenido?.carrera_id !== carrera_id) {
+    throw new ForbiddenError(
+      'Solo quienes pertenecen a la carrera del anuncio pueden marcarlo como enterado',
+    );
+  }
+}
 // ────────────────────────────────────────────────────────────────────────────────────────
 // Devuelve el estado final tras votar: { mensaje, votos_neto, mi_voto }.
 // El cliente muestra esto tal cual; no tiene que calcular nada.
-async function votar({ usuario_id, rol, contenido_id, tipo_contenido, tipo }) {
+async function votar({
+  usuario_id,
+  rol,
+  carrera_id,
+  contenido_id,
+  tipo_contenido,
+  tipo,
+}) {
   if (
     tipo === 'down' &&
     obtenerEntradaRegistro(tipo_contenido)?.soloVotosPositivos
@@ -66,6 +91,13 @@ async function votar({ usuario_id, rol, contenido_id, tipo_contenido, tipo }) {
         miVoto = tipo;
       }
     } else {
+      // solo al votar: quien ya lo había hecho desde otra carrera puede quitarlo
+      await exigirCarreraParaVotar(
+        tx,
+        tipo_contenido,
+        contenido_id,
+        carrera_id,
+      );
       await tx.voto.create({
         data: { usuario_id, tipo_contenido, contenido_id, tipo },
       });

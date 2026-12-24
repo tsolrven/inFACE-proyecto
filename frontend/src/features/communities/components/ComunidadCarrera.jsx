@@ -123,7 +123,7 @@ export default function ComunidadCarrera({ codigo }) {
   const avisoComunidad = esDocente
     ? 'Como docente puedes publicar en el foro y el repositorio de todas las carreras. Los anuncios oficiales los publican el CEE y los tutores.'
     : !esPropia
-      ? 'Esta no es tu carrera: puedes leer, comentar y votar, pero publicar solo está disponible en tu propia carrera.'
+      ? 'Esta no es tu carrera: puedes leer, comentar y votar, pero publicar solo está disponible en tu propia carrera. En los anuncios, «Enterado» es solo para esa carrera.'
       : null;
 
   return (

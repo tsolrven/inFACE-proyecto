@@ -44,3 +44,12 @@ export function puedeEliminarFlair(usuario, carreraId) {
 export function puedeFijarAnuncio(usuario, anuncio) {
   return puedeCrearAnuncio(usuario, anuncio?.carrera?.id);
 }
+
+// "Enterado" es solo para la carrera del anuncio; el personal institucional no
+// tiene carrera. Debe coincidir con exigirCarreraParaVotar (backend,
+// votes.service.js). Quitar uno ya marcado siempre se puede.
+export function puedeMarcarEnterado(usuario, anuncio) {
+  return (
+    !!usuario?.carrera_id && usuario.carrera_id === anuncio?.carrera?.id
+  );
+}

@@ -72,6 +72,9 @@ const CONTENT_REGISTRY = {
     // los anuncios no se votan en contra: el voto es "Enterado" (confirmación
     // de lectura). Lo aplica votes.service
     soloVotosPositivos: true,
+    // "Enterado" es solo para la carrera del anuncio (usa su `carrera_id`).
+    // Lo aplica votes.service; comentar sigue abierto a todas las carreras
+    votaSoloSuCarrera: true,
     // información oficial: varios reportes no lo ocultan. En la cola de
     // moderación aparece como prioritario (reports.moderation.service)
     sinCuarentena: true,

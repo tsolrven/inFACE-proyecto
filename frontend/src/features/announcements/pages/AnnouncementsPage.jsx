@@ -17,7 +17,7 @@ import { MODULOS, bannerDeModulo } from '@/shared/config/modulos';
 const rules = [
   'Los anuncios oficiales los publican el CEE y los tutores de cada carrera.',
   'Aquí ves los anuncios de tu carrera; los de otras carreras están en su comunidad.',
-  'Puedes comentar y votar en los anuncios de cualquier carrera.',
+  'Puedes comentar en los anuncios de cualquier carrera; «Enterado» es solo para los de la tuya.',
   'Revisa los PDF e imágenes adjuntos: a veces traen la información completa.',
   'Si ves un anuncio que incumple las normas, repórtalo.',
 ];
