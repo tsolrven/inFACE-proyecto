@@ -40,8 +40,10 @@ import {
 } from '../../shared/search/busqueda.helper.js';
 import { notificarReportesCerrados } from '../../shared/moderation/reports.notifications.js';
 import { avisarComentario } from '../../shared/notifications/notificarComentario.js';
+import { notificarVarios } from '../../shared/notifications/notifications.service.js';
 import {
   excluirReportados,
+  idsEnCuarentena,
   marcarCuarentena,
 } from '../../shared/moderation/reportesOcultos.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
@@ -305,10 +307,77 @@ async function borrarAvisoAceptada(tx, hilo_id) {
   });
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
+// Aviso a quienes guardaron el hilo. Usa el mismo tipo y enlace que el del autor
+// de la respuesta: borrarAvisoAceptada (y el borrado del comentario) se llevan
+// los dos. No les llega a quienes reportaron el hilo o la respuesta, ni a nadie
+// si alguno está en cuarentena. Se llama después del commit y no lanza: si el
+// aviso falla, la respuesta queda aceptada igual.
+async function avisarAGuardados({
+  hilo_id,
+  comentario_id,
+  titulo,
+  autor_id,
+  autor_respuesta_id,
+}) {
+  try {
+    const [hilosOcultos, comentariosOcultos] = await Promise.all([
+      idsEnCuarentena('hilo'),
+      idsEnCuarentena('comentario'),
+    ]);
+    if (
+      hilosOcultos.includes(hilo_id) ||
+      comentariosOcultos.includes(comentario_id)
+    ) {
+      return;
+    }
+
+    const [guardados, reportes] = await Promise.all([
+      prisma.guardado.findMany({
+        where: {
+          tipo_contenido: 'hilo',
+          contenido_id: hilo_id,
+          usuario: { esta_activo: true, anonimizado_en: null },
+        },
+        select: { usuario_id: true },
+      }),
+      prisma.reporte.findMany({
+        where: {
+          OR: [
+            { tipo_contenido: 'hilo', contenido_id: hilo_id },
+            { tipo_contenido: 'comentario', contenido_id: comentario_id },
+          ],
+        },
+        select: { reportado_por: true },
+      }),
+    ]);
+    // el autor de la respuesta ya recibe su propio aviso
+    const excluidos = new Set([
+      autor_respuesta_id,
+      ...reportes.map((r) => r.reportado_por),
+    ]);
+
+    await notificarVarios({
+      usuarioIds: guardados
+        .map((g) => g.usuario_id)
+        .filter((id) => !excluidos.has(id)),
+      actorId: autor_id,
+      tipo: TIPO_AVISO_ACEPTADA,
+      titulo: 'Un hilo que guardaste tiene respuesta aceptada',
+      mensaje: `En el hilo «${titulo}».`,
+      enlace: `/foro-por-ramos/${hilo_id}?comentario=${comentario_id}`,
+    });
+  } catch (error) {
+    logger.error('No se pudo avisar a quienes guardaron el hilo', {
+      hilo_id,
+      error: error.message,
+    });
+  }
+}
+// ────────────────────────────────────────────────────────────────────────────────────────
 // Solo el autor del hilo acepta o desmarca (ni el superadmin, igual que la política
 // de que staff solo elimina). Aceptar otra respuesta reemplaza la anterior.
 async function aceptarRespuesta(hilo_id, comentario_id, usuario_id) {
-  return prisma.$transaction(async (tx) => {
+  const aviso = await prisma.$transaction(async (tx) => {
     const hilo = await tx.hilo.findUnique({
       where: { id: hilo_id },
       select: {
@@ -370,8 +439,17 @@ async function aceptarRespuesta(hilo_id, comentario_id, usuario_id) {
       });
     }
 
-    return { respuesta_aceptada_id: comentario_id, resuelto: true };
+    return { titulo: hilo.titulo, autor_respuesta_id: comentario.autor_id };
   });
+
+  await avisarAGuardados({
+    hilo_id,
+    comentario_id,
+    autor_id: usuario_id,
+    ...aviso,
+  });
+
+  return { respuesta_aceptada_id: comentario_id, resuelto: true };
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
 async function desmarcarRespuestaAceptada(hilo_id, usuario_id) {
