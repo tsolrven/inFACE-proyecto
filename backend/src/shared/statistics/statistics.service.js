@@ -4,10 +4,14 @@ import { obtenerConfigEstadisticas } from '../content/contentRegistry.js';
 import { idsEnCuarentena } from '../moderation/reportesOcultos.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
 const TOP_LIMITE = 5;
+const TOP_DIAS = 120; // aprox. un semestre
 const TAGS_LIMITE = 10;
 // ────────────────────────────────────────────────────────────────────────────────────────
 // Suma los votos_neto que recibió cada usuario en sus publicaciones de este
-// módulo + sus comentarios en ellas, solo dentro de la carrera indicada.
+// módulo + sus comentarios en ellas, solo dentro de la carrera indicada y en lo
+// publicado en los últimos TOP_DIAS. Un comentario reciente suma aunque la
+// publicación sea antigua. Las cuentas anonimizadas o desactivadas (eliminación
+// pendiente) no ocupan puesto.
 async function obtenerTopColaboradores(tipo_contenido, carrera_id) {
   const config = obtenerConfigEstadisticas(tipo_contenido);
   if (!config.topColaboradores) {
@@ -31,10 +35,18 @@ async function obtenerTopColaboradores(tipo_contenido, carrera_id) {
   const ids = publicaciones.map((p) => p.id).filter((id) => !ocultas.has(id));
   if (ids.length === 0) return [];
 
+
+  const desde = new Date();
+  desde.setDate(desde.getDate() - TOP_DIAS);
+  const vigente = {
+    creado_en: { gte: desde },
+    autor: { esta_activo: true, anonimizado_en: null },
+  };
+
   const [porPublicaciones, porComentarios] = await Promise.all([
     config.modelo.groupBy({
       by: ['autor_id'],
-      where: { id: { in: ids } },
+      where: { id: { in: ids }, ...vigente },
       _sum: { votos_neto: true },
     }),
     prisma.comentario.groupBy({
@@ -43,6 +55,7 @@ async function obtenerTopColaboradores(tipo_contenido, carrera_id) {
         tipo_contenido,
         contenido_id: { in: ids },
         eliminado: false,
+        ...vigente,
         ...(comentariosEnCuarentena.length > 0 && {
           id: { notIn: comentariosEnCuarentena },
         }),
