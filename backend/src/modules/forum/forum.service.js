@@ -40,7 +40,10 @@ import {
 } from '../../shared/search/busqueda.helper.js';
 import { notificarReportesCerrados } from '../../shared/moderation/reports.notifications.js';
 import { avisarComentario } from '../../shared/notifications/notificarComentario.js';
-import { excluirReportados } from '../../shared/moderation/reportesOcultos.js';
+import {
+  excluirReportados,
+  marcarCuarentena,
+} from '../../shared/moderation/reportesOcultos.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
 // En las listas el contenido viaja recortado (hasta 20 hilos x 10000 caracteres
 // pesarían demasiado); el detalle lo trae completo.
@@ -110,6 +113,7 @@ async function listarHilos({
   pagina = 1,
   limite = 20,
   usuario_id,
+  rol,
   carrera_id,
   alcance = 'carrera',
 }) {
@@ -128,7 +132,9 @@ async function listarHilos({
   if (estado === 'sin_resolver') where.respuesta_aceptada_id = null;
 
   // lo que este usuario reportó no le aparece (los demás lo siguen viendo)
-  await excluirReportados(where, usuario_id, 'hilo');
+  const cuarentena = await excluirReportados(where, usuario_id, 'hilo', {
+    incluirCuarentena: esStaff(rol),
+  });
 
   // barra de búsqueda: cada palabra, en el texto o como comienzo de un
   // hashtag (con # solo hashtag). En AND: no pisa el filtro ?hashtag=.
@@ -159,7 +165,10 @@ async function listarHilos({
   ]);
 
   return {
-    hilos: await formatearHilos(hilos, usuario_id, { extracto: true }),
+    hilos: marcarCuarentena(
+      await formatearHilos(hilos, usuario_id, { extracto: true }),
+      cuarentena,
+    ),
     total,
   };
 }

@@ -101,6 +101,7 @@ export default function ObraMenu({
           onClose={() => setReportando(false)}
           tipoContenido='obra'
           contenidoId={obra.id}
+          onReportado={onEliminado}
         />
       )}
     </div>

@@ -50,6 +50,7 @@ import BotonCompartir from '@/shared/post/share/BotonCompartir';
 import { compartirProyecto } from '@/features/project-match/utils/compartir';
 import ConDescripcion from '@/shared/components/ConDescripcion';
 import { coincideProyecto } from '@/features/project-match/utils/busqueda';
+import ChipCuarentena from '@/shared/moderation/ChipCuarentena';
 import RightPanel from '@/shared/components/layout/RightPanel';
 import RpCard from '@/shared/components/layout/RpCard';
 import RpRules from '@/shared/components/layout/RpRules';
@@ -248,7 +249,15 @@ export default function MatchProyectos() {
       });
       return;
     }
-    navigate(-1);
+    // si se entró directo por un enlace no hay página anterior a la cual volver
+    if (window.history.state?.idx > 0) navigate(-1);
+    else navigate('/match-proyectos', { replace: true });
+  }
+
+  // lo reportado deja de aparecerle: se recargan las pestañas y se cierra
+  function handleReportado() {
+    window.dispatchEvent(new Event('inface:mis-proyectos-actualizados'));
+    handleVolverDetalle();
   }
 
   function handleCerrarIntegrantes() {
@@ -457,6 +466,7 @@ export default function MatchProyectos() {
               onSalir={() => setConfirmSalir(proyectoDetalle)}
               puedePostular={proyectoDetalle.estado === 'abierto'}
               onVolver={handleVolverDetalle}
+              onReportado={handleReportado}
               onPostular={handlePostular}
               onEditar={() => setModalCrear(proyectoDetalle)}
               onEliminar={() => handleEliminarDesdeDetalle(proyectoDetalle)}
@@ -1259,6 +1269,7 @@ function TarjetaProyectoBase({
         {/* meta: modalidad · creador · tiempo */}
         <div className='mb-2.5 flex flex-wrap items-center gap-1.5 text-[11.5px] text-neutral-500'>
           <ModalidadChip modalidad={p.modalidad} />
+          {p.en_cuarentena && <ChipCuarentena />}
           <span>·</span>
           <Link
             to={`/perfil/usuario/${p.creador?.nombre_usuario}`}

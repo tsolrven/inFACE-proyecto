@@ -15,6 +15,7 @@ import ObraMenu from '@/features/creative-space/components/ObraMenu';
 import { TIPO_POR_ID } from '@/features/creative-space/utils/tipos';
 import { parsearEnlace } from '@/features/creative-space/utils/embed';
 import { rutas } from '@/features/creative-space/utils/espacios';
+import ChipCuarentena from '@/shared/moderation/ChipCuarentena';
 
 function Resumen({ obra }) {
   const audios = (obra.archivos ?? []).filter((a) =>
@@ -127,6 +128,7 @@ export default function ObraCard({ obra, enGuardados = false }) {
             </span>
           )}
           {obra.borrador && <InsigniaBorrador />}
+          {obra.en_cuarentena && <ChipCuarentena />}
           <span className='text-[11.5px] text-neutral-600'>
             por{' '}
             <Link

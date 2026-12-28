@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import ImagenObra from '@/features/creative-space/components/ImagenObra';
 import { parsearEnlace } from '@/features/creative-space/utils/embed';
 import { rutas } from '@/features/creative-space/utils/espacios';
+import ChipCuarentena from '@/shared/moderation/ChipCuarentena';
 
 export default function MusicaTile({ obra }) {
   const navigate = useNavigate();
@@ -38,6 +39,9 @@ export default function MusicaTile({ obra }) {
         )}
       </ImagenObra>
       {obra.borrador && <InsigniaBorrador className='mt-1.5 self-start' />}
+      {obra.en_cuarentena && (
+        <ChipCuarentena className='mt-1.5 self-start' />
+      )}
       <div className='mt-1.5 truncate text-[13px] font-semibold text-neutral-100 group-hover:text-pink-400'>
         {obra.titulo}
       </div>

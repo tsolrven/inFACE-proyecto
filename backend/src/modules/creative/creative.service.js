@@ -36,6 +36,7 @@ import {
 } from '../../shared/hashtags/hashtags.service.js';
 import {
   excluirReportados,
+  marcarCuarentena,
   idsReportadosPor,
   idsEnCuarentena,
 } from '../../shared/moderation/reportesOcultos.js';
@@ -183,6 +184,7 @@ async function listarObras({
   pagina = 1,
   limite = 20,
   usuario_id,
+  rol,
 }) {
   const where = { AND: [] };
   if (tipo?.length) where.AND.push({ tipo: { in: tipo } });
@@ -205,7 +207,9 @@ async function listarObras({
   );
   if (!hayResultados) return { obras: [], total: 0 };
 
-  await excluirReportados(where, usuario_id, 'obra');
+  const cuarentena = await excluirReportados(where, usuario_id, 'obra', {
+    incluirCuarentena: esStaff(rol),
+  });
 
   const orderBy =
     orden === 'populares'
@@ -224,7 +228,10 @@ async function listarObras({
   ]);
 
   return {
-    obras: await formatearObras(obras, usuario_id, { extracto: true }),
+    obras: marcarCuarentena(
+      await formatearObras(obras, usuario_id, { extracto: true }),
+      cuarentena,
+    ),
     total,
   };
 }

@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { formatearTiempoRelativo } from '@/shared/lib/formatRelativeTime';
 import ChipsAutor from '@/shared/post/ChipsAutor';
+import AvisoCuarentena from '@/shared/moderation/AvisoCuarentena';
+import ChipCuarentena from '@/shared/moderation/ChipCuarentena';
 import ReportModal from '@/shared/moderation/ReportModal';
 import EliminarModeracionModal from '@/shared/moderation/EliminarModeracionModal';
 import { useAuthStore } from '@/shared/auth/authStore';
@@ -146,6 +148,7 @@ export default function CommentItem({
               </Link>
             )}
             {!eliminado && <ChipsAutor autor={comentario.autor} />}
+            {!eliminado && comentario.oculto_para_otros && <ChipCuarentena />}
             {!eliminado &&
               destacado &&
               comentario.autor?.id === destacado.autorId && (
@@ -230,12 +233,7 @@ export default function CommentItem({
                     <GaleriaImagenes archivos={[comentario.imagen]} />
                   </div>
                 )}
-                {comentario.oculto_para_otros && (
-                  <p className='mb-1.5 flex items-center gap-1 text-[11.5px] text-orange-400'>
-                    <i className='ti ti-eye-off' />
-                    Oculto para la comunidad mientras moderación lo revisa.
-                  </p>
-                )}
+                {comentario.oculto_para_otros && <AvisoCuarentena comentario />}
                 <CommentActions
                   comentario={comentario}
                   acciones={acciones}

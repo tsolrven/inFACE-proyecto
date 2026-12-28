@@ -10,6 +10,7 @@ import {
 } from '@/features/home/components/SeccionInicio';
 import { useDudasInicio } from '@/features/home/hooks/useDudasInicio';
 import { MODULOS } from '@/shared/config/modulos';
+import ChipCuarentena from '@/shared/moderation/ChipCuarentena';
 
 // alcance: 'carrera' (la del usuario) o 'facultad' (docente: las 5 carreras)
 export default function PreviewDudas({
@@ -86,6 +87,7 @@ function MiniHiloCard({ hilo: h, conCarrera }) {
         >
           {h.ramo?.nombre}
         </span>
+        {h.en_cuarentena && <ChipCuarentena />}
       </div>
       <h3 className='line-clamp-2 text-[13px] font-semibold leading-snug text-neutral-100'>
         {h.titulo}

@@ -23,7 +23,10 @@ import {
 import { obtenerEnriquecimiento } from '../../shared/content/contentEnrichment.js';
 import { esStaff } from '../../shared/auth/permissions.js';
 import { AUTOR_PUBLICO_SELECT } from '../../shared/content/selects.js';
-import { excluirReportados } from '../../shared/moderation/reportesOcultos.js';
+import {
+  excluirReportados,
+  marcarCuarentena,
+} from '../../shared/moderation/reportesOcultos.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
 const EXTRACTO_MAX = 160;
 const INCLUDE = { vendedor: { select: AUTOR_PUBLICO_SELECT } };
@@ -96,6 +99,7 @@ async function listarProductos({
   pagina = 1,
   limite = 20,
   usuario_id,
+  rol,
 }) {
   const where = { AND: [] };
   if (solo_mios) where.AND.push({ vendedor_id: usuario_id });
@@ -114,7 +118,9 @@ async function listarProductos({
   }
 
   // lo que este usuario reportó no le aparece (los demás lo siguen viendo)
-  await excluirReportados(where, usuario_id, 'producto');
+  const cuarentena = await excluirReportados(where, usuario_id, 'producto', {
+    incluirCuarentena: esStaff(rol),
+  });
 
   const orderBy =
     orden === 'precio_asc'
@@ -135,9 +141,12 @@ async function listarProductos({
   ]);
 
   return {
-    productos: await formatearProductos(productos, usuario_id, {
-      extracto: true,
-    }),
+    productos: marcarCuarentena(
+      await formatearProductos(productos, usuario_id, {
+        extracto: true,
+      }),
+      cuarentena,
+    ),
     total,
   };
 }

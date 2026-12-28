@@ -4,6 +4,7 @@ import ImagenObra from '@/features/creative-space/components/ImagenObra';
 import PoemaTile from '@/features/creative-space/components/PoemaTile';
 import { TIPO_POR_ID } from '@/features/creative-space/utils/tipos';
 import { rutas } from '@/features/creative-space/utils/espacios';
+import ChipCuarentena from '@/shared/moderation/ChipCuarentena';
 
 export default function EscrituraTile({ obra }) {
   const navigate = useNavigate();
@@ -40,6 +41,9 @@ export default function EscrituraTile({ obra }) {
         </ImagenObra>
       )}
       {obra.borrador && <InsigniaBorrador className='mt-1.5 self-start' />}
+      {obra.en_cuarentena && (
+        <ChipCuarentena className='mt-1.5 self-start' />
+      )}
       <div className='mt-1.5 line-clamp-2 text-[13px] font-semibold text-neutral-100 group-hover:text-blue-400'>
         {obra.titulo}
       </div>

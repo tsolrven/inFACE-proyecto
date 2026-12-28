@@ -15,6 +15,7 @@ import {
   SkeletonCard,
 } from '@/features/home/components/SeccionInicio';
 import { useVistaPrevia } from '@/features/home/hooks/useVistaPrevia';
+import ChipCuarentena from '@/shared/moderation/ChipCuarentena';
 
 async function cargarProyectos() {
   const recomendados = await listarProyectosRecomendados({ limite: 3 });
@@ -103,6 +104,7 @@ function MiniProyectoCard({ proyecto: p }) {
         <div className='flex flex-wrap gap-1.5'>
           <ModalidadChip modalidad={p.modalidad} />
           <EstadoChip estado={p.estado} />
+          {p.en_cuarentena && <ChipCuarentena />}
         </div>
         {typeof pct === 'number' && (
           <span className='flex-shrink-0 rounded-full bg-pink-500/10 px-2 py-0.5 text-[11px] font-bold text-pink-400'>

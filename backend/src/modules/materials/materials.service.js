@@ -41,7 +41,10 @@ import {
 } from '../../shared/search/busqueda.helper.js';
 import { notificarReportesCerrados } from '../../shared/moderation/reports.notifications.js';
 import { avisarComentario } from '../../shared/notifications/notificarComentario.js';
-import { excluirReportados } from '../../shared/moderation/reportesOcultos.js';
+import {
+  excluirReportados,
+  marcarCuarentena,
+} from '../../shared/moderation/reportesOcultos.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
 // host github.com o un subdominio (gist.github.com), sin distinguir mayúsculas;
 // anclado para que "github.com.evil.com" o "notgithub.com" no coincidan.
@@ -188,6 +191,7 @@ async function listarApuntes({
   pagina = 1,
   limite = 20,
   usuario_id,
+  rol,
   carrera_id,
   alcance = 'carrera',
 }) {
@@ -205,7 +209,9 @@ async function listarApuntes({
   }
 
   // lo que este usuario reportó no le aparece (los demás lo siguen viendo)
-  await excluirReportados(where, usuario_id, 'apunte');
+  const cuarentena = await excluirReportados(where, usuario_id, 'apunte', {
+    incluirCuarentena: esStaff(rol),
+  });
   
   if (tipo_archivo) {
     const idsConEseTipo = await idsPorTipoArchivo(tipo_archivo);
@@ -246,7 +252,10 @@ async function listarApuntes({
   ]);
 
   return {
-    apuntes: await formatearApuntes(apuntes, usuario_id),
+    apuntes: marcarCuarentena(
+      await formatearApuntes(apuntes, usuario_id),
+      cuarentena,
+    ),
     total,
   };
 }

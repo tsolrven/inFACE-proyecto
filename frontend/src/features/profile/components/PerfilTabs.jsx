@@ -15,6 +15,7 @@ import PerfilMarketplace from '@/features/profile/components/PerfilMarketplace';
 import { useTotalObras } from '@/features/creative-space/hooks/useObras';
 import { useTotalProductos } from '@/features/marketplace/hooks/useProductos';
 import { MODULOS } from '@/shared/config/modulos';
+import ChipCuarentena from '@/shared/moderation/ChipCuarentena';
 
 const TABS = {
   materiales: {
@@ -221,6 +222,7 @@ function ProyectosTab({ creados, participa }) {
               <div className='mb-2 flex flex-wrap items-center gap-1.5'>
                 <EstadoChip estado={p.estado} />
                 <ModalidadChip modalidad={p.modalidad} />
+                {p.en_cuarentena && <ChipCuarentena />}
               </div>
               <div className='text-[13.5px] font-bold text-neutral-100'>
                 {p.titulo}

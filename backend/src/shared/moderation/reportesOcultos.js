@@ -17,7 +17,7 @@ import { ForbiddenError } from '../../errors/appError.js';
 // Personas distintas con un reporte pendiente que ponen un contenido en
 // cuarentena. Los perfiles nunca entran: una cuenta solo se sanciona a mano.
 // Los anuncios tampoco (sinCuarentena en el registry).
-const UMBRAL_CUARENTENA = 3;
+const UMBRAL_CUARENTENA = 2;
 
 // Ids de los contenidos de un tipo que el usuario reportó, en cualquier
 // estado: lo reportado no vuelve a mostrarse aunque el reporte se descarte o
@@ -67,10 +67,15 @@ async function idsOcultosPara(usuario_id, tipo_contenido) {
   return [...new Set([...reportados, ...cuarentena])];
 }
 
-// Suma al where de un listado la exclusión de lo reportado por el usuario y de
-// lo que está en cuarentena (su autor sí ve lo suyo). Va en el where (no se
-// filtra después) para que la paginación y el total sigan correctos.
-async function excluirReportados(where, usuario_id, tipo_contenido) {
+// incluirCuarentena (el staff, en los listados): no excluye la cuarentena.
+// Devuelve el Set de ids en cuarentena, para marcar los que sí se muestran
+// (marcarCuarentena).
+async function excluirReportados(
+  where,
+  usuario_id,
+  tipo_contenido,
+  { incluirCuarentena = false } = {},
+) {
   const [reportados, cuarentena] = await Promise.all([
     idsReportadosPor(usuario_id, tipo_contenido),
     idsEnCuarentena(tipo_contenido),
@@ -79,7 +84,7 @@ async function excluirReportados(where, usuario_id, tipo_contenido) {
   if (reportados.length > 0) {
     restringirWhere(where, { id: { notIn: reportados } });
   }
-  if (cuarentena.length > 0) {
+  if (cuarentena.length > 0 && !incluirCuarentena) {
     const { ownerField, participantesWhere } =
       obtenerEntradaRegistro(tipo_contenido);
     restringirWhere(
@@ -95,12 +100,18 @@ async function excluirReportados(where, usuario_id, tipo_contenido) {
         : { id: { notIn: cuarentena } },
     );
   }
+  return new Set(cuarentena);
+}
+
+// Agrega en_cuarentena a cada elemento de un listado. Quien lo recibe es
+// alguien que puede verlo: el staff, su autor o un participante.
+function marcarCuarentena(items, cuarentena) {
+  return items.map((i) => ({ ...i, en_cuarentena: cuarentena.has(i.id) }));
 }
 
 // Detalle (enlace directo) de algo en cuarentena. Va en el controlador, antes
-// de cargar el detalle. Devuelve true si quien mira es su autor o participa
-// (lo ve, con un aviso); el staff lo ve sin aviso (lo revisa en el panel); al
-// resto, 403.
+// de cargar el detalle. Devuelve true si quien mira puede verlo, con un aviso:
+// su autor, quien participa o el staff. Al resto, 403.
 // Si el contenido no existe no tiene reportes pendientes (se cierran al
 // eliminarlo): devuelve false y el servicio responde su 404 de siempre.
 async function revisarCuarentena(tipo_contenido, contenido_id, usuario) {
@@ -120,7 +131,7 @@ async function revisarCuarentena(tipo_contenido, contenido_id, usuario) {
   if (await esParticipante(tipo_contenido, contenido_id, usuario?.id)) {
     return true;
   }
-  if (esStaff(usuario?.rol)) return false;
+  if (esStaff(usuario?.rol)) return true;
 
   throw new ForbiddenError(
     'Este contenido está en revisión por moderación y no está disponible por ahora.',
@@ -178,5 +189,6 @@ export {
   idsOcultosPara,
   revisarCuarentena,
   excluirReportados,
+  marcarCuarentena,
   motivosOcultos,
 };

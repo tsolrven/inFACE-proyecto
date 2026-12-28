@@ -11,6 +11,7 @@ import {
 } from '@/features/home/components/SeccionInicio';
 import { useVistaPrevia } from '@/features/home/hooks/useVistaPrevia';
 import { MODULOS } from '@/shared/config/modulos';
+import ChipCuarentena from '@/shared/moderation/ChipCuarentena';
 
 // alcance: 'carrera' (la del usuario) o 'facultad' (docente: las 5 carreras)
 export default function PreviewMateriales({
@@ -99,6 +100,7 @@ function MiniApunteCard({ apunte: a, conCarrera }) {
           >
             {a.ramo?.nombre}
           </span>
+          {a.en_cuarentena && <ChipCuarentena />}
           <span className='text-[11px] text-neutral-600'>
             u/{a.autor?.nombre_usuario} · {formatearTiempoRelativo(a.creado_en)}
           </span>

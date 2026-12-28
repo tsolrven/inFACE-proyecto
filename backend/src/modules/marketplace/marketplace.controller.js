@@ -13,6 +13,7 @@ async function listar(req, res) {
   const { productos, total } = await listarProductos({
     ...req.query,
     usuario_id: req.usuario.id,
+    rol: req.usuario.rol,
   });
   return ApiResponse.paginated(res, productos, total, pagina, limite);
 }

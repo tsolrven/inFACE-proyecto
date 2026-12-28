@@ -25,11 +25,13 @@ const AVISO_OCULTAR = {
 const AVISO_OCULTAR_PUBLICACION =
   'Dejarás de ver esta publicación en tus listados de forma permanente, aunque el reporte se descarte.';
   
+// onReportado: se llama tras enviar el reporte (el detalle lo usa para cerrarse).
 export default function ReportModal({
   open,
   onClose,
   tipoContenido,
   contenidoId,
+  onReportado,
 }) {
   const [paso, setPaso] = useState('categorias');
   const [motivoSeleccionado, setMotivoSeleccionado] = useState(null);
@@ -81,8 +83,17 @@ export default function ReportModal({
       });
       mostrarToast(MENSAJE_ENVIADO[tipoContenido] ?? MENSAJE_PUBLICACION);
       // lo reportado deja de aparecerle: se recargan los listados de ese tipo
-      // (sus claves empiezan por el tipo), el Inicio y «Mis reportes»
-      qc.invalidateQueries({ queryKey: [tipoContenido] });
+      // (sus claves empiezan por el tipo), el Inicio y «Mis reportes». Menos el
+      // detalle de lo recién reportado, que se está cerrando: si este reporte lo
+      // puso en cuarentena, recargarlo mostraría el aviso de «en revisión». Un
+      // comentario se recarga completo, para que se oculte en la conversación.
+      const esSuDetalle = (consulta) =>
+        tipoContenido !== 'comentario' &&
+        consulta.queryKey.includes(contenidoId);
+      qc.invalidateQueries({
+        queryKey: [tipoContenido],
+        predicate: (consulta) => !esSuDetalle(consulta),
+      });
       qc.invalidateQueries({ queryKey: ['inicio'] });
       qc.invalidateQueries({ queryKey: ['guardados'] });
       qc.invalidateQueries({ queryKey: ['reporte'] });
@@ -91,6 +102,15 @@ export default function ReportModal({
         qc.invalidateQueries({ queryKey: ['obra', 'comentarios-parrafos'] });
       }
       resetYCerrar();
+      onReportado?.();
+      // ya cerrado, se olvida: si vuelve a entrar por enlace, se pide de nuevo
+      setTimeout(() => {
+        qc.removeQueries({
+          queryKey: [tipoContenido],
+          type: 'inactive',
+          predicate: esSuDetalle,
+        });
+      }, 300);
     } catch (err) {
       setError(
         err.message || 'No se pudo enviar el reporte. Intenta de nuevo.',

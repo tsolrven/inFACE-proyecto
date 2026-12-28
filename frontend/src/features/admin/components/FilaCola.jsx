@@ -1,4 +1,5 @@
 import { obtenerMotivo } from '@/shared/moderation/reportReasons';
+import ChipCuarentena from '@/shared/moderation/ChipCuarentena';
 import { formatearTiempoRelativo } from '@/shared/lib/formatRelativeTime';
 import {
   ETIQUETA_TIPO,
@@ -66,15 +67,7 @@ export default function FilaCola({ grupo, onAbrir }) {
               Prioritario
             </span>
           )}
-          {en_cuarentena && (
-            <span
-              title='Oculto para la comunidad hasta que cierres sus reportes'
-              className='flex items-center gap-1 rounded-full bg-orange-500/15 px-2 py-0.5 text-[10.5px] font-semibold text-orange-400 ring-1 ring-inset ring-orange-500/30'
-            >
-              <i className='ti ti-eye-off text-[12px]' />
-              En cuarentena
-            </span>
-          )}
+          {en_cuarentena && <ChipCuarentena />}
           {editado_despues && (
             <span
               title='El contenido cambió después de un reporte. El detalle muestra cómo estaba.'

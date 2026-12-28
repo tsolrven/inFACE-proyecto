@@ -141,6 +141,7 @@ export default function ApunteMenu({
           onClose={() => setReportando(false)}
           tipoContenido='apunte'
           contenidoId={apunte.id}
+          onReportado={onEliminado}
         />
       )}
     </div>

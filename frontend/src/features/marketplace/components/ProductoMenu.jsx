@@ -101,6 +101,7 @@ export default function ProductoMenu({
           onClose={() => setReportando(false)}
           tipoContenido='producto'
           contenidoId={producto.id}
+          onReportado={onEliminado}
         />
       )}
     </div>

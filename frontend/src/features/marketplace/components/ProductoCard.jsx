@@ -5,6 +5,7 @@ import EstadoInsignia from '@/features/marketplace/components/EstadoInsignia';
 import GuardarProductoButton from '@/features/marketplace/components/GuardarProductoButton';
 import QuitarGuardadoButton from '@/shared/post/bookmarks/QuitarGuardadoButton';
 import { formatearTiempoRelativo } from '@/shared/lib/formatRelativeTime';
+import ChipCuarentena from '@/shared/moderation/ChipCuarentena';
 import {
   CATEGORIA_POR_ID,
   CONDICION_POR_ID,
@@ -91,6 +92,9 @@ export default function ProductoCard({ producto, enGuardados = false }) {
       </div>
 
       <div className='flex flex-1 flex-col gap-1 p-3'>
+        {producto.en_cuarentena && (
+          <ChipCuarentena className='self-start' />
+        )}
         <p className='text-[16px] font-bold leading-tight text-neutral-100'>
           {textoPrecio(producto)}
         </p>

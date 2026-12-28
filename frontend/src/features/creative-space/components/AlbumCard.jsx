@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useEnPantalla } from '@/shared/hooks/useEnPantalla';
 import { useImagenAutenticada } from '@/shared/post/images/useImagenAutenticada';
 import { rutas } from '@/features/creative-space/utils/espacios';
+import ChipCuarentena from '@/shared/moderation/ChipCuarentena';
 
 export default function AlbumCard({ obra }) {
   const navigate = useNavigate();
@@ -48,6 +49,9 @@ export default function AlbumCard({ obra }) {
         )}
       </div>
       {obra.borrador && <InsigniaBorrador className='mt-1.5 self-start' />}
+      {obra.en_cuarentena && (
+        <ChipCuarentena className='mt-1.5 self-start' />
+      )}
       <div className='mt-1.5 truncate text-[13px] font-semibold text-neutral-100 group-hover:text-blue-400'>
         {obra.titulo}
       </div>

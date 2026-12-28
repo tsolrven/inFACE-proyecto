@@ -57,6 +57,7 @@ import {
 } from './recomendador.service.js';
 import {
   excluirReportados,
+  marcarCuarentena,
   idsOcultosPara,
 } from '../../shared/moderation/reportesOcultos.js';
 //──────────────────────────────────────────────────────────────────────────────
@@ -164,6 +165,7 @@ async function obtenerProyectos({
   pagina = 1,
   limite = 10,
   usuario_id,
+  rol,
 }) {
   const skip = (pagina - 1) * limite;
   const hoy = new Date();
@@ -218,7 +220,9 @@ async function obtenerProyectos({
   };
 
   // lo que este usuario reportó no le aparece (los demás lo siguen viendo)
-  await excluirReportados(where, usuario_id, 'proyecto');
+  const cuarentena = await excluirReportados(where, usuario_id, 'proyecto', {
+    incluirCuarentena: esStaff(rol),
+  });
 
   //* búsqueda por título, descripción, usuario o categoría (se suma al resto de filtros)
   const consulta = interpretarBusqueda(busqueda);
@@ -247,7 +251,7 @@ async function obtenerProyectos({
   );
 
   return {
-    datos,
+    datos: marcarCuarentena(datos, cuarentena),
     total,
     pagina,
     total_paginas: Math.ceil(total / limite),

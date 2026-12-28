@@ -9,6 +9,7 @@ import {
   SkeletonCard,
 } from '@/features/home/components/SeccionInicio';
 import { useVistaPrevia } from '@/features/home/hooks/useVistaPrevia';
+import ChipCuarentena from '@/shared/moderation/ChipCuarentena';
 
 async function cargarObras() {
   const { obras } = await listarObras({ limite: 4 });
@@ -78,6 +79,7 @@ function MiniObraCard({ obra: o }) {
       >
         <i className={`ti ${tipo?.icono ?? 'ti-palette'} text-[17px]`} />
       </div>
+      {o.en_cuarentena && <ChipCuarentena className='self-start' />}
       <h3 className='line-clamp-2 text-[13px] font-semibold leading-snug text-neutral-100 group-hover:text-violet-300'>
         {o.titulo}
       </h3>

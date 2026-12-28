@@ -12,6 +12,7 @@ import { extractoPlano } from '@/shared/markdown/extractoPlano';
 import { useRutaHashtag } from '@/shared/hooks/useRutaHashtag';
 import QuitarGuardadoButton from '@/shared/post/bookmarks/QuitarGuardadoButton';
 import ChipFiltrable from '@/shared/components/ChipFiltrable';
+import ChipCuarentena from '@/shared/moderation/ChipCuarentena';
 import { useForumFiltrosStore } from '@/features/forum/store/forumFiltrosStore';
 
 // Tarjeta horizontal: miniatura a la izquierda (si hay imágenes) y el
@@ -95,6 +96,7 @@ export default function HiloCard({
             >
               {hilo.ramo?.nombre}
             </ChipFiltrable>
+            {hilo.en_cuarentena && <ChipCuarentena />}
             {hilo.resuelto && (
               <ChipFiltrable
                 onFiltrar={

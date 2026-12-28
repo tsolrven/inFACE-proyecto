@@ -14,6 +14,7 @@ import { useRutaHashtag } from '@/shared/hooks/useRutaHashtag';
 import QuitarGuardadoButton from '@/shared/post/bookmarks/QuitarGuardadoButton';
 import { extractoPlano } from '@/shared/markdown/extractoPlano';
 import ChipFiltrable from '@/shared/components/ChipFiltrable';
+import ChipCuarentena from '@/shared/moderation/ChipCuarentena';
 import { useFiltrosStore } from '@/features/materials/store/filtrosStore';
 
 const contar = (n, singular, plural) =>
@@ -96,7 +97,7 @@ export default function MaterialCard({
         </div>
 
         <div className='min-w-0 flex-1'>
-          <div className='mb-1.5 pr-7'>
+          <div className='mb-1.5 flex flex-wrap items-center gap-1.5 pr-7'>
             <ChipFiltrable
               onFiltrar={
                 filtrable && apunte.ramo
@@ -110,6 +111,7 @@ export default function MaterialCard({
             >
               {apunte.ramo?.nombre}
             </ChipFiltrable>
+            {apunte.en_cuarentena && <ChipCuarentena />}
           </div>
 
           <h3 className='line-clamp-2 break-words text-[15px] font-bold leading-snug text-neutral-50'>

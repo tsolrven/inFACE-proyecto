@@ -104,6 +104,7 @@ export default function HiloMenu({
           onClose={() => setReportando(false)}
           tipoContenido='hilo'
           contenidoId={hilo.id}
+          onReportado={onEliminado}
         />
       )}
 

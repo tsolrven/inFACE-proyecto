@@ -66,6 +66,7 @@ export default function DetalleProyecto({
   fueRechazado = false,
   puedePostular,
   onVolver,
+  onReportado,
   onPostular,
   onEditar,
   onEliminar,
@@ -164,6 +165,7 @@ export default function DetalleProyecto({
               onClose={() => setReportando(false)}
               tipoContenido='proyecto'
               contenidoId={proyecto.id}
+              onReportado={onReportado}
             />
           )}
           {proyecto.en_cuarentena && <AvisoCuarentena />}

@@ -12,6 +12,7 @@ import {
   SkeletonCard,
 } from '@/features/home/components/SeccionInicio';
 import { useVistaPrevia } from '@/features/home/hooks/useVistaPrevia';
+import ChipCuarentena from '@/shared/moderation/ChipCuarentena';
 
 async function cargarProductos() {
   const { productos } = await listarProductos({ limite: 4 });
@@ -79,6 +80,7 @@ function MiniProductoCard({ producto: p }) {
           className={`ti ${categoria?.icono ?? 'ti-shopping-bag'} text-[17px] text-amber-400`}
         />
       </div>
+      {p.en_cuarentena && <ChipCuarentena className='self-start' />}
       <h3 className='line-clamp-2 text-[13px] font-semibold leading-snug text-neutral-100 group-hover:text-amber-300'>
         {p.titulo}
       </h3>

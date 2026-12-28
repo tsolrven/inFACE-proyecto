@@ -154,6 +154,7 @@ export default function AnuncioMenu({
           onClose={() => setReportando(false)}
           tipoContenido='anuncio'
           contenidoId={anuncio.id}
+          onReportado={onEliminado}
         />
       )}
 

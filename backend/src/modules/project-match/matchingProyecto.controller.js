@@ -65,6 +65,7 @@ async function listarController(req, res) {
     pagina: Number(pagina) || 1,
     limite: Number(limite) || 10,
     usuario_id: req.usuario?.id,
+    rol: req.usuario?.rol,
   });
 
   res.json({

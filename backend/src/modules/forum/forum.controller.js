@@ -34,6 +34,7 @@ async function listar(req, res, next) {
       pagina,
       limite,
       usuario_id: req.usuario.id,
+      rol: req.usuario.rol,
     });
     return ApiResponse.paginated(res, hilos, total, pagina, limite);
   } catch (err) {
