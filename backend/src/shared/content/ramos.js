@@ -4,7 +4,7 @@ import { ROLES } from '../auth/permissions.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
 // Se publica solo en ramos de la propia carrera (leer, comentar y votar es
 // libre). El docente no tiene carrera: publica en ramos de cualquiera.
-// La usan el foro (crear hilo) y materiales (crear y mover de ramo).
+// La usan el foro y materiales (crear y mover de ramo).
 async function exigirRamoDeSuCarrera(
   ramo_id,
   { carrera_id, rol_base },

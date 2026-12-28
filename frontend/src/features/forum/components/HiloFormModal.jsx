@@ -48,23 +48,21 @@ export default function HiloFormModal({
 
   // Valores con los que se abrió el formulario (se fijan una sola vez)
   const [original] = useState(() => ({
+    ramoId: hilo?.ramo?.id ?? ramoInicial ?? '',
     titulo: hilo?.titulo ?? '',
     contenido: (hilo?.contenido ?? '').trim(),
     hashtags: hilo?.hashtags ?? [],
     archivos: hilo?.archivos ?? [],
   }));
 
-  // El ramo solo se elige al crear
-  const { data: ramosPorSemestre } = useRamosCarrera(carreraId, {
-    enabled: !editando,
-  });
+  const { data: ramosPorSemestre } = useRamosCarrera(carreraId);
   const ramos = useMemo(
     () => Object.values(ramosPorSemestre ?? {}).flat(),
     [ramosPorSemestre],
   );
 
   const [titulo, setTitulo] = useState(original.titulo);
-  const [ramoId, setRamoId] = useState(ramoInicial ?? '');
+  const [ramoId, setRamoId] = useState(original.ramoId);
   const [contenido, setContenido] = useState(original.contenido);
   const [hashtagsTexto, setHashtagsTexto] = useState(
     original.hashtags.map((t) => `#${t}`).join(' '),
@@ -85,6 +83,7 @@ export default function HiloFormModal({
   const ramoValido = ramos.some((r) => r.id === ramoId);
   const enviando = crear.isPending || editar.isPending;
 
+  const ramoCambio = ramoId !== original.ramoId;
   const tituloCambio = titulo.trim() !== original.titulo;
   const contenidoCambio = contenido !== original.contenido;
   const hashtagsCambiaron =
@@ -93,7 +92,11 @@ export default function HiloFormModal({
   const archivosCambiaron = imagenes.hayCambios;
 
   const hayCambios = editando
-    ? tituloCambio || contenidoCambio || hashtagsCambiaron || archivosCambiaron
+    ? ramoCambio ||
+      tituloCambio ||
+      contenidoCambio ||
+      hashtagsCambiaron ||
+      archivosCambiaron
     : titulo.trim() !== '' ||
     contenido !== '' ||
     hashtagsTexto.trim() !== '' ||
@@ -149,6 +152,7 @@ export default function HiloFormModal({
 
       // Edición: solo viaja lo que cambió (el backend marca "editado" en cada PATCH)
       const payload = {};
+      if (ramoCambio) payload.ramo_id = ramoId;
       if (tituloCambio) payload.titulo = titulo.trim();
       if (contenidoCambio) payload.contenido = contenido;
       if (hashtagsCambiaron) payload.hashtags = hashtags;
@@ -204,24 +208,12 @@ export default function HiloFormModal({
           className='flex flex-col gap-3.5 p-5'
         >
           <Campo label='Ramo'>
-            {editando ? (
-              <>
-                <div
-                  className={`${inputClasses} cursor-not-allowed opacity-60`}
-                >
-                  {hilo.ramo?.nombre}
-                </div>
-                <p className='text-[11px] text-neutral-600'>
-                  El ramo no se puede cambiar una vez publicado.
-                </p>
-              </>
-            ) : (
-              <SelectorRamo
-                carreraId={carreraId}
-                value={ramoValido ? ramoId : ''}
-                onChange={setRamoId}
-              />
-            )}
+            <SelectorRamo
+              carreraId={carreraId}
+              value={editando || ramoValido ? ramoId : ''}
+              onChange={setRamoId}
+              nombreActual={hilo?.ramo?.nombre ?? null}
+            />
           </Campo>
 
           <Campo

@@ -46,9 +46,9 @@ const crearHiloSchema = z.object({
   hashtags: hashtagsSchema,
 });
 // ─────────────────────────────────────────────────────────────────────────────
-// El ramo no se puede cambiar: z.object descarta `ramo_id` si llega en el PATCH.
 const actualizarHiloSchema = z
   .object({
+    ramo_id: z.string().uuid(ERROR_MESSAGES.ramo.invalid).optional(),
     titulo: tituloSchema.optional(),
     contenido: contenidoSchema,
     hashtags: hashtagsSchema,

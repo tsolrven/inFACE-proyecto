@@ -73,7 +73,15 @@ async function crear(req, res, next) {
 // ────────────────────────────────────────────────────────────────────────────────────────
 async function actualizar(req, res, next) {
   try {
-    const hilo = await actualizarHilo(req.params.id, req.usuario.id, req.body);
+    const hilo = await actualizarHilo(
+      req.params.id,
+      {
+        usuario_id: req.usuario.id,
+        carrera_id: req.usuario.carrera_id,
+        rol_base: req.usuario.rol_base,
+      },
+      req.body,
+    );
     return ApiResponse.success(res, hilo);
   } catch (err) {
     next(err);

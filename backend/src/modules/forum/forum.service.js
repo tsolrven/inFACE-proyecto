@@ -59,7 +59,9 @@ const INCLUDE_HILO = {
       id: true,
       nombre: true,
       semestre: true,
-      ramo_carrera: { select: { carrera: { select: { codigo: true } } } },
+      ramo_carrera: {
+        select: { carrera_id: true, carrera: { select: { codigo: true } } },
+      },
     },
   },
   hashtags: INCLUDE_HASHTAGS,
@@ -239,7 +241,7 @@ async function crearHilo({
   };
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
-async function actualizarHilo(id, usuario_id, datos) {
+async function actualizarHilo(id, { usuario_id, carrera_id, rol_base }, datos) {
   const hilo = await prisma.hilo.findUnique({ where: { id } });
   if (!hilo) throw new NotFoundError('Hilo');
 
@@ -248,13 +250,24 @@ async function actualizarHilo(id, usuario_id, datos) {
     throw new ForbiddenError('Solo el autor puede editar este hilo');
   }
 
-  const { titulo, contenido, hashtags } = datos;
+  const { ramo_id, titulo, contenido, hashtags } = datos;
+
+  // mover de ramo sigue la misma regla que publicar (crearHilo)
+  if (ramo_id && ramo_id !== hilo.ramo_id) {
+    await exigirRamoDeSuCarrera(
+      ramo_id,
+      { carrera_id, rol_base },
+      'No puedes mover este hilo a un ramo de otra carrera',
+    );
+  }
+
   const hashtagsCreate = hashtags ? await resolverHashtags(hashtags) : null;
 
   const actualizado = await prisma.hilo.update({
     where: { id },
     data: {
       editado_en: new Date(),
+      ...(ramo_id && { ramo_id }),
       ...(titulo && { titulo }),
       ...(contenido !== undefined && { contenido }),
       ...(hashtagsCreate && {
@@ -529,6 +542,8 @@ function formatearHilo(
       nombre: hilo.ramo.nombre,
       semestre: hilo.ramo.semestre,
       carreras: hilo.ramo.ramo_carrera?.map((rc) => rc.carrera.codigo) ?? [],
+      // para el selector de ramo al editar (personal institucional)
+      carrera_ids: hilo.ramo.ramo_carrera?.map((rc) => rc.carrera_id) ?? [],
     },
     hashtags: nombresDeHashtags(hilo.hashtags),
     archivos: archivos.map(formatearArchivo),

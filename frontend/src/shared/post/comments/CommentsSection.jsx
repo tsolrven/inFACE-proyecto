@@ -22,6 +22,8 @@ import { TIPOS_SIN_IMAGEN } from '@/shared/post/comments/constants';
 // ancestros por encima, y el resaltado dura este tiempo.
 const ANCESTROS_VISIBLES = 2;
 const MS_RESALTADO = 4000;
+const CAJA_FIJADO =
+  'rounded-xl border border-emerald-400/25 bg-emerald-400/[0.04] p-3';
 
 /**
  * Props opcionales (el contenido que no las usa funciona como siempre):
@@ -177,6 +179,8 @@ export default function CommentsSection({
 
   // ── lista normal ──────────────────────────────────────────────────────────
   const raizFijada = fijado?.raiz ?? null;
+  // al entrar por el enlace del fijado también lleva su encabezado y su acción
+  const contextoEsFijado = !!raizFijada && raizFijada.id === inicioId;
   // el fijado se muestra arriba: no se repite en la lista normal
   const raices = (data?.raices ?? []).filter((r) => r.id !== raizFijada?.id);
 
@@ -253,15 +257,18 @@ export default function CommentsSection({
           )}
 
           {nodoInicio && (
-            <CommentItem
-              key={nodoInicio.id}
-              comentario={nodoInicio}
-              acciones={accionesContexto}
-              profundidad={0}
-              maxIndent={maxIndent}
-              onEnfocar={enfocar}
-              resaltadoId={resaltadoId}
-            />
+            <div className={contextoEsFijado ? CAJA_FIJADO : ''}>
+              {contextoEsFijado && fijado.encabezado}
+              <CommentItem
+                key={nodoInicio.id}
+                comentario={nodoInicio}
+                acciones={accionesContexto}
+                profundidad={0}
+                maxIndent={maxIndent}
+                onEnfocar={enfocar}
+                resaltadoId={resaltadoId}
+              />
+            </div>
           )}
         </div>
       ) : nodoFoco ? (
@@ -288,7 +295,7 @@ export default function CommentsSection({
       ) : (
         <>
           {raizFijada && (
-            <div className='mb-4 rounded-xl border border-emerald-400/25 bg-emerald-400/[0.04] p-3'>
+            <div className={`mb-4 ${CAJA_FIJADO}`}>
               {fijado.encabezado}
               <CommentItem
                 key={raizFijada.id}

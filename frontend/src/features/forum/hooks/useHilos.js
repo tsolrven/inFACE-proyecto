@@ -154,7 +154,7 @@ export function useEditarHilo() {
         fallos: { fallidosQuitar, fallidosSubir },
       };
     },
-    onSuccess: ({ hilo }, { id }) => {
+    onSuccess: ({ hilo }, { id, payload }) => {
       if (!hilo) {
         qc.invalidateQueries({ queryKey: ['hilo'] });
         return;
@@ -162,6 +162,10 @@ export function useEditarHilo() {
       // el árbol de la respuesta aceptada no cambia al editar: no se copia a las listas
       const { respuesta_aceptada: _arbol, ...resto } = hilo;
       parchearContenido(qc, 'hilo', id, resto);
+      // si cambió de ramo, debe salir de las listas filtradas por el anterior
+      if (payload?.ramo_id) {
+        qc.invalidateQueries({ queryKey: hiloKeys.lists() });
+      }
     },
   });
 }

@@ -148,12 +148,16 @@ export function useEditarApunte() {
         fallos: { fallidosQuitar, fallidosSubir: noSubidos },
       };
     },
-    onSuccess: ({ apunte }, { id }) => {
+    onSuccess: ({ apunte }, { id, payload }) => {
       if (!apunte) {
         qc.invalidateQueries({ queryKey: ['apunte'] });
         return;
       }
       parchearContenido(qc, 'apunte', id, apunte);
+      // si cambió de ramo, debe salir de las listas filtradas por el anterior
+      if (payload?.ramo_id) {
+        qc.invalidateQueries({ queryKey: ['apunte', 'list'] });
+      }
     },
   });
 }
