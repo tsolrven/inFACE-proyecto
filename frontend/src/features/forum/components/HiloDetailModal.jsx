@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import AvisoCuarentena from '@/shared/moderation/AvisoCuarentena';
 import Modal, { ModalHeader } from '@/shared/components/ui/Modal';
@@ -26,12 +26,11 @@ import {
   useDesmarcarRespuesta,
   claveRespuestaAceptada,
 } from '@/features/forum/hooks/useHilos';
+import { useCerrarDetalle } from '@/shared/hooks/useCerrarDetalle';
 import { useRutaHashtag } from '@/shared/hooks/useRutaHashtag';
 
 export default function HiloDetailModal() {
   const { id } = useParams();
-  const navigate = useNavigate();
-  const location = useLocation();
   const rutaHashtag = useRutaHashtag();
   const qc = useQueryClient();
   const usuario = useAuthStore((s) => s.usuario);
@@ -57,10 +56,7 @@ export default function HiloDetailModal() {
 
   const esAutorHilo = puedeEditar(usuario, hilo?.autor?.id);
 
-  function handleClose() {
-    if (location.state?.backgroundLocation) navigate(-1);
-    else navigate('/foro-por-ramos', { replace: true });
-  }
+  const handleClose = useCerrarDetalle('foro', hilo?.ramo?.carreras);
 
   function handleVotar(e, tipo) {
     e?.stopPropagation?.();

@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import Modal, { ModalHeader } from '@/shared/components/ui/Modal';
 import CommentsSection from '@/shared/post/comments/CommentsSection';
 import ErrorDetalle from '@/shared/post/ErrorDetalle';
@@ -7,6 +7,7 @@ import { useAuthStore } from '@/shared/auth/authStore';
 import { compartirAnuncio } from '@/features/announcements/utils/compartir';
 import GaleriaImagenes from '@/shared/post/images/GaleriaImagenes';
 import MarkdownView from '@/shared/markdown/MarkdownView';
+import { useCerrarDetalle } from '@/shared/hooks/useCerrarDetalle';
 import { useRutaHashtag } from '@/shared/hooks/useRutaHashtag';
 import { useAnuncio } from '@/features/announcements/hooks/useAnuncios';
 import FlairChip from '@/features/announcements/components/FlairChip';
@@ -18,8 +19,6 @@ import BotonEnterado from '@/features/announcements/components/BotonEnterado';
 
 export default function AnuncioDetailModal() {
   const { id } = useParams();
-  const navigate = useNavigate();
-  const location = useLocation();
   const rutaHashtag = useRutaHashtag();
   const carreraUsuario = useAuthStore((s) => s.usuario?.carrera_id ?? null);
   const comentariosRef = useRef(null);
@@ -33,10 +32,7 @@ export default function AnuncioDetailModal() {
     refetch,
   } = useAnuncio(id);
 
-  function handleClose() {
-    if (location.state?.backgroundLocation) navigate(-1);
-    else navigate('/anuncios-oficiales', { replace: true });
-  }
+  const handleClose = useCerrarDetalle('anuncios', anuncio?.carrera?.codigo);
 
   const deOtraCarrera = !!anuncio && anuncio.carrera?.id !== carreraUsuario;
 

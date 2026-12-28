@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import AvisoCuarentena from '@/shared/moderation/AvisoCuarentena';
 import Modal, { ModalHeader } from '@/shared/components/ui/Modal';
 import CommentsSection from '@/shared/post/comments/CommentsSection';
@@ -22,13 +22,12 @@ import BotonCompartir from '@/shared/post/share/BotonCompartir';
 import { compartirApunte } from '@/features/materials/utils/compartir';
 import { CodeViewer } from '@/features/materials/components/CodigoDiferido';
 import TarjetaArchivo from '@/shared/archivos/TarjetaArchivo';
+import { useCerrarDetalle } from '@/shared/hooks/useCerrarDetalle';
 import { useRutaHashtag } from '@/shared/hooks/useRutaHashtag';
 import MarkdownView from '@/shared/markdown/MarkdownView';
 
 export default function MaterialDetailModal() {
   const { id } = useParams();
-  const navigate = useNavigate();
-  const location = useLocation();
   const rutaHashtag = useRutaHashtag();
 
   const {
@@ -41,10 +40,10 @@ export default function MaterialDetailModal() {
   const votarMut = useVotar('apunte');
   const comentariosRef = useRef(null);
 
-  function handleClose() {
-    if (location.state?.backgroundLocation) navigate(-1);
-    else navigate('/repositorio-materiales', { replace: true });
-  }
+  const handleClose = useCerrarDetalle(
+    'materiales',
+    apunte?.ramo?.carreras,
+  );
 
   function handleVotar(e) {
     e.stopPropagation();
