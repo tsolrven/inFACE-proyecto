@@ -1,11 +1,12 @@
 import {
   keepPreviousData,
+  useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
 import {
-  buscarUsuarios,
+  listarUsuarios,
   obtenerFichaUsuario,
   revocarCargo,
 } from '@/features/admin/api/usuarios.api';
@@ -14,33 +15,33 @@ import { obtenerResumenAdmin } from '@/features/admin/api/resumen.api';
 
 // Raíz 'usuario': invalidar ['usuario'] alcanza búsquedas y fichas.
 export const usuarioKeys = {
-  total: () => ['usuario', 'total'],
-  busqueda: (q) => ['usuario', 'busqueda', q],
+  lista: (filtros) => ['usuario', 'lista', filtros],
   ficha: (usuarioId) => ['usuario', 'ficha', usuarioId],
   reportes: (usuarioId, lista) => ['usuario', 'reportes', usuarioId, lista],
 };
 // ────────────────────────────────────────────────────────────────────────────────────────
 // `q` ya viene filtrado por useBusqueda: '' si es más corto que el mínimo
-export function useBuscarUsuarios(q) {
-  return useQuery({
-    queryKey: usuarioKeys.busqueda(q),
-    queryFn: ({ signal }) => buscarUsuarios(q, { signal }),
-    enabled: q !== '',
+export function useListaUsuarios({ q, filtro }) {
+  return useInfiniteQuery({
+    queryKey: usuarioKeys.lista({ q, filtro }),
+    initialPageParam: 1,
+    queryFn: ({ pageParam, signal }) =>
+      listarUsuarios({ q, filtro, pagina: pageParam, signal }),
+    getNextPageParam: (ultima) =>
+      ultima.meta?.hasNext ? ultima.meta.page + 1 : undefined,
     staleTime: 0,
     // mientras se escribe se mantienen los resultados anteriores (sin parpadeo)
     placeholderData: keepPreviousData,
   });
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
-// Cuántas cuentas hay registradas (dato informativo). undefined mientras carga
-// o si falla: la página simplemente no lo muestra.
-export function useTotalUsuarios() {
-  const { data } = useQuery({
-    queryKey: usuarioKeys.total(),
+// Resumen del tablero de administración.
+export function useResumenAdmin() {
+  return useQuery({
+    queryKey: ['inicio', 'admin-resumen'],
     queryFn: ({ signal }) => obtenerResumenAdmin({ signal }),
-    select: (resumen) => resumen.usuarios_registrados,
+    staleTime: 0,
   });
-  return data;
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
 export function useFichaUsuario(usuarioId) {

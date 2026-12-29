@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import AutorPanel from '@/features/admin/components/AutorPanel';
 import ReportesUsuarioLista from '@/features/admin/components/ReportesUsuarioLista';
 import CargosUsuario from '@/features/admin/components/CargosUsuario';
@@ -32,12 +32,14 @@ function Contador({ valor, etiqueta, detalle }) {
 
 export default function UsuarioFichaPage() {
   const { id } = useParams();
+  const location = useLocation();
   const { data: u, isPending, isError, error, refetch } = useFichaUsuario(id);
 
   return (
     <div className='mx-auto w-full max-w-[820px] px-6 py-10'>
       <Link
-        to='/admin/usuarios'
+        // la lista de donde se vino, con su filtro (FilaUsuario)
+        to={location.state?.volverA ?? '/admin/usuarios'}
         className='mb-5 inline-flex items-center gap-1.5 text-[12.5px] text-neutral-500 transition hover:text-neutral-200'
       >
         <i className='ti ti-arrow-left text-[14px]' />

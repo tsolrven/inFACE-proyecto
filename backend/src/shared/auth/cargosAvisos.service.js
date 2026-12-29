@@ -24,10 +24,10 @@ function formatearFechaCargo(fecha) {
   });
 }
 
-// Avisa (campana y correo) los cargos vigentes que vencen en DIAS_AVISO días o
-// menos y aún no fueron avisados. Idempotente: cada asignación se avisa una
-// sola vez (aviso_enviado_en). Ignora cuentas inactivas y cargos revocados.
-async function enviarAvisosVencimiento() {
+// Cargos vigentes que vencen en DIAS_AVISO días o menos y no continúan con una
+// renovación. Ignora cuentas inactivas y cargos revocados. soloSinAviso: los
+// que aún no fueron avisados.
+async function listarCargosPorVencer({ soloSinAviso = false } = {}) {
   const hoy = hoyEnChile();
   const limite = new Date(hoy.getTime() + DIAS_AVISO * DIA_MS);
 
@@ -35,7 +35,7 @@ async function enviarAvisosVencimiento() {
     where: {
       ...filtroCargoVigente(hoy),
       hasta: { gte: hoy, lte: limite },
-      aviso_enviado_en: null,
+      ...(soloSinAviso && { aviso_enviado_en: null }),
       usuario: { esta_activo: true },
     },
     select: {
@@ -72,9 +72,19 @@ async function enviarAvisosVencimiento() {
     continuaciones.map((c) => clave(c.usuario_id, c.tipo, c.carrera_id)),
   );
 
+  return pendientes.filter(
+    (a) => !continuan.has(clave(a.usuario.id, a.tipo, a.carrera_id)),
+  );
+}
+
+// Avisa (campana y correo) los cargos por vencer que aún no fueron avisados.
+// Idempotente: cada asignación se avisa una sola vez (aviso_enviado_en).
+async function enviarAvisosVencimiento() {
+  const hoy = hoyEnChile();
+  const pendientes = await listarCargosPorVencer({ soloSinAviso: true });
+
   let avisados = 0;
   for (const a of pendientes) {
-    if (continuan.has(clave(a.usuario.id, a.tipo, a.carrera_id))) continue;
     try {
       const etiqueta = ETIQUETA_CARGO[a.tipo] ?? a.tipo;
       const dias = Math.round((a.hasta.getTime() - hoy.getTime()) / DIA_MS);
@@ -116,4 +126,9 @@ async function enviarAvisosVencimiento() {
   return avisados;
 }
 
-export { enviarAvisosVencimiento, formatearFechaCargo, DIAS_AVISO };
+export {
+  listarCargosPorVencer,
+  enviarAvisosVencimiento,
+  formatearFechaCargo,
+  DIAS_AVISO,
+};

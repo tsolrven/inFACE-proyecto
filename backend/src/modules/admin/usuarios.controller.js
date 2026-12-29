@@ -1,14 +1,20 @@
 import ApiResponse from '../../utils/apiResponse.js';
 import {
-  buscarUsuarios,
+  listarUsuarios,
   obtenerFichaUsuario,
   listarReportesDeUsuario,
 } from './usuarios.service.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
-async function buscar(req, res, next) {
+async function listar(req, res, next) {
   try {
-    const resultado = await buscarUsuarios(req.query.q);
-    return ApiResponse.success(res, resultado);
+    const { q, filtro, pagina, limite } = req.query;
+    const { usuarios, total } = await listarUsuarios({
+      q,
+      filtro,
+      pagina,
+      limite,
+    });
+    return ApiResponse.paginated(res, usuarios, total, pagina, limite);
   } catch (err) {
     next(err);
   }
@@ -35,4 +41,4 @@ async function listarReportes(req, res, next) {
   }
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
-export { buscar, obtenerFicha, listarReportes };
+export { listar, obtenerFicha, listarReportes };

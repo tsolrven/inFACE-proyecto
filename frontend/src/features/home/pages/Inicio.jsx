@@ -1,5 +1,5 @@
 import { useAuthStore } from '@/shared/auth/authStore';
-import { ROLES, esDocenteBase } from '@/shared/auth/roles';
+import { ROLES } from '@/shared/auth/roles';
 import { rutas as rutasMarketplace } from '@/features/marketplace/utils/catalogo';
 import { rutas as rutasCreativo } from '@/features/creative-space/utils/espacios';
 import Hero from '@/features/home/components/Hero';
@@ -51,16 +51,33 @@ const PESTANAS_COMUNIDAD = [
   },
 ];
 
-// Arma la página según el rol. El superadmin ve la variante de su rol base
-// (estudiante o docente) con el panel de administración arriba.
+// Arma la página según el rol. El superadmin tiene la suya, solo de
+// administración, sea estudiante o docente.
 export default function Inicio() {
   const usuario = useAuthStore((s) => s.usuario);
   const nombre =
     (usuario?.nombre_completo || '').split(' ')[0] ||
     usuario?.nombre_usuario ||
     '';
-  const docente = esDocenteBase(usuario);
-  const superadmin = usuario?.rol === ROLES.SUPERADMIN;
+
+  if (usuario?.rol === ROLES.SUPERADMIN) {
+    return (
+      <PanelAdmin
+        saludo={saludoSegunHora()}
+        nombre={nombre}
+      />
+    );
+  }
+  return (
+    <InicioModulos
+      nombre={nombre}
+      docente={usuario?.rol === ROLES.DOCENTE}
+    />
+  );
+}
+
+// Inicio de estudiante y de docente (personal institucional)
+function InicioModulos({ nombre, docente }) {
   const alcance = docente ? 'facultad' : 'carrera';
 
   // solo para el número de la pestaña: PreviewDudas usa la misma caché
@@ -113,8 +130,6 @@ export default function Inicio() {
         accesos={docente ? ACCESOS_DOCENTE : ACCESOS_ESTUDIANTE}
         acciones={docente ? ACCIONES_DOCENTE : ACCIONES_ESTUDIANTE}
       />
-
-      {superadmin && <PanelAdmin />}
 
       <PanelPestanas
         titulo={docente ? 'Facultad' : 'Tu carrera'}

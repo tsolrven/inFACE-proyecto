@@ -1,10 +1,17 @@
 import { apiFetch } from '@/shared/api/client';
+import { buildQuery } from '@/shared/api/buildQuery';
 
-export async function buscarUsuarios(q, { signal } = {}) {
-  const res = await apiFetch(`/admin/usuarios?q=${encodeURIComponent(q)}`, {
-    signal,
-  });
-  return res.data;
+// Por orden alfabético. q y filtro son opcionales (ver FILTROS_USUARIO)
+export async function listarUsuarios({
+  q,
+  filtro,
+  pagina = 1,
+  limite = 20,
+  signal,
+} = {}) {
+  const qs = buildQuery({ q, filtro, pagina, limite });
+  const res = await apiFetch(`/admin/usuarios?${qs}`, { signal });
+  return { items: res.data, meta: res.meta };
 }
 
 export async function obtenerFichaUsuario(usuarioId, { signal } = {}) {

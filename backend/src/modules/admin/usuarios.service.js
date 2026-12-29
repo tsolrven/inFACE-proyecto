@@ -1,7 +1,7 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../config/configDb.js';
 import { NotFoundError } from '../../errors/appError.js';
-import { hoyEnChile } from '../../shared/auth/cargos.js';
+import { filtroCargoVigente, hoyEnChile } from '../../shared/auth/cargos.js';
 import { rolBase } from '../../shared/auth/permissions.js';
 import { ORDEN_CARRERAS_USUARIO } from '../../shared/auth/carreraPrincipal.js';
 import { AUTOR_PUBLICO_SELECT } from '../../shared/content/selects.js';
@@ -12,10 +12,13 @@ import {
 import { GRUPOS_HISTORIAL } from './historial.service.js';
 import { obtenerVistasContenido } from '../../shared/content/contentRegistry.js';
 import { recortar } from '../../shared/content/extracto.js';
-import { condicionTexto } from '../../shared/search/busqueda.helper.js';
-
-// Tope de resultados de la búsqueda. Se pide uno más para saber si hay otros.
-const LIMITE_BUSQUEDA = 20;
+import {
+  condicionTexto,
+  sinTildes,
+} from '../../shared/search/busqueda.helper.js';
+import { TIPOS_CON_EFECTO } from '../../shared/moderation/sanctions.constants.js';
+import { filtroVigente } from '../../shared/moderation/sanctions.service.js';
+import { idsDeFiltro } from './usuariosFiltros.service.js';
 
 // Tope de cada lista de reportes de la ficha. Se pide uno más para saber si
 // hay otros.
@@ -60,42 +63,107 @@ function darFormato(u) {
   };
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
-// Por nombre de usuario, nombre completo o correo, sin mayúsculas ni tildes y
-// conservando la ñ (mismas reglas que la búsqueda de los módulos). Del correo
-// se compara solo lo que va antes del @ (todos comparten el dominio: «alumnos»
-// traería a casi todos); si `q` lleva @, el correo completo. El correo no se
-// devuelve: solo sirve para encontrar la cuenta.
-// Primero los ids en SQL (Prisma no sabe ignorar tildes) y luego los datos de
-// cada uno, conservando el orden alfabético de la consulta.
-async function buscarUsuarios(q) {
-  const correo = q.includes('@') ? 'b.correo' : 'b.correo_local';
+// Lista de usuarios por orden alfabético de nombre completo (sin él, por nombre
+// de usuario). `filtro`: ver usuariosFiltros.service.js. Sin búsqueda no
+// incluye las cuentas anonimizadas; buscando por texto sí, para encontrarlas.
+//
+// `q` busca por nombre de usuario, nombre completo o correo, sin mayúsculas ni
+// tildes y conservando la ñ (mismas reglas que la búsqueda de los módulos). Del
+// correo se compara solo lo que va antes del @ (todos comparten el dominio:
+// «alumnos» traería a casi todos); si `q` lleva @, el correo completo. El
+// correo no se devuelve: solo sirve para encontrar la cuenta.
+//
+// Primero los ids en SQL (Prisma no sabe ignorar tildes ni ordenar así) y luego
+// los datos de cada uno, conservando el orden.
+async function listarUsuarios({ q, filtro, pagina, limite }) {
+  const condiciones = [];
+  if (q) {
+    const correo = q.includes('@') ? 'b.correo' : 'b.correo_local';
+    condiciones.push(
+      condicionTexto(['b.nombre_usuario', 'b.nombre_completo', correo], q),
+    );
+  } else {
+    condiciones.push(Prisma.sql`b.anonimizado_en IS NULL`);
+  }
+  if (filtro) {
+    const ids = await idsDeFiltro(filtro);
+    if (ids.length === 0) return { usuarios: [], total: 0 };
+    condiciones.push(Prisma.sql`b.id IN (${Prisma.join(ids)})`);
+  }
+
+  const orden = sinTildes(
+    Prisma.raw(
+      "COALESCE(NULLIF(trim(b.nombre_completo), ''), b.nombre_usuario)",
+    ),
+  );
   const filas = await prisma.$queryRaw`
-    SELECT b.id
+    SELECT b.id, (count(*) OVER ())::int AS total
     FROM (
-      SELECT u.id, u.correo, split_part(u.correo, '@', 1) AS correo_local,
+      SELECT u.id, u.anonimizado_en, u.correo,
+        split_part(u.correo, '@', 1) AS correo_local,
         p.nombre_usuario, p.nombre_completo
       FROM "usuarios" u
       JOIN "perfiles" p ON p.usuario_id = u.id
     ) b
-    WHERE ${condicionTexto(['b.nombre_usuario', 'b.nombre_completo', correo], q)}
-    ORDER BY b.nombre_usuario ASC
-    LIMIT ${LIMITE_BUSQUEDA + 1}`;
-  const ids = filas.map((f) => f.id);
-  if (ids.length === 0) {
-    return { items: [], hay_mas: false, limite: LIMITE_BUSQUEDA };
-  }
+    WHERE ${Prisma.join(condiciones, ' AND ')}
+    ORDER BY ${orden} ASC, b.id ASC
+    LIMIT ${limite} OFFSET ${(pagina - 1) * limite}`;
+  if (filas.length === 0) return { usuarios: [], total: 0 };
 
-  const usuarios = await prisma.usuario.findMany({
-    where: { id: { in: ids } },
-    select: RESUMEN_SELECT,
-  });
+  const ids = filas.map((f) => f.id);
+  const [usuarios, pendientes] = await Promise.all([
+    prisma.usuario.findMany({
+      where: { id: { in: ids } },
+      select: selectDeLista(),
+    }),
+    prisma.reporte.groupBy({
+      by: ['contenido_autor_id'],
+      where: {
+        contenido_autor_id: { in: ids },
+        estado: ESTADOS_REPORTE.PENDIENTE,
+      },
+      _count: { _all: true },
+    }),
+  ]);
   const porId = new Map(usuarios.map((u) => [u.id, u]));
-  const ordenados = ids.map((id) => porId.get(id)).filter(Boolean);
+  const reportesDe = new Map(
+    pendientes.map((p) => [p.contenido_autor_id, p._count._all]),
+  );
 
   return {
-    items: ordenados.slice(0, LIMITE_BUSQUEDA).map(darFormato),
-    hay_mas: ordenados.length > LIMITE_BUSQUEDA,
-    limite: LIMITE_BUSQUEDA,
+    total: filas[0].total,
+    usuarios: ids
+      .map((id) => porId.get(id))
+      .filter(Boolean)
+      .map((u) => ({
+        ...darFormato(u),
+        cargos: u.cargos_asignados,
+        sanciones: u.sanciones_recibidas,
+        reportes_pendientes: reportesDe.get(u.id) ?? 0,
+      })),
+  };
+}
+
+// Lo que muestra cada fila: además del resumen, sus cargos vigentes y las
+// sanciones con efecto que están en pie.
+function selectDeLista() {
+  return {
+    ...RESUMEN_SELECT,
+    cargos_asignados: {
+      where: filtroCargoVigente(hoyEnChile()),
+      orderBy: { hasta: 'asc' },
+      select: {
+        id: true,
+        tipo: true,
+        hasta: true,
+        carrera: { select: { codigo: true } },
+      },
+    },
+    sanciones_recibidas: {
+      where: { tipo: { in: TIPOS_CON_EFECTO }, ...filtroVigente(new Date()) },
+      orderBy: { creado_en: 'desc' },
+      select: { id: true, tipo: true, hasta: true },
+    },
   };
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
@@ -354,9 +422,8 @@ async function listarReportesDeUsuario(usuarioId, lista) {
 }
 
 export {
-  buscarUsuarios,
+  listarUsuarios,
   obtenerFichaUsuario,
   listarReportesDeUsuario,
-  LIMITE_BUSQUEDA,
   LIMITE_LISTA_FICHA,
 };

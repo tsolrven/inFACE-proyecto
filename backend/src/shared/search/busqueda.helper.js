@@ -169,6 +169,7 @@ async function aplicarBusquedaPorPalabras(where, busqueda, buscarIdsPorTexto) {
 // ────────────────────────────────────────────────────────────────────────────────────────
 export {
   interpretarBusqueda,
+  sinTildes,
   condicionTexto,
   restringirWhere,
   restringirIds,

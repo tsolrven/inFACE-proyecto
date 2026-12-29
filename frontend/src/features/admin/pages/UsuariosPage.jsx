@@ -1,60 +1,63 @@
 import { useRef } from 'react';
-import { mensajeDeError } from '@/shared/lib/errores';
+import { useSearchParams } from 'react-router-dom';
 import { useBusqueda } from '@/shared/hooks/useBusqueda';
 import FilaUsuario from '@/features/admin/components/FilaUsuario';
-import {
-  useBuscarUsuarios,
-  useTotalUsuarios,
-} from '@/features/admin/hooks/useUsuarios';
+import ChipsFiltro from '@/features/admin/components/ChipsFiltro';
+import ListaPaginada from '@/features/admin/components/ListaPaginada';
+import { useListaUsuarios } from '@/features/admin/hooks/useUsuarios';
 import { useUsuariosBusquedaStore } from '@/features/admin/store/usuariosBusquedaStore';
 import {
   BUSQUEDA_MIN,
   BUSQUEDA_MAX,
+  FILTROS_USUARIO,
 } from '@/features/admin/utils/usuarioUi';
 
-// Búsqueda inmediata: se aplica 300 ms después de dejar de escribir y al
-// instante al borrar (useBusqueda). "#" es texto normal: no hay hashtags.
 const OPCIONES_BUSQUEDA = { min: BUSQUEDA_MIN, hashtags: false };
 
 export default function UsuariosPage() {
   const inputRef = useRef(null);
+  const [searchParams, setSearchParams] = useSearchParams();
   const texto = useUsuariosBusquedaStore((s) => s.texto);
   const setTexto = useUsuariosBusquedaStore((s) => s.setTexto);
-  // los resultados muestran «@nombre_usuario»: un @ inicial no es parte del nombre
+  const filtroParam = searchParams.get('filtro');
+  const filtro = FILTROS_USUARIO.some((opcion) => opcion.id === filtroParam)
+    ? filtroParam
+    : null;
   const consulta = useBusqueda(texto.replace(/^@+/, ''), OPCIONES_BUSQUEDA);
-
-  const { data, isPending, isFetching, isError, error, refetch } =
-    useBuscarUsuarios(consulta);
-  const total = useTotalUsuarios();
+  const listado = useListaUsuarios({ q: consulta, filtro });
+  const items = listado.data?.pages.flatMap((pagina) => pagina.items) ?? [];
+  const total = listado.data?.pages[0]?.meta?.total;
   const buscado = consulta !== '';
-  const items = buscado ? (data?.items ?? []) : [];
 
   function limpiar() {
     setTexto('');
     inputRef.current?.focus();
   }
 
+  function cambiarFiltro(valor) {
+    setSearchParams((params) => {
+      if (valor) params.set('filtro', valor);
+      else params.delete('filtro');
+      return params;
+    });
+  }
+
+  const textoTotal =
+    total === undefined
+      ? 'Usuarios'
+      : `${total.toLocaleString('es-CL')} ${total === 1 ? 'usuario' : 'usuarios'}`;
+
   return (
     <div className='mx-auto w-full max-w-[820px] px-6 py-10'>
       <h1 className='mb-1.5 text-xl font-bold text-neutral-100'>Usuarios</h1>
-      <p className='text-[13.5px] leading-relaxed text-neutral-400'>
+      <p className='mb-5 text-[13.5px] leading-relaxed text-neutral-400'>
         Busca a una persona por su nombre de usuario, su nombre completo o su
         correo.
       </p>
-      {/* alto reservado: el buscador no se mueve cuando llega el total */}
-      <p className='mb-5 mt-2 min-h-[18px] text-[12px] text-neutral-500'>
-        {total !== undefined && (
-          <>
-            <i className='ti ti-users mr-1.5' />
-            {total.toLocaleString('es-CL')}{' '}
-            {total === 1 ? 'usuario registrado' : 'usuarios registrados'}
-          </>
-        )}
-      </p>
 
-      <div className='mb-2 flex items-center gap-2 rounded-[10px] border border-white/[0.07] bg-white/[0.04] px-3 py-2 transition-colors focus-within:border-white/[0.18]'>
+      <div className='mb-3 flex items-center gap-2 rounded-[10px] border border-white/[0.07] bg-white/[0.04] px-3 py-2 transition-colors focus-within:border-white/[0.18]'>
         <i
-          className={`ti ${buscado && isFetching ? 'ti-loader-2 animate-spin' : 'ti-search'} flex-shrink-0 text-[14px] text-neutral-500`}
+          className={`ti ${listado.isFetching ? 'ti-loader-2 animate-spin' : 'ti-search'} flex-shrink-0 text-[14px] text-neutral-500`}
         />
         <input
           ref={inputRef}
@@ -86,61 +89,37 @@ export default function UsuariosPage() {
         )}
       </div>
 
-      {!buscado && (
-        <p className='mt-10 text-center text-xs text-neutral-600'>
-          Escribe al menos {BUSQUEDA_MIN} caracteres para buscar.
-        </p>
-      )}
+      <div className='mb-4'>
+        <ChipsFiltro
+          opciones={FILTROS_USUARIO}
+          valor={filtro}
+          onCambiar={cambiarFiltro}
+        />
+      </div>
 
-      {buscado && isError && (
-        <div className='mb-4 mt-4 flex items-center justify-between gap-3 rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2 text-[12.5px] text-red-400'>
-          <span>{mensajeDeError(error, 'No se pudo realizar la búsqueda.')}</span>
-          <button
-            type='button'
-            onClick={() => refetch()}
-            className='flex-shrink-0 font-semibold underline-offset-2 hover:underline'
-          >
-            Reintentar
-          </button>
-        </div>
-      )}
-
-      {buscado && isPending && !isError && (
-        <div className='flex items-center justify-center py-16 text-neutral-600'>
-          <i className='ti ti-loader-2 animate-spin text-2xl' />
-        </div>
-      )}
-
-      {buscado && !isPending && !isError && items.length === 0 && (
-        <div className='flex flex-col items-center justify-center py-16 text-center select-none'>
-          <i className='ti ti-mood-empty mb-3 block text-5xl text-neutral-700' />
-          <p className='text-sm font-semibold text-neutral-300'>
-            Sin resultados para «{consulta}»
-          </p>
-          <p className='mt-1.5 text-xs text-neutral-600'>
-            Prueba con otra parte del nombre o del correo.
-          </p>
-        </div>
-      )}
-
-      {items.length > 0 && (
-        <>
-          <div className='mt-4 flex flex-col gap-2.5'>
-            {items.map((u) => (
-              <FilaUsuario
-                key={u.id}
-                usuario={u}
-              />
-            ))}
-          </div>
-          {data?.hay_mas && (
-            <p className='mt-3 text-[11.5px] text-neutral-500'>
-              Mostrando los primeros {data.limite} resultados. Escribe más
-              letras para acotar la búsqueda.
-            </p>
-          )}
-        </>
-      )}
+      <ListaPaginada
+        consulta={listado}
+        items={items}
+        total={textoTotal}
+        error='No se pudo cargar la lista de usuarios.'
+        vacio={
+          buscado
+            ? {
+                titulo: `Sin resultados para «${consulta}»`,
+                detalle: 'Prueba con otra parte del nombre o del correo.',
+              }
+            : filtro
+              ? {
+                  titulo: 'No hay usuarios con este filtro',
+                  detalle: 'Prueba con otro filtro.',
+                }
+              : {
+                  titulo: 'No hay usuarios registrados',
+                }
+        }
+      >
+        {(usuario) => <FilaUsuario usuario={usuario} />}
+      </ListaPaginada>
     </div>
   );
 }
