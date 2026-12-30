@@ -34,6 +34,11 @@ import {
   MENSAJE_MAX,
   MENSAJE_MIN,
 } from '@/features/cargos/utils/limites';
+import {
+  RESPALDO_CONTENIDO,
+  RESPALDO_FALTANTE,
+  RESPALDO_VALIDO,
+} from '@/features/cargos/utils/criterioRespaldo';
 import { MOTIVOS_REPORTE } from '@/shared/moderation/reportReasons';
 import {
   DIAS_SANCION_MAX,
@@ -347,10 +352,19 @@ const GRUPOS_CARGOS = [
         id: 'cargo-solicitar',
         pregunta: '¿Cómo solicito un cargo?',
         respuesta: [
-          `Desde Solicitar cargo, elige el tipo (CEE o tutor) y explica por qué lo solicitas (entre ${MENSAJE_MIN} y ${MENSAJE_MAX} caracteres). Solo puedes solicitarlo para tu carrera.`,
-          `Adjunta respaldos que acrediten el cargo, por ejemplo un acta o una carta: hasta ${MAX_RESPALDOS} archivos (${lista(EXTENSIONES_RESPALDO)}) de máximo ${MAX_BYTES_RESPALDO / (1024 * 1024)} MB cada uno.`,
+          `Desde Solicitar cargo, elige el tipo (CEE o tutor) y explica por qué lo solicitas (entre ${MENSAJE_MIN} y ${MENSAJE_MAX} caracteres). Si es de CEE, indica también tu cargo en él, por ejemplo presidenta o tesorero. Solo puedes solicitarlo para tu carrera.`,
+          `Adjunta respaldos que acrediten el cargo: hasta ${MAX_RESPALDOS} archivos (${lista(EXTENSIONES_RESPALDO)}) de máximo ${MAX_BYTES_RESPALDO / (1024 * 1024)} MB cada uno.`,
         ],
         enlaces: [{ to: '/solicitar-cargo', label: 'Solicitar cargo' }],
+      },
+      {
+        id: 'cargo-respaldo-valido',
+        pregunta: '¿Qué respaldo es válido?',
+        respuesta: [
+          `Para CEE: ${RESPALDO_VALIDO.cee}`,
+          `Para tutor: ${RESPALDO_VALIDO.tutor}`,
+          `${RESPALDO_CONTENIDO} ${RESPALDO_FALTANTE}`,
+        ],
       },
       {
         id: 'cargo-revision',

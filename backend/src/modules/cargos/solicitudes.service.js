@@ -24,6 +24,7 @@ function formatearSolicitud(s, archivos = []) {
   return {
     id: s.id,
     tipo: s.tipo,
+    cargo_cee: s.cargo_cee,
     carrera: s.carrera,
     mensaje: s.mensaje,
     estado: s.estado,
@@ -47,7 +48,13 @@ function formatearSolicitud(s, archivos = []) {
   };
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
-async function crearSolicitud({ usuario, tipo, carrera_id, mensaje }) {
+async function crearSolicitud({
+  usuario,
+  tipo,
+  carrera_id,
+  cargo_cee = null,
+  mensaje,
+}) {
   // los cargos de CEE y tutor son de estudiantes: también el superadmin
   // estudiante (hereda su rol base); el docente y el superadmin docente no
   if (usuario.rol_base !== ROLES.ESTUDIANTE) {
@@ -110,7 +117,7 @@ async function crearSolicitud({ usuario, tipo, carrera_id, mensaje }) {
     }
 
     return tx.solicitudRol.create({
-      data: { usuario_id: usuario.id, tipo, carrera_id, mensaje },
+      data: { usuario_id: usuario.id, tipo, carrera_id, cargo_cee, mensaje },
       include: { carrera: CARRERA_SELECT },
     });
   });

@@ -10,8 +10,18 @@ import { mensajeDeError } from '@/shared/lib/errores';
 import { mostrarToast } from '@/shared/stores/toastStore';
 import { useCrearSolicitud } from '@/features/cargos/hooks/useSolicitudesCargo';
 import { useRestriccion } from '@/shared/moderation/useRestriccion';
-import { TIPOS_SOLICITABLES } from '@/features/cargos/utils/cargosUi';
 import {
+  ETIQUETA_TIPO,
+  TIPOS_SOLICITABLES,
+} from '@/features/cargos/utils/cargosUi';
+import {
+  RESPALDO_VALIDO,
+  RESPALDO_CONTENIDO,
+  RESPALDO_FALTANTE,
+} from '@/features/cargos/utils/criterioRespaldo';
+import {
+  CARGO_CEE_MIN,
+  CARGO_CEE_MAX,
   MENSAJE_MIN,
   MENSAJE_MAX,
   MAX_RESPALDOS,
@@ -32,6 +42,7 @@ export default function SolicitudForm({ carreras = [] }) {
   const { restringida, propsBloqueo } = useRestriccion();
   const [tipo, setTipo] = useState(TIPOS_SOLICITABLES[0].valor);
   const [carreraId, setCarreraId] = useState(carreras[0]?.id ?? '');
+  const [cargoCee, setCargoCee] = useState('');
   const [mensaje, setMensaje] = useState('');
   const [error, setError] = useState(null);
   const respaldos = useArchivosForm({
@@ -43,8 +54,13 @@ export default function SolicitudForm({ carreras = [] }) {
   });
 
   const mensajeLimpio = mensaje.trim();
+  const esCee = tipo === 'cee';
+  const cargoCeeLimpio = cargoCee.trim();
   const puedeEnviar =
-    !!carreraId && mensajeLimpio.length >= MENSAJE_MIN && !crear.isPending;
+    !!carreraId &&
+    (!esCee || cargoCeeLimpio.length >= CARGO_CEE_MIN) &&
+    mensajeLimpio.length >= MENSAJE_MIN &&
+    !crear.isPending;
 
   async function enviar(e) {
     e.preventDefault();
@@ -52,9 +68,15 @@ export default function SolicitudForm({ carreras = [] }) {
     if (!puedeEnviar) return;
     try {
       const { fallidos } = await crear.mutateAsync({
-        payload: { tipo, carrera_id: carreraId, mensaje: mensajeLimpio },
+        payload: {
+          tipo,
+          carrera_id: carreraId,
+          mensaje: mensajeLimpio,
+          ...(esCee && { cargo_cee: cargoCeeLimpio }),
+        },
         archivos: respaldos.nuevos,
       });
+      setCargoCee('');
       setMensaje('');
       respaldos.reiniciar();
       mostrarToast(
@@ -116,6 +138,27 @@ export default function SolicitudForm({ carreras = [] }) {
         </Campo>
       </div>
 
+      {esCee && (
+        <Campo
+          label='Cargo en el CEE'
+          extra={
+            <CharCounter
+              value={cargoCee}
+              max={CARGO_CEE_MAX}
+            />
+          }
+        >
+          <input
+            value={cargoCee}
+            onChange={(e) => setCargoCee(e.target.value)}
+            maxLength={CARGO_CEE_MAX}
+            placeholder='Ej: Presidenta, tesorero, secretaria…'
+            aria-label='Cargo en el CEE'
+            className={inputClasses}
+          />
+        </Campo>
+      )}
+
       <Campo
         label='Mensaje para el equipo de moderación'
         extra={
@@ -134,6 +177,15 @@ export default function SolicitudForm({ carreras = [] }) {
           className={`${inputClasses} resize-y`}
         />
       </Campo>
+
+      <div className='rounded-[10px] border border-white/[0.07] bg-white/[0.03] px-3 py-2.5 text-[12px] leading-relaxed text-neutral-400'>
+        <p className='font-semibold text-neutral-300'>
+          Respaldo válido para {ETIQUETA_TIPO[tipo]}
+        </p>
+        <p className='mt-0.5'>{RESPALDO_VALIDO[tipo]}</p>
+        <p className='mt-0.5'>{RESPALDO_CONTENIDO}</p>
+        <p className='mt-0.5'>{RESPALDO_FALTANTE}</p>
+      </div>
 
       <ArchivosInput
         control={respaldos}

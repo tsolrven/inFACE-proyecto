@@ -1,7 +1,7 @@
 import Modal, { ModalHeader, ModalBody } from '@/shared/components/ui/Modal';
 import SolicitudDetalle from '@/features/admin/components/SolicitudDetalle';
 import { useSolicitudAdmin } from '@/features/admin/hooks/useSolicitudesAdmin';
-import { ETIQUETA_TIPO } from '@/features/cargos';
+import { tituloCargo } from '@/features/cargos';
 
 // Detalle de una solicitud; si está pendiente, permite aprobarla o rechazarla.
 export default function SolicitudDetalleModal({ id, onClose }) {
@@ -20,7 +20,7 @@ export default function SolicitudDetalleModal({ id, onClose }) {
       <ModalHeader
         title={
           s
-            ? `${ETIQUETA_TIPO[s.tipo] ?? s.tipo} · ${s.carrera.nombre}`
+            ? `${tituloCargo(s)} · ${s.carrera.nombre}`
             : 'Solicitud de cargo'
         }
         subtitle={

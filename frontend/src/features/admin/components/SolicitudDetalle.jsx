@@ -59,6 +59,7 @@ function CargosVigentes({ cargos, solicitanteId }) {
             )}
           </div>
           <p className='mt-0.5 text-[11.5px] text-neutral-500'>
+            {c.cargo_cee && `${c.cargo_cee} · `}
             Hasta el {formatearFechaCargo(c.hasta)}
             {c.renovado_hasta &&
               ` · renovado hasta el ${formatearFechaCargo(c.renovado_hasta)}`}
@@ -138,6 +139,14 @@ export default function SolicitudDetalle({ id, onTerminar }) {
               Ver ficha
             </Button>
           </div>
+
+          {s.cargo_cee && (
+            <Seccion titulo='Cargo en el CEE'>
+              <p className='break-words text-[13px] text-neutral-200'>
+                {s.cargo_cee}
+              </p>
+            </Seccion>
+          )}
 
           <Seccion titulo='Mensaje'>
             <p className='whitespace-pre-wrap break-words text-[13px] leading-relaxed text-neutral-200'>

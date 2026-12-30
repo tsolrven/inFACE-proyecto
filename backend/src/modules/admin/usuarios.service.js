@@ -196,12 +196,15 @@ async function listarCargosDeUsuario(usuarioId) {
       motivo_revocacion: true,
       carrera: { select: { id: true, nombre: true, codigo: true } },
       revocador: { select: AUTOR_PUBLICO_SELECT },
+      // el cargo dentro del CEE está en la solicitud que lo originó
+      solicitud: { select: { cargo_cee: true } },
     },
   });
-  return filas.map(({ revocador, ...a }) => {
+  return filas.map(({ revocador, solicitud, ...a }) => {
     const estado = estadoDeCargo(a, hoy);
     return {
       ...a,
+      cargo_cee: solicitud?.cargo_cee ?? null,
       estado,
       revocable: estado === 'vigente' || estado === 'futuro',
       revocada_por: revocador

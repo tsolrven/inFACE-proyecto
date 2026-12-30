@@ -15,7 +15,7 @@ export async function listarMisSolicitudes({
   return { solicitudes: res.data, meta: res.meta };
 }
 
-// payload: { tipo, carrera_id, mensaje }
+// payload: { tipo, carrera_id, mensaje, cargo_cee (solo CEE) }
 export async function crearSolicitud(payload) {
   const res = await apiFetch('/solicitudes-cargo', {
     method: 'POST',

@@ -7,10 +7,10 @@ import { mostrarToast } from '@/shared/stores/toastStore';
 import { useAuthStore } from '@/shared/auth/authStore';
 import { useRevocarCargo } from '@/features/admin/hooks/useUsuarios';
 import {
-  ETIQUETA_TIPO,
   MOTIVO_MAX,
   MOTIVO_MIN,
   formatearFechaCargo,
+  tituloCargo,
 } from '@/features/cargos';
 
 // estado lo calcula el backend (estadoDeCargo en admin/usuarios.service.js)
@@ -156,7 +156,7 @@ export default function CargosUsuario({ usuarioId, cargos }) {
               >
                 <div className='flex flex-wrap items-center justify-between gap-2'>
                   <p className='text-[13px] font-semibold text-neutral-100'>
-                    {ETIQUETA_TIPO[c.tipo] ?? c.tipo} · {c.carrera.nombre}
+                    {tituloCargo(c)} · {c.carrera.nombre}
                   </p>
                   <span
                     className={`rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${estado.clase}`}

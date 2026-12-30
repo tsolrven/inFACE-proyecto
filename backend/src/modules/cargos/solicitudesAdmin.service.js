@@ -60,6 +60,7 @@ function formatearSolicitudAdmin(s, adminId) {
   return {
     id: s.id,
     tipo: s.tipo,
+    cargo_cee: s.cargo_cee,
     carrera: s.carrera,
     mensaje: s.mensaje,
     estado: s.estado,
@@ -140,11 +141,13 @@ async function listarCargosVigentes({ tipo, carrera_id }, hoy) {
       desde: true,
       hasta: true,
       usuario: { select: SOLICITANTE_SELECT },
+      // «presidente», «tesorero»…: está en la solicitud que lo originó
+      solicitud: { select: { cargo_cee: true } },
     },
   });
 
   const porUsuario = new Map();
-  for (const { desde, hasta, usuario } of filas) {
+  for (const { desde, hasta, usuario, solicitud } of filas) {
     const cargo = porUsuario.get(usuario.id);
     if (cargo) {
       cargo.renovado_hasta = hasta;
@@ -153,6 +156,7 @@ async function listarCargosVigentes({ tipo, carrera_id }, hoy) {
         usuario_id: usuario.id,
         nombre_usuario: usuario.perfil?.nombre_usuario ?? null,
         nombre_completo: usuario.perfil?.nombre_completo ?? null,
+        cargo_cee: solicitud?.cargo_cee ?? null,
         hasta,
         renovado_hasta: null,
       });

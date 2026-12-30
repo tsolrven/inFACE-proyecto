@@ -6,6 +6,10 @@ import { ESTADOS_SOLICITUD } from '../../shared/auth/cargos.js';
 const MENSAJE_MIN = 10;
 const MENSAJE_MAX = 1000;
 
+// «Cargo en el CEE» (presidente, tesorero…): solo en las solicitudes de CEE.
+const CARGO_CEE_MIN = 3;
+const CARGO_CEE_MAX = 60;
+
 // Motivo de un rechazo (y, más adelante, de una revocación de cargo).
 const MOTIVO_MIN = 10;
 const MOTIVO_MAX = 500;
@@ -23,6 +27,8 @@ export {
   ESTADOS_SOLICITUD,
   MENSAJE_MIN,
   MENSAJE_MAX,
+  CARGO_CEE_MIN,
+  CARGO_CEE_MAX,
   MOTIVO_MIN,
   MOTIVO_MAX,
   DIAS_RENOVACION,

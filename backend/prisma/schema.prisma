@@ -732,6 +732,7 @@ model SolicitudRol {
   usuario_id           String
   tipo                 String    @db.VarChar(10)
   carrera_id           String
+  cargo_cee            String?   @db.VarChar(60)
   mensaje              String    @db.VarChar(1000)
   estado               String    @default("pendiente") @db.VarChar(15)
   creado_en            DateTime  @default(now())

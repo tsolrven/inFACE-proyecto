@@ -2,6 +2,12 @@ import { CARGO_LABEL } from '@/shared/auth/roles';
 
 export const ETIQUETA_TIPO = CARGO_LABEL;
 
+// «CEE (Tesorera)», o solo «CEE» en los cargos anteriores a ese dato y «Tutor».
+export function tituloCargo({ tipo, cargo_cee }) {
+  const etiqueta = ETIQUETA_TIPO[tipo] ?? tipo;
+  return cargo_cee ? `${etiqueta} (${cargo_cee})` : etiqueta;
+}
+
 export const TIPOS_SOLICITABLES = [
   { valor: 'cee', etiqueta: ETIQUETA_TIPO.cee },
   { valor: 'tutor', etiqueta: ETIQUETA_TIPO.tutor },

@@ -1,14 +1,13 @@
 import { formatearTiempoRelativo } from '@/shared/lib/formatRelativeTime';
 import {
   ESTADO_UI,
-  ETIQUETA_TIPO,
+  tituloCargo,
   formatearFechaHora,
 } from '@/features/cargos';
 
 // Una fila de la cola: una solicitud de cargo.
 export default function FilaSolicitud({ solicitud, onAbrir }) {
   const {
-    tipo,
     carrera,
     solicitante,
     mensaje,
@@ -31,7 +30,7 @@ export default function FilaSolicitud({ solicitud, onAbrir }) {
         <div className='flex min-w-0 items-center gap-2'>
           <i className='ti ti-id-badge-2 flex-shrink-0 text-[13px] text-neutral-500' />
           <span className='truncate text-[11px] font-semibold uppercase tracking-wide text-neutral-500'>
-            {ETIQUETA_TIPO[tipo] ?? tipo} · {carrera.nombre}
+            {tituloCargo(solicitud)} · {carrera.nombre}
           </span>
         </div>
         <div className='flex flex-shrink-0 flex-wrap justify-end gap-1.5'>

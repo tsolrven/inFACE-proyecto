@@ -3,6 +3,9 @@
 export const MENSAJE_MIN = 10;
 export const MENSAJE_MAX = 1000;
 
+export const CARGO_CEE_MIN = 3;
+export const CARGO_CEE_MAX = 60;
+
 // Motivo de un rechazo (y, más adelante, de una revocación).
 export const MOTIVO_MIN = 10;
 export const MOTIVO_MAX = 500;

@@ -11,7 +11,7 @@ import {
 } from '@/features/cargos/hooks/useSolicitudesCargo';
 import {
   ESTADO_UI,
-  ETIQUETA_TIPO,
+  tituloCargo,
   formatearFechaCargo,
   formatearFechaHora,
 } from '@/features/cargos/utils/cargosUi';
@@ -73,7 +73,7 @@ export default function MisSolicitudes() {
               <div className='flex flex-wrap items-center justify-between gap-2'>
                 <div className='min-w-0'>
                   <div className='text-[13px] font-semibold text-neutral-100'>
-                    {ETIQUETA_TIPO[s.tipo] ?? s.tipo} · {s.carrera.nombre}
+                    {tituloCargo(s)} · {s.carrera.nombre}
                   </div>
                   <div className='text-[11px] text-neutral-600'>
                     Enviada el {formatearFechaHora(s.creado_en)}
