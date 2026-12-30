@@ -10,6 +10,7 @@ function buildQuery(params = {}) {
 export async function listarApuntes({
   carrera_id,
   ramo_id,
+  categoria,
   tipo_archivo,
   alcance,
   hashtag,
@@ -22,6 +23,7 @@ export async function listarApuntes({
   const qs = buildQuery({
     carrera_id,
     ramo_id,
+    categoria,
     tipo_archivo,
     alcance,
     hashtag,

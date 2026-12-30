@@ -1,5 +1,6 @@
 import { useFiltrosStore } from '@/features/materials/store/filtrosStore';
 import { TIPOS_ARCHIVO_FILTRO } from '@/features/materials/utils/fileMeta';
+import { CATEGORIAS } from '@/features/materials/utils/categorias';
 import FiltroRamo from '@/shared/components/FiltroRamo';
 import { MODULOS } from '@/shared/config/modulos';
 import RpFiltrosPlegable, {
@@ -17,12 +18,14 @@ import {
 export default function FiltrosMaterialesCard({ carreraId }) {
   const ramoId = useFiltrosStore((s) => s.filtros.ramo_id);
   const tipo = useFiltrosStore((s) => s.filtros.tipo_archivo);
+  const categoria = useFiltrosStore((s) => s.filtros.categoria);
   const setFiltro = useFiltrosStore((s) => s.setFiltro);
 
-  const activos = (ramoId ? 1 : 0) + (tipo ? 1 : 0);
+  const activos = (ramoId ? 1 : 0) + (categoria ? 1 : 0) + (tipo ? 1 : 0);
 
   function limpiar() {
     setFiltro('ramo_id', null);
+    setFiltro('categoria', null);
     setFiltro('tipo_archivo', null);
   }
 
@@ -44,7 +47,26 @@ export default function FiltrosMaterialesCard({ carreraId }) {
         />
       </GrupoFiltro>
 
-      <GrupoFiltro titulo='Tipo'>
+      <GrupoFiltro titulo='Categoría'>
+        {[{ id: null, label: 'Todas' }, ...CATEGORIAS].map((c) => {
+          const activa = categoria === c.id;
+          return (
+            <button
+              key={c.id ?? 'todas'}
+              type='button'
+              aria-pressed={activa}
+              // otro clic sobre la categoría activa la quita
+              onClick={() => setFiltro('categoria', activa ? null : c.id)}
+              className={`${PILDORA} ${activa ? PILDORA_NEUTRA_ACTIVA : PILDORA_NEUTRA}`}
+            >
+              {c.icon && <i className={`ti ${c.icon} text-[13px]`} />}
+              {c.label}
+            </button>
+          );
+        })}
+      </GrupoFiltro>
+
+      <GrupoFiltro titulo='Formato'>
         {TIPOS_ARCHIVO_FILTRO.map((t) => {
           const activo = tipo === t.value;
 

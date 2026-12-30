@@ -13,6 +13,7 @@ async function listar(req, res, next) {
     const {
       carrera_id,
       ramo_id,
+      categoria,
       tipo_archivo,
       hashtag,
       busqueda,
@@ -24,6 +25,7 @@ async function listar(req, res, next) {
     const { apuntes, total } = await listarApuntes({
       carrera_id: carrera_id ?? req.usuario.carrera_id,
       ramo_id,
+      categoria,
       tipo_archivo,
       hashtag,
       busqueda,

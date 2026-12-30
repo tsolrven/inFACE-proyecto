@@ -12,6 +12,7 @@ import {
   estiloDeLink,
   badgesDeApunte,
 } from '@/features/materials/utils/fileMeta';
+import { categoriaVisible } from '@/features/materials/utils/categorias';
 import { formatearTiempoRelativo } from '@/shared/lib/formatRelativeTime';
 import ChipsAutor from '@/shared/post/ChipsAutor';
 import { useApunte } from '@/features/materials/hooks/useApuntes';
@@ -39,6 +40,7 @@ export default function MaterialDetailModal() {
   } = useApunte(id);
   const votarMut = useVotar('apunte');
   const comentariosRef = useRef(null);
+  const categoria = categoriaVisible(apunte?.categoria);
 
   const handleClose = useCerrarDetalle(
     'materiales',
@@ -100,6 +102,12 @@ export default function MaterialDetailModal() {
             >
               {apunte.ramo?.nombre}
             </span>
+            {categoria && (
+              <span className='flex items-center gap-1 whitespace-nowrap rounded-full bg-white/[0.07] px-2 py-0.5 text-[10px] font-bold text-neutral-300'>
+                <i className={`ti ${categoria.icon} text-[11px]`} />
+                {categoria.label}
+              </span>
+            )}
           </ModalHeader>
 
           <div className='px-6 pb-4 pt-5'>

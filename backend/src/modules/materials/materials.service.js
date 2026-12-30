@@ -184,6 +184,7 @@ async function formatearApuntes(apuntes, usuario_id) {
 // ────────────────────────────────────────────────────────────────────────────────────────
 async function listarApuntes({
   ramo_id,
+  categoria,
   tipo_archivo,
   hashtag,
   busqueda,
@@ -204,6 +205,7 @@ async function listarApuntes({
     ? {}
     : { ramo: { ramo_carrera: { some: { carrera_id } } } };
   if (ramo_id) where.ramo_id = ramo_id;
+  if (categoria) where.categoria = categoria;
   if (hashtag) {
     where.hashtags = filtroPorHashtag(hashtag);
   }
@@ -276,6 +278,7 @@ async function crearApunte({
   carrera_id,
   rol_base,
   ramo_id,
+  categoria,
   titulo,
   descripcion,
   links = [],
@@ -305,6 +308,7 @@ async function crearApunte({
       data: {
         autor_id,
         ramo_id,
+        categoria,
         titulo,
         descripcion,
         links,
@@ -338,6 +342,7 @@ async function actualizarApunte(id, { usuario_id, carrera_id, rol_base }, datos)
   }
   const {
     ramo_id,
+    categoria,
     titulo,
     descripcion,
     links,
@@ -390,6 +395,7 @@ async function actualizarApunte(id, { usuario_id, carrera_id, rol_base }, datos)
       data: {
         editado_en: new Date(),
         ...(ramo_id && { ramo_id }),
+        ...(categoria && { categoria }),
         ...(titulo && { titulo }),
         ...(descripcion !== undefined && { descripcion }),
         ...(links !== undefined && { links }),
@@ -467,6 +473,7 @@ function formatearApunte(
     tipo_contenido: 'apunte',
     titulo: apunte.titulo,
     descripcion: apunte.descripcion,
+    categoria: apunte.categoria,
     votos_neto: apunte.votos_neto,
     mi_voto,
     esta_guardado,

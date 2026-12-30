@@ -5,6 +5,7 @@ import {
   resumenDeApunte,
   tipoFiltroDeBadge,
 } from '@/features/materials/utils/fileMeta';
+import { categoriaVisible } from '@/features/materials/utils/categorias';
 import { formatearTiempoRelativo } from '@/shared/lib/formatRelativeTime';
 import ChipsAutor from '@/shared/post/ChipsAutor';
 import { useVotar } from '@/shared/post/votes/useVotar';
@@ -32,6 +33,7 @@ export default function MaterialCard({
 }) {
   const ramoFiltro = useFiltrosStore((s) => s.filtros.ramo_id);
   const tipoFiltro = useFiltrosStore((s) => s.filtros.tipo_archivo);
+  const categoriaFiltro = useFiltrosStore((s) => s.filtros.categoria);
   const setFiltro = useFiltrosStore((s) => s.setFiltro);
   const navigate = useNavigate();
   const location = useLocation();
@@ -39,6 +41,7 @@ export default function MaterialCard({
   const votarMut = useVotar('apunte');
 
   const ramoColor = colorPorRamo(apunte.ramo?.id);
+  const categoria = categoriaVisible(apunte.categoria);
   const extracto = extractoPlano(apunte.descripcion ?? '');
   const resumen = resumenDeApunte(apunte);
   const principal = resumen.principal;
@@ -111,6 +114,26 @@ export default function MaterialCard({
             >
               {apunte.ramo?.nombre}
             </ChipFiltrable>
+            {categoria && (
+            <ChipFiltrable
+              onFiltrar={
+                filtrable
+                  ? () =>
+                      alternarFiltro(
+                        'categoria',
+                        categoria.id,
+                        categoriaFiltro,
+                      )
+                  : undefined
+              }
+              activo={categoriaFiltro === categoria.id}
+              titulo={`Ver solo: ${categoria.label}`}
+              className='flex items-center gap-1 whitespace-nowrap rounded-full bg-white/[0.07] px-2 py-0.5 text-[10px] font-bold text-neutral-300'
+            >
+              <i className={`ti ${categoria.icon} text-[11px]`} />
+              {categoria.label}
+            </ChipFiltrable>
+            )}
             {apunte.en_cuarentena && <ChipCuarentena />}
           </div>
 

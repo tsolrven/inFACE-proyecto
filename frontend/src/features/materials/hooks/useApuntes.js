@@ -154,8 +154,9 @@ export function useEditarApunte() {
         return;
       }
       parchearContenido(qc, 'apunte', id, apunte);
-      // si cambió de ramo, debe salir de las listas filtradas por el anterior
-      if (payload?.ramo_id) {
+      // si cambió de ramo o categoría, debe salir de las listas filtradas por
+      // la anterior
+      if (payload?.ramo_id || payload?.categoria) {
         qc.invalidateQueries({ queryKey: ['apunte', 'list'] });
       }
     },

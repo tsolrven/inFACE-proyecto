@@ -318,6 +318,7 @@ model Apunte {
   links            String[]  @default([])
   codigo_snippet   String?
   lenguaje_snippet String?
+  categoria        String    @default("otro") @db.VarChar(20)
   votos_neto       Int       @default(0)
   creado_en        DateTime  @default(now())
   actualizado_en   DateTime  @updatedAt

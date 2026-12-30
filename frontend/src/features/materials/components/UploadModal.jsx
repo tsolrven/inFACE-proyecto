@@ -27,6 +27,7 @@ import {
   MAX_TAMANIO_BYTES,
   ADJUNTOS_EXTENSIONES,
 } from '@/features/materials/utils/limites';
+import SelectorCategoria from '@/features/materials/components/SelectorCategoria';
 import { normalizarLinks } from '@/features/materials/utils/normalizarLinks';
 import { mensajeDeError } from '@/shared/lib/errores';
 import ConfirmDialog from '@/shared/components/ui/ConfirmDialog';
@@ -48,6 +49,8 @@ export default function UploadModal({ open, onClose, carreraId }) {
   const [titulo, setTitulo] = useState('');
   const [descripcion, setDescripcion] = useState('');
   const [ramoId, setRamoId] = useState('');
+  // sin una por defecto: que nadie deje «Otro» por descuido
+  const [categoria, setCategoria] = useState('');
   const [hashtagsTexto, setHashtagsTexto] = useState('');
   const [links, setLinks] = useState(['']);
   const [codigoSnippet, setCodigoSnippet] = useState('');
@@ -93,6 +96,7 @@ export default function UploadModal({ open, onClose, carreraId }) {
     setTitulo('');
     setDescripcion('');
     setRamoId('');
+    setCategoria('');
     setHashtagsTexto('');
     setLinks(['']);
     setCodigoSnippet('');
@@ -107,7 +111,7 @@ export default function UploadModal({ open, onClose, carreraId }) {
     onClose();
   }
 
-  // cambiar el tipo o el ramo no se considera trabajo perdido
+  // cambiar el tipo, el ramo o la categoría no se considera trabajo perdido
   const hayCambios =
     titulo.trim() !== '' ||
     descripcion.trim() !== '' ||
@@ -133,6 +137,10 @@ export default function UploadModal({ open, onClose, carreraId }) {
 
     if (!ramoId) {
       setError('Debes seleccionar un ramo.');
+      return;
+    }
+    if (!categoria) {
+      setError('Debes seleccionar una categoría.');
       return;
     }
     if (titulo.trim().length < TITULO_MIN) {
@@ -179,6 +187,7 @@ export default function UploadModal({ open, onClose, carreraId }) {
           titulo,
           descripcion,
           ramo_id: ramoId,
+          categoria,
           hashtags,
           links: fuentes.link ? normalizarLinks(links) : undefined,
           codigo_snippet: fuentes.snippet ? codigoSnippet : undefined,
@@ -247,6 +256,11 @@ export default function UploadModal({ open, onClose, carreraId }) {
               onChange={setRamoId}
             />
           </Campo>
+
+          <SelectorCategoria
+            value={categoria}
+            onChange={setCategoria}
+          />
 
           <Campo
             label='Título'

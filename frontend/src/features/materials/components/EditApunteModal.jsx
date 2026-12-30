@@ -30,6 +30,7 @@ import {
   MAX_TAMANIO_BYTES,
   ADJUNTOS_EXTENSIONES,
 } from '@/features/materials/utils/limites';
+import SelectorCategoria from '@/features/materials/components/SelectorCategoria';
 import { normalizarLinks } from '@/features/materials/utils/normalizarLinks';
 import { MODULOS } from '@/shared/config/modulos';
 
@@ -63,6 +64,7 @@ function EditApunteForm({ onClose, apunte, carreraId }) {
     titulo: apunte.titulo ?? '',
     descripcion: apunte.descripcion ?? '',
     ramoId: apunte.ramo?.id ?? '',
+    categoria: apunte.categoria ?? 'otro',
     hashtags: apunte.hashtags ?? [],
     links: apunte.links ?? [],
     codigoSnippet: apunte.codigo_snippet ?? '',
@@ -78,6 +80,7 @@ function EditApunteForm({ onClose, apunte, carreraId }) {
   const [titulo, setTitulo] = useState(original.titulo);
   const [descripcion, setDescripcion] = useState(original.descripcion);
   const [ramoId, setRamoId] = useState(original.ramoId);
+  const [categoria, setCategoria] = useState(original.categoria);
   const [hashtagsTexto, setHashtagsTexto] = useState(
     original.hashtags.map((t) => `#${t}`).join(' '),
   );
@@ -127,6 +130,7 @@ function EditApunteForm({ onClose, apunte, carreraId }) {
     payload.descripcion = descripcion;
   }
   if (ramoId !== original.ramoId) payload.ramo_id = ramoId;
+  if (categoria !== original.categoria) payload.categoria = categoria;
   if (hashtagsCambiaron) payload.hashtags = hashtags;
   if (linksCambiaron) payload.links = linksFinales;
   if (snippetCambio) {
@@ -305,6 +309,11 @@ function EditApunteForm({ onClose, apunte, carreraId }) {
               nombreActual={apunte.ramo?.nombre ?? null}
             />
           </Campo>
+
+          <SelectorCategoria
+            value={categoria}
+            onChange={setCategoria}
+          />
 
           <Campo
             label='Título'

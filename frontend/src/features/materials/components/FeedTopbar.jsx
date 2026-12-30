@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { TIPOS_ARCHIVO_FILTRO } from '@/features/materials/utils/fileMeta';
+import { metaDeCategoria } from '@/features/materials/utils/categorias';
 import PildoraRamoActiva from '@/shared/components/PildoraRamoActiva';
 import { PILDORA_QUITAR } from '@/shared/components/layout/pildorasFiltro';
 import Button from '@/shared/components/ui/Button';
@@ -17,6 +18,7 @@ export default function FeedTopbar({ carreraId, onAbrirSubida }) {
   const orden = useFiltrosStore((s) => s.filtros.orden);
   const ramoId = useFiltrosStore((s) => s.filtros.ramo_id);
   const tipoArchivo = useFiltrosStore((s) => s.filtros.tipo_archivo);
+  const categoria = useFiltrosStore((s) => s.filtros.categoria);
   const setFiltro = useFiltrosStore((s) => s.setFiltro);
   const [ordenAbierto, setOrdenAbierto] = useState(false);
   const ordenRef = useRef(null);
@@ -32,6 +34,7 @@ export default function FeedTopbar({ carreraId, onAbrirSubida }) {
   }, []);
 
   const ordenActual = ORDENES.find((o) => o.valor === orden) ?? ORDENES[0];
+  const categoriaActiva = metaDeCategoria(categoria);
   const tipoActivo = tipoArchivo
     ? TIPOS_ARCHIVO_FILTRO.find((t) => t.value === tipoArchivo)
     : null;
@@ -45,6 +48,19 @@ export default function FeedTopbar({ carreraId, onAbrirSubida }) {
           ramoId={ramoId}
           onQuitar={() => setFiltro('ramo_id', null)}
         />
+        {categoriaActiva && (
+          <button
+            type='button'
+            onClick={() => setFiltro('categoria', null)}
+            aria-label={`Quitar filtro: ${categoriaActiva.label}`}
+            title='Quitar filtro'
+            className={`${PILDORA_QUITAR} bg-white/[0.12] text-neutral-100`}
+          >
+            <i className={`ti ${categoriaActiva.icon} text-[13px]`} />
+            {categoriaActiva.label}
+            <i className='ti ti-x text-[12px]' />
+          </button>
+        )}
         {tipoActivo && (
           <button
             type='button'

@@ -2,6 +2,7 @@ import { create } from 'zustand';
 
 const FILTROS_INICIALES = {
   ramo_id: null,
+  categoria: null,
   tipo_archivo: null,
   orden: 'recientes',
 };

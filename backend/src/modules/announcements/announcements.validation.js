@@ -88,11 +88,6 @@ const fijarAnuncioSchema = z.object({
 
 const fijadoQuerySchema = z.object({
   carrera_id: z.string().uuid(ERROR_MESSAGES.carrera.invalid).optional(),
-  // último día como destacado (AAAA-MM-DD); null o sin enviar = sin término
-  destacado_hasta: z.iso
-    .date('La fecha del destacado no es válida')
-    .nullable()
-    .optional(),
 });
 // ─────────────────────────────────────────────────────────────────────────────
 export {

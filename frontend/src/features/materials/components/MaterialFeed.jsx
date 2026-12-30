@@ -28,7 +28,11 @@ export default function MaterialFeed({
     [filtrosStore, hashtag, busqueda, carreraId],
   );
 
-  const hayOtrosFiltros = !!(filtros.ramo_id || filtros.tipo_archivo);
+  const hayOtrosFiltros = !!(
+    filtros.ramo_id ||
+    filtros.categoria ||
+    filtros.tipo_archivo
+  );
   const textoVacio = busqueda
     ? {
       titulo: `Sin resultados para «${busqueda}»`,

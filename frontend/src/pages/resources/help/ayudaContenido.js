@@ -64,7 +64,7 @@ const GRUPOS_ESTUDIANTES = [
         id: 'material-subir',
         pregunta: '¿Cómo subo un material?',
         respuesta: [
-          'En Materiales de tu carrera, elige el ramo, escribe un título y una descripción. Puedes adjuntar archivos, agregar enlaces (GitHub, GitLab, Notion u otros) o pegar un fragmento de código.',
+          'En Materiales de tu carrera, elige el ramo y la categoría (por ejemplo, Apuntes/Resumen o Prueba anterior), y escribe un título. La descripción es opcional. Puedes adjuntar archivos, agregar enlaces (GitHub, GitLab, Notion u otros) o pegar un fragmento de código.',
         ],
       },
       {

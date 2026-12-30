@@ -27,11 +27,25 @@ const LENGUAJES_SNIPPET = [
   'bash',
   'markdown',
 ];
+
+// Debe coincidir con CATEGORIAS en frontend/features/materials/utils/categorias.js
+const CATEGORIAS_MATERIAL = [
+  'apuntes',
+  'guia',
+  'prueba',
+  'solucionario',
+  'clase',
+  'otro',
+];
 // ─────────────────────────────────────────────────────────────────────────────
 const ERROR_MESSAGES = {
   ramo: {
     invalid: 'El ramo seleccionado no es válido',
     required: 'Debes seleccionar un ramo',
+  },
+  categoria: {
+    invalid: 'La categoría seleccionada no es válida',
+    required: 'Debes seleccionar una categoría',
   },
   titulo: {
     min: 'El título debe tener al menos 3 caracteres',
@@ -109,6 +123,12 @@ const crearApunteSchema = z.object({
         issue.input === undefined ? ERROR_MESSAGES.ramo.required : undefined,
     })
     .uuid(ERROR_MESSAGES.ramo.invalid),
+  categoria: z.enum(CATEGORIAS_MATERIAL, {
+    error: (issue) =>
+      issue.input === undefined
+        ? ERROR_MESSAGES.categoria.required
+        : ERROR_MESSAGES.categoria.invalid,
+  }),
   titulo: tituloSchema,
   descripcion: descripcionSchema,
   links: linksSchema,
@@ -120,6 +140,9 @@ const crearApunteSchema = z.object({
 const actualizarApunteSchema = z
   .object({
     ramo_id: z.string().uuid(ERROR_MESSAGES.ramo.invalid).optional(),
+    categoria: z
+      .enum(CATEGORIAS_MATERIAL, { error: ERROR_MESSAGES.categoria.invalid })
+      .optional(),
     titulo: tituloSchema.optional(),
     descripcion: descripcionSchema,
     links: linksSchema,
@@ -138,6 +161,9 @@ const listarApuntesQuerySchema = paginacionQuerySchema.extend({
     .enum(['carrera', 'facultad'], { error: 'Alcance inválido' })
     .optional(),
   ramo_id: z.string().uuid('El id del ramo no es válido').optional(),
+  categoria: z
+    .enum(CATEGORIAS_MATERIAL, { error: ERROR_MESSAGES.categoria.invalid })
+    .optional(),
   tipo_archivo: z
     .enum(FILTROS_TIPO_ARCHIVO, { error: 'Tipo de archivo inválido' })
     .optional(),
