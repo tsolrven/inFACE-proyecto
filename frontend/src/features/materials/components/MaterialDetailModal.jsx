@@ -149,6 +149,13 @@ export default function MaterialDetailModal() {
               </div>
             )}
 
+            {apunte.fuente && (
+              <p className='mb-4 break-words text-[12.5px] text-neutral-400'>
+                <i className='ti ti-quote mr-1 text-[13px] text-neutral-500' />
+                <span className='font-semibold'>Fuente:</span> {apunte.fuente}
+              </p>
+            )}
+
             <DetalleArchivos apunte={apunte} />
 
             {apunte.hashtags?.length > 0 && (

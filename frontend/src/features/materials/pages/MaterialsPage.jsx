@@ -20,7 +20,7 @@ import { MODULOS, bannerDeModulo } from '@/shared/config/modulos';
 
 const rules = [
   'Sube solo materiales propios o con autorización del autor original.',
-  'No subas respuestas completas de pruebas o tareas evaluadas.',
+  'No subas respuestas de pruebas o tareas que aún no se han rendido o entregado.',
   'Etiqueta correctamente el ramo y los tags para facilitar la búsqueda.',
   'Reporta materiales con errores graves para que la comunidad pueda corregirlos.',
   'El repositorio es un bien común: cuídalo y contribuye activamente.',

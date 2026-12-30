@@ -55,6 +55,9 @@ const ERROR_MESSAGES = {
   descripcion: {
     max: 'La descripción no puede superar 2000 caracteres',
   },
+  fuente: {
+    max: 'La fuente no puede superar 150 caracteres',
+  },
   links: {
     invalid:
       'Cada link debe ser una URL válida que empiece con http:// o https://',
@@ -83,6 +86,15 @@ const descripcionSchema = crearMarkdownSchema(2000, {
   mensajeMax: ERROR_MESSAGES.descripcion.max,
   preset: 'reducido',
 });
+
+// fuente o autor original (opcional); vacía -> null, así al editar se borra
+const fuenteSchema = z
+  .string()
+  .trim()
+  .max(150, ERROR_MESSAGES.fuente.max)
+  .transform((s) => s || null)
+  .optional()
+  .nullable();
 
 const linksSchema = z
   .array(
@@ -131,6 +143,7 @@ const crearApunteSchema = z.object({
   }),
   titulo: tituloSchema,
   descripcion: descripcionSchema,
+  fuente: fuenteSchema,
   links: linksSchema,
   codigo_snippet: codigoSnippetSchema,
   lenguaje_snippet: lenguajeSnippetSchema,
@@ -145,6 +158,7 @@ const actualizarApunteSchema = z
       .optional(),
     titulo: tituloSchema.optional(),
     descripcion: descripcionSchema,
+    fuente: fuenteSchema,
     links: linksSchema,
     codigo_snippet: codigoSnippetSchema,
     lenguaje_snippet: lenguajeSnippetSchema,

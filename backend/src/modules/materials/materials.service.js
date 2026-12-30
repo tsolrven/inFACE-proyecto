@@ -99,14 +99,17 @@ async function idsPorTipoArchivo(tipo_archivo) {
   return null;
 }
 // ────────────────────────────────────────────────────────────────────────────────────────
-// ids de apuntes cuyo título, descripción o nombre de algún archivo adjunto
+// ids de apuntes cuyo título, descripción, fuente o nombre de algún archivo adjunto
 // contiene el texto (sin mayúsculas ni tildes). El snippet y los links no se
 // buscan a propósito.
 // Con `carrera_id`, solo apuntes de ramos de esa carrera: así el IN (...) que
 // arma aplicarBusqueda no trae ids de toda la facultad. Sin él (alcance
 // facultad o guardados), busca en todos.
 async function idsPorBusquedaTexto(texto, carrera_id = null) {
-  const enTexto = condicionTexto(['a.titulo', 'a.descripcion'], texto);
+  const enTexto = condicionTexto(
+    ['a.titulo', 'a.descripcion', 'a.fuente'],
+    texto,
+  );
   const enArchivo = condicionTexto(['ar.nombre_archivo'], texto);
 
   const filas = carrera_id
@@ -281,6 +284,7 @@ async function crearApunte({
   categoria,
   titulo,
   descripcion,
+  fuente,
   links = [],
   codigo_snippet,
   lenguaje_snippet,
@@ -311,6 +315,7 @@ async function crearApunte({
         categoria,
         titulo,
         descripcion,
+        fuente,
         links,
         codigo_snippet,
         lenguaje_snippet: codigo_snippet ? lenguaje_snippet : null,
@@ -345,6 +350,7 @@ async function actualizarApunte(id, { usuario_id, carrera_id, rol_base }, datos)
     categoria,
     titulo,
     descripcion,
+    fuente,
     links,
     codigo_snippet,
     lenguaje_snippet,
@@ -398,6 +404,7 @@ async function actualizarApunte(id, { usuario_id, carrera_id, rol_base }, datos)
         ...(categoria && { categoria }),
         ...(titulo && { titulo }),
         ...(descripcion !== undefined && { descripcion }),
+        ...(fuente !== undefined && { fuente }),
         ...(links !== undefined && { links }),
         ...(codigo_snippet !== undefined && {
           codigo_snippet,
@@ -474,6 +481,7 @@ function formatearApunte(
     titulo: apunte.titulo,
     descripcion: apunte.descripcion,
     categoria: apunte.categoria,
+    fuente: apunte.fuente,
     votos_neto: apunte.votos_neto,
     mi_voto,
     esta_guardado,

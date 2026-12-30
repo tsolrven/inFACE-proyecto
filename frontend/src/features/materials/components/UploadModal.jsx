@@ -27,6 +27,7 @@ import {
   MAX_TAMANIO_BYTES,
   ADJUNTOS_EXTENSIONES,
 } from '@/features/materials/utils/limites';
+import CampoFuente from '@/features/materials/components/CampoFuente';
 import SelectorCategoria from '@/features/materials/components/SelectorCategoria';
 import { normalizarLinks } from '@/features/materials/utils/normalizarLinks';
 import { mensajeDeError } from '@/shared/lib/errores';
@@ -51,6 +52,7 @@ export default function UploadModal({ open, onClose, carreraId }) {
   const [ramoId, setRamoId] = useState('');
   // sin una por defecto: que nadie deje «Otro» por descuido
   const [categoria, setCategoria] = useState('');
+  const [fuenteOriginal, setFuenteOriginal] = useState('');
   const [hashtagsTexto, setHashtagsTexto] = useState('');
   const [links, setLinks] = useState(['']);
   const [codigoSnippet, setCodigoSnippet] = useState('');
@@ -97,6 +99,7 @@ export default function UploadModal({ open, onClose, carreraId }) {
     setDescripcion('');
     setRamoId('');
     setCategoria('');
+    setFuenteOriginal('');
     setHashtagsTexto('');
     setLinks(['']);
     setCodigoSnippet('');
@@ -115,6 +118,7 @@ export default function UploadModal({ open, onClose, carreraId }) {
   const hayCambios =
     titulo.trim() !== '' ||
     descripcion.trim() !== '' ||
+    fuenteOriginal.trim() !== '' ||
     hashtagsTexto.trim() !== '' ||
     links.some((l) => l.trim() !== '') ||
     codigoSnippet.trim() !== '' ||
@@ -188,6 +192,7 @@ export default function UploadModal({ open, onClose, carreraId }) {
           descripcion,
           ramo_id: ramoId,
           categoria,
+          fuente: fuenteOriginal,
           hashtags,
           links: fuentes.link ? normalizarLinks(links) : undefined,
           codigo_snippet: fuentes.snippet ? codigoSnippet : undefined,
@@ -298,6 +303,11 @@ export default function UploadModal({ open, onClose, carreraId }) {
               />
             </Suspense>
           </Campo>
+
+          <CampoFuente
+            value={fuenteOriginal}
+            onChange={setFuenteOriginal}
+          />
 
           <HashtagsInput
             value={hashtagsTexto}

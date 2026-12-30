@@ -79,14 +79,14 @@ const GRUPOS_ESTUDIANTES = [
         id: 'material-buscar',
         pregunta: '¿Cómo encuentro el material de un ramo?',
         respuesta: [
-          'Filtra por ramo y por tipo de contenido, o usa el buscador: busca en el título, la descripción y el nombre de los archivos adjuntos.',
+          'Filtra por ramo, categoría y formato, o usa el buscador: busca en el título, la descripción, la fuente y el nombre de los archivos adjuntos.',
         ],
       },
       {
         id: 'material-credito',
         pregunta: '¿Puedo subir material de un profesor o de un compañero?',
         respuesta: [
-          'Sí, si tienes autorización y das el crédito correspondiente. Presentar trabajo ajeno como propio rompe las reglas de integridad académica y se puede reportar como plagio.',
+          'Sí, si tienes autorización y das el crédito correspondiente en el campo «Fuente / autor original». Presentar trabajo ajeno como propio rompe las reglas de integridad académica y se puede reportar como plagio.',
         ],
         enlaces: [{ to: '/reglas', label: 'Reglas de InFACE' }],
       },
