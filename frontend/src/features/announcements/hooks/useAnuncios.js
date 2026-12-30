@@ -160,7 +160,8 @@ export function useAnunciosFijados(carreraId, { enabled = true } = {}) {
 export function useFijarAnuncio() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, fijado }) => fijarAnuncio(id, fijado),
+    mutationFn: ({ id, fijado, destacado_hasta }) =>
+      fijarAnuncio(id, { fijado, destacado_hasta }),
     onSuccess: (anuncio) => {
       qc.setQueryData(anuncioKeys.detail(anuncio.id), anuncio);
       qc.invalidateQueries({ queryKey: ['anuncio', 'fijados'] });

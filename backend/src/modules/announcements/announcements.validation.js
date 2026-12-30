@@ -79,10 +79,20 @@ const listarAnunciosQuerySchema = paginacionQuerySchema.extend({
 // ─────────────────────────────────────────────────────────────────────────────
 const fijarAnuncioSchema = z.object({
   fijado: z.boolean({ error: 'Indica si el anuncio queda fijado (true/false)' }),
+  // último día como destacado (AAAA-MM-DD); null o sin enviar = sin término
+  destacado_hasta: z.iso
+    .date('La fecha del destacado no es válida')
+    .nullable()
+    .optional(),
 });
 
 const fijadoQuerySchema = z.object({
   carrera_id: z.string().uuid(ERROR_MESSAGES.carrera.invalid).optional(),
+  // último día como destacado (AAAA-MM-DD); null o sin enviar = sin término
+  destacado_hasta: z.iso
+    .date('La fecha del destacado no es válida')
+    .nullable()
+    .optional(),
 });
 // ─────────────────────────────────────────────────────────────────────────────
 export {

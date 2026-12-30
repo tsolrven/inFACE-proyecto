@@ -26,7 +26,11 @@ import {
   puedePublicarAnuncioEn,
 } from '../../shared/auth/permissions.js';
 import { AUTOR_PUBLICO_SELECT } from '../../shared/content/selects.js';
-import { cargoVigente, TIPOS_CARGO } from '../../shared/auth/cargos.js';
+import {
+  cargoVigente,
+  hoyEnChile,
+  TIPOS_CARGO,
+} from '../../shared/auth/cargos.js';
 import { recortar } from '../../shared/content/extracto.js';
 import {
   INCLUDE_HASHTAGS,
@@ -37,6 +41,7 @@ import {
 import {
   condicionTexto,
   aplicarBusquedaPorPalabras,
+  restringirWhere,
 } from '../../shared/search/busqueda.helper.js';
 import { notificarReportesCerrados } from '../../shared/moderation/reports.notifications.js';
 import { avisarComentario } from '../../shared/notifications/notificarComentario.js';
@@ -45,6 +50,22 @@ import { excluirReportados } from '../../shared/moderation/reportesOcultos.js';
 // ────────────────────────────────────────────────────────────────────────────────────────
 // destacados por carrera (fila tipo "Community highlights")
 const MAX_DESTACADOS = 5;
+
+// Un destacado vence al terminar el día `destacado_hasta` (calendario de Chile,
+// como los cargos). Sin cron: se evalúa al consultar. Vencido, el anuncio se
+// trata en todas partes como no fijado, aunque conserve su fijado_en.
+const filtroDestacado = () => ({
+  fijado_en: { not: null },
+  OR: [{ destacado_hasta: null }, { destacado_hasta: { gte: hoyEnChile() } }],
+});
+
+const filtroNoDestacado = () => ({
+  OR: [{ fijado_en: null }, { destacado_hasta: { lt: hoyEnChile() } }],
+});
+
+function esDestacado({ fijado_en, destacado_hasta }) {
+  return !!fijado_en && (!destacado_hasta || destacado_hasta >= hoyEnChile());
+}
 
 // En las listas el contenido viaja recortado; el detalle lo trae completo.
 const EXTRACTO_MAX = 300;
@@ -138,7 +159,7 @@ async function listarAnuncios({
   if (flair_id) where.flair_id = flair_id;
   if (cargo) where.cargo_autor = cargo;
   if (hashtag) where.hashtags = filtroPorHashtag(hashtag);
-  if (sin_fijado) where.fijado_en = null;
+  if (sin_fijado) restringirWhere(where, filtroNoDestacado());
 
   // lo que este usuario reportó no le aparece (los demás lo siguen viendo)
   await excluirReportados(where, usuario_id, 'anuncio');
@@ -224,7 +245,7 @@ function puedeFijarAnuncio(usuario, anuncio) {
 // Los destacados de una carrera: el último fijado primero
 async function obtenerAnunciosFijados(carrera_id, usuario_id) {
   if (!carrera_id) return [];
-  const where = { carrera_id, fijado_en: { not: null } };
+  const where = { carrera_id, ...filtroDestacado() };
   await excluirReportados(where, usuario_id, 'anuncio');
   const anuncios = await prisma.anuncio.findMany({
     where,
@@ -235,7 +256,15 @@ async function obtenerAnunciosFijados(carrera_id, usuario_id) {
   return formatearAnuncios(anuncios, usuario_id, { extracto: true });
 }
 
-async function fijarAnuncio(id, usuario, fijado) {
+// destacado_hasta ('AAAA-MM-DD' o null): último día como destacado. Fijar uno
+// que ya lo está solo cambia su fecha.
+async function fijarAnuncio(id, usuario, { fijado, destacado_hasta = null }) {
+  const hasta =
+    fijado && destacado_hasta ? new Date(`${destacado_hasta}T00:00:00Z`) : null;
+  if (hasta && hasta < hoyEnChile()) {
+    throw new BadRequestError('La fecha del destacado no puede ser pasada');
+  }
+
   const anuncio = await prisma.anuncio.findUnique({
     where: { id },
     select: { carrera_id: true },
@@ -256,12 +285,13 @@ async function fijarAnuncio(id, usuario, fijado) {
 
     const actual = await tx.anuncio.findUnique({
       where: { id },
-      select: { fijado_en: true },
+      select: { fijado_en: true, destacado_hasta: true },
     });
+    const yaDestacado = esDestacado(actual);
 
-    if (fijado && !actual.fijado_en) {
+    if (fijado && !yaDestacado) {
       const cantidad = await tx.anuncio.count({
-        where: { carrera_id: anuncio.carrera_id, fijado_en: { not: null } },
+        where: { carrera_id: anuncio.carrera_id, ...filtroDestacado() },
       });
       if (cantidad >= MAX_DESTACADOS) {
         throw new BadRequestError(
@@ -272,8 +302,16 @@ async function fijarAnuncio(id, usuario, fijado) {
 
     return tx.anuncio.update({
       where: { id },
-      // volver a fijar uno ya fijado no lo mueve al primer lugar
-      data: { fijado_en: fijado ? (actual.fijado_en ?? new Date()) : null },
+      // cambiar la fecha de uno vigente no lo mueve al primer lugar; volver a
+      // fijar uno vencido sí
+      data: {
+        fijado_en: fijado
+          ? yaDestacado
+            ? actual.fijado_en
+            : new Date()
+          : null,
+        destacado_hasta: hasta,
+      },
       include: INCLUDE_ANUNCIO,
     });
   });
@@ -516,6 +554,8 @@ function formatearAnuncio(
       ? recortar(anuncio.contenido, EXTRACTO_MAX)
       : { texto: anuncio.contenido, truncado: false };
 
+  const destacado = esDestacado(anuncio);
+
   return {
     id: anuncio.id,
     tipo_contenido: 'anuncio',
@@ -527,7 +567,10 @@ function formatearAnuncio(
     esta_guardado,
     creado_en: anuncio.creado_en,
     editado_en: anuncio.editado_en,
-    fijado_en: anuncio.fijado_en,
+    // null si el destacado ya venció
+    fijado_en: destacado ? anuncio.fijado_en : null,
+    destacado_hasta:
+      (destacado && anuncio.destacado_hasta?.toISOString().slice(0, 10)) || null,
     autor: {
       id: anuncio.autor.id,
       nombre_usuario: anuncio.autor.perfil?.nombre_usuario,

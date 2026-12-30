@@ -92,7 +92,7 @@ async function fijar(req, res, next) {
     const anuncio = await fijarAnuncio(
       req.params.id,
       req.usuario,
-      req.body.fijado,
+      req.body,
     );
     return ApiResponse.success(res, anuncio);
   } catch (err) {

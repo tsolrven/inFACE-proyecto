@@ -402,6 +402,7 @@ model Anuncio {
   actualizado_en DateTime  @updatedAt
   editado_en     DateTime?
   fijado_en      DateTime?
+  destacado_hasta DateTime? @db.Date
 
   autor    Usuario          @relation(fields: [autor_id], references: [id])
   carrera  Carrera          @relation(fields: [carrera_id], references: [id])

@@ -8,6 +8,7 @@ import ConfirmDialog from '@/shared/components/ui/ConfirmDialog';
 import ReportModal from '@/shared/moderation/ReportModal';
 import EliminarModeracionModal from '@/shared/moderation/EliminarModeracionModal';
 import EditarAnuncioModal from '@/features/announcements/components/EditarAnuncioModal';
+import DestacarAnuncioModal from '@/features/announcements/components/DestacarAnuncioModal';
 import { useEliminarAnuncio } from '@/features/announcements/hooks/useAnuncios';
 import {
   puedeEditarAnuncio,
@@ -49,6 +50,7 @@ export default function AnuncioMenu({
   const [errorEliminar, setErrorEliminar] = useState(null);
   const [reportando, setReportando] = useState(false);
   const [editando, setEditando] = useState(false);
+  const [destacando, setDestacando] = useState(false);
   const puedeEliminar = puedeEliminarAnuncio(usuario, anuncio);
   const puedeEditar = puedeEditarAnuncio(usuario, anuncio);
 
@@ -64,38 +66,48 @@ export default function AnuncioMenu({
     permitirEliminar: puedeEliminar,
     iconSize: 14,
   });
+  const puedeFijar = puedeFijarAnuncio(usuario, anuncio);
+  // igual que el backend (exigirSinRestriccion en /fijar)
+  const bloqueoFijar = restringida ? MENSAJE_RESTRICCION : null;
 
-
-  // fijar/desfijar va primero: es la acción propia del tablón
   const items = [
     {
       key: 'fijar',
-      label: fijado ? 'Quitar de destacado' : 'Fijar como destacado',
+      label: fijado ? 'Cambiar fecha del destacado' : 'Fijar como destacado',
       icon: (
         <i
-          className={`ti ${fijado ? 'ti-pinned-off' : 'ti-pin'}`}
+          className={`ti ${fijado ? 'ti-calendar' : 'ti-pin'}`}
+          style={{ fontSize: 14 }}
+        />
+      ),
+      onClick: () => setDestacando(true),
+      hidden: !puedeFijar,
+      bloqueo: bloqueoFijar,
+    },
+    {
+      key: 'desfijar',
+      label: 'Quitar de destacado',
+      icon: (
+        <i
+          className='ti ti-pinned-off'
           style={{ fontSize: 14 }}
         />
       ),
       onClick: () =>
         fijarMut.mutate(
-          { id: anuncio.id, fijado: !fijado },
+          { id: anuncio.id, fijado: false },
           {
-            onSuccess: () =>
-              mostrarToast(
-                fijado ? 'Anuncio quitado de destacado' : 'Anuncio destacado',
-              ),
+            onSuccess: () => mostrarToast('Anuncio quitado de destacado'),
             onError: (err) =>
               mostrarToast(err.message || 'No se pudo cambiar el destacado'),
           },
         ),
-      hidden: !puedeFijarAnuncio(usuario, anuncio),
-      // igual que el backend (exigirSinRestriccion en /fijar)
-      bloqueo: restringida ? MENSAJE_RESTRICCION : null,
+      hidden: !puedeFijar || !fijado,
+      bloqueo: bloqueoFijar,
     },
     ...itemsBase,
   ];
-  
+
   // sin argumento: lo propio. Con { clase, motivo, nota }: moderación
   async function handleEliminar(moderacion = null) {
     setErrorEliminar(null);
@@ -155,6 +167,13 @@ export default function AnuncioMenu({
           tipoContenido='anuncio'
           contenidoId={anuncio.id}
           onReportado={onEliminado}
+        />
+      )}
+
+      {destacando && (
+        <DestacarAnuncioModal
+          anuncio={anuncio}
+          onClose={() => setDestacando(false)}
         />
       )}
 

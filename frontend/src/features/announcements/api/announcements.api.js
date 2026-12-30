@@ -62,10 +62,11 @@ export async function obtenerAnunciosFijados(carrera_id, { signal } = {}) {
   return res.data;
 }
 
-export async function fijarAnuncio(id, fijado) {
+// destacado_hasta: 'AAAA-MM-DD' o null (sin término)
+export async function fijarAnuncio(id, { fijado, destacado_hasta = null }) {
   const res = await apiFetch(`/anuncios/${id}/fijar`, {
     method: 'PATCH',
-    body: { fijado },
+    body: { fijado, destacado_hasta },
   });
   return res.data;
 }

@@ -5,6 +5,8 @@ import CommentsSection from '@/shared/post/comments/CommentsSection';
 import ErrorDetalle from '@/shared/post/ErrorDetalle';
 import { useAuthStore } from '@/shared/auth/authStore';
 import { compartirAnuncio } from '@/features/announcements/utils/compartir';
+import { puedeFijarAnuncio } from '@/features/announcements/utils/permisos';
+import { formatearFechaDestacado } from '@/features/announcements/utils/destacado';
 import GaleriaImagenes from '@/shared/post/images/GaleriaImagenes';
 import MarkdownView from '@/shared/markdown/MarkdownView';
 import { useCerrarDetalle } from '@/shared/hooks/useCerrarDetalle';
@@ -20,7 +22,8 @@ import BotonEnterado from '@/features/announcements/components/BotonEnterado';
 export default function AnuncioDetailModal() {
   const { id } = useParams();
   const rutaHashtag = useRutaHashtag();
-  const carreraUsuario = useAuthStore((s) => s.usuario?.carrera_id ?? null);
+  const usuario = useAuthStore((s) => s.usuario);
+  const carreraUsuario = usuario?.carrera_id ?? null;
   const comentariosRef = useRef(null);
 
   const {
@@ -94,6 +97,12 @@ export default function AnuncioDetailModal() {
               {anuncio.fijado_en && (
                 <span className='inline-flex items-center gap-1 rounded-full bg-amber-400/15 px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wide text-amber-300'>
                   <i className='ti ti-pin text-[12px]' /> Destacado
+                </span>
+              )}
+              {/* la fecha es de gestión: solo la ve quien puede fijar */}
+              {anuncio.destacado_hasta && puedeFijarAnuncio(usuario, anuncio) && (
+                <span className='text-[11.5px] text-neutral-500'>
+                  hasta el {formatearFechaDestacado(anuncio.destacado_hasta)}
                 </span>
               )}
             </div>
